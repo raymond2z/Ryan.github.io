@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "cloudId": "ks/microbit",
+    "editor": "tsprj",
+    "name": "Fruit Slice Controller"
+  },
+  "source": "{\"pxt.json\": \"{\\n    \\\"name\\\": \\\"Fruit Slice Controller\\\",\\n    \\\"description\\\": \\\"BLE accelerometer controller for Fruit Slice\\\",\\n    \\\"dependencies\\\": {\\n        \\\"core\\\": \\\"*\\\",\\n        \\\"bluetooth\\\": \\\"*\\\"\\n    },\\n    \\\"files\\\": [\\n        \\\"main.ts\\\",\\n        \\\"main.blocks\\\"\\n    ],\\n    \\\"preferredEditor\\\": \\\"tsprj\\\",\\n    \\\"supportedTargets\\\": [\\n        \\\"microbit\\\"\\n    ]\\n}\", \"main.ts\": \"// Fruit Slice - BBC micro:bit motion controller\\n// Extension: Bluetooth. Project Settings: No Pairing Required.\\nbluetooth.onBluetoothConnected(function () {\\n    basic.showIcon(IconNames.Yes)\\n})\\nbluetooth.onBluetoothDisconnected(function () {\\n    basic.showString(\\\"B\\\")\\n})\\nbluetooth.startAccelerometerService()\\nbasic.showString(\\\"B\\\")\\n\", \"main.blocks\": \"<xml xmlns=\\\"https://developers.google.com/blockly/xml\\\"></xml>\"}"
+}

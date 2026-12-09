@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "cloudId": "ks/microbit",
+    "editor": "tsprj",
+    "name": "3D Motion Lab USB"
+  },
+  "source": "{\"pxt.json\":\"{\\n  \\\"name\\\": \\\"3D Motion Lab USB\\\",\\n  \\\"description\\\": \\\"USB serial motion controller\\\",\\n  \\\"dependencies\\\": {\\n    \\\"core\\\": \\\"*\\\"\\n  },\\n  \\\"files\\\": [\\n    \\\"main.ts\\\",\\n    \\\"main.blocks\\\"\\n  ],\\n  \\\"preferredEditor\\\": \\\"tsprj\\\",\\n  \\\"supportedTargets\\\": [\\n    \\\"microbit\\\"\\n  ]\\n}\",\"main.ts\":\"serial.redirectToUSB()\\nserial.setBaudRate(BaudRate.BaudRate115200)\\ninput.onButtonPressed(Button.A, function () {\\n    input.calibrateCompass()\\n})\\nlet frame = pins.createBuffer(15)\\nframe[0] = 165\\nframe[1] = 90\\nbasic.forever(function () {\\n    frame.setNumber(NumberFormat.Int16LE, 2, input.acceleration(Dimension.X))\\n    frame.setNumber(NumberFormat.Int16LE, 4, input.acceleration(Dimension.Y))\\n    frame.setNumber(NumberFormat.Int16LE, 6, input.acceleration(Dimension.Z))\\n    frame.setNumber(NumberFormat.Int16LE, 8, input.magneticForce(Dimension.X))\\n    frame.setNumber(NumberFormat.Int16LE, 10, input.magneticForce(Dimension.Y))\\n    frame.setNumber(NumberFormat.Int16LE, 12, input.magneticForce(Dimension.Z))\\n    let sum = 0\\n    for (let i = 0; i < 14; i++) {\\n        sum += frame[i]\\n    }\\n    frame[14] = sum & 255\\n    serial.writeBuffer(frame)\\n    basic.pause(40)\\n})\\n\",\"main.blocks\":\"<xml xmlns=\\\"https://developers.google.com/blockly/xml\\\"></xml>\"}"
+}

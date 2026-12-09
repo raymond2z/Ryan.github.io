@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "cloudId": "ks/microbit",
+    "editor": "tsprj",
+    "name": "3D Motion Lab"
+  },
+  "source": "{\"pxt.json\": \"{\\n  \\\"name\\\": \\\"3D Motion Lab\\\",\\n  \\\"description\\\": \\\"BLE accelerometer and magnetometer orientation lab\\\",\\n  \\\"dependencies\\\": {\\n    \\\"core\\\": \\\"*\\\",\\n    \\\"bluetooth\\\": \\\"*\\\"\\n  },\\n  \\\"files\\\": [\\n    \\\"main.ts\\\",\\n    \\\"main.blocks\\\"\\n  ],\\n  \\\"preferredEditor\\\": \\\"tsprj\\\",\\n  \\\"supportedTargets\\\": [\\n    \\\"microbit\\\"\\n  ]\\n}\", \"main.ts\": \"// micro:bit 3D Motion Lab \\u2014 Bluetooth extension required.\\n// In MakeCode Project Settings select No Pairing Required for this lab.\\n// Press A on the micro:bit to calibrate the compass (before connecting).\\nlet connected = false\\ninput.onButtonPressed(Button.A, function () {\\n    input.calibrateCompass()\\n    if (connected) {\\n        basic.showIcon(IconNames.Yes)\\n    } else {\\n        basic.showString(\\\"B\\\")\\n    }\\n})\\nbluetooth.onBluetoothConnected(function () {\\n    connected = true\\n    basic.showIcon(IconNames.Yes)\\n})\\nbluetooth.onBluetoothDisconnected(function () {\\n    connected = false\\n    basic.showString(\\\"B\\\")\\n})\\nbluetooth.startAccelerometerService()\\nbluetooth.startMagnetometerService()\\nbasic.showString(\\\"B\\\")\\n\", \"main.blocks\": \"<xml xmlns=\\\"https://developers.google.com/blockly/xml\\\"></xml>\"}"
+}

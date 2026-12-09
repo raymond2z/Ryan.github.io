@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>micro:bit | 3D Motion Lab</title><style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101820;--panel:#17232e;--edge:#304252;--muted:#a5b6c4;--accent:#b6f36d}body{margin:0;background:var(--bg);color:#edf5fc;font:15px/1.5 system-ui,sans-serif}main{max-width:1230px;margin:auto;padding:26px 20px 50px}header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-1.6px;margin:0}h2{font-size:17px;margin:0 0 10px}p{margin:5px 0;color:var(--muted)}small,.muted{color:var(--muted)}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2px}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:16px}.panel{border:1px solid var(--edge);border-radius:15px;background:var(--panel);padding:17px;min-width:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}button,select{font:inherit;font-weight:650;border:1px solid #4a6070;color:#eff5fa;background:#253746;border-radius:8px;padding:9px 13px;cursor:pointer}button.primary{background:var(--accent);color:#142017;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b6f36d;outline-offset:3px}.status{padding:8px 12px;border:1px solid var(--edge);border-radius:8px;margin-bottom:12px;overflow-wrap:anywhere;color:#d4e5f3}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat{padding:8px;background:#101c25;border-radius:8px}.stat b{display:block;font-size:clamp(17px,2.5vw,25px);font-variant-numeric:tabular-nums}.stat small{font-size:11px}.stat:nth-child(1) b{color:#ff8885}.stat:nth-child(2) b{color:#80e7ac}.stat:nth-child(3) b{color:#83b8ff}canvas{display:block;width:100%;border-radius:10px;background:#101b25}#model{height:360px}#scope{height:155px}#aim{height:230px}label{display:block;margin-top:10px}input[type=range]{width:100%;accent-color:var(--accent)}.line{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub{border-top:1px solid var(--edge);padding-top:12px;margin-top:15px}.pill{color:var(--accent);font-weight:650;font-size:13px}.raw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;font-variant-numeric:tabular-nums}.raw span{padding:7px;background:#101c25;border-radius:6px;text-align:center}.hint{font-size:13px}.demo{display:none}.demo.active{display:block}.test{font-size:13px}.test b{color:var(--accent)}@media(max-width:790px){.grid{grid-template-columns:1fr}#model{height:310px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.controller-links{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.controller-links a{color:#c8f69a;text-decoration:underline}</style></head><body><main><header><div><div class="eyebrow">PHYSICAL COMPUTING / EXPERIMENT 01</div><h1>3D Motion Lab<span style="color:var(--accent)">.</span></h1><p>Accelerometer + magnetometer · orientation and pointing, not position tracking</p></div><small>BBC micro:bit · BLE · v1.2</small></header>
+<nav class="controller-links"><a href="../">← Back to Fruit Slice</a><a href="../motion-lab-usb.mkcd" download>USB firmware</a><a href="motion-lab-makecode.mkcd" download>Diagnostics Bluetooth firmware</a></nav><p class="hint">Disconnect the controller before switching pages. USB uses the same firmware in both pages. Bluetooth diagnostics require the accelerometer and magnetometer services.</p><div class="toolbar"><button id="usb" class="primary">Connect USB</button><button id="connect">Connect Bluetooth</button><button id="disconnect" disabled>Disconnect</button><button id="demoBtn">Demo mode</button><button id="center" disabled>Re-center</button><button id="field" disabled>Set field reference</button></div><div class="status" id="status" role="status">Ready. Calibrate the compass on the board with A before connecting, or try Demo mode.</div>
+<div class="grid"><section class="panel"><div class="line"><h2>01 / Live orientation</h2><span class="pill" id="quality">WAITING</span></div><canvas id="model" aria-label="3D model of micro:bit"></canvas><div class="stats"><div class="stat"><small>Pitch (X)</small><b id="pitch">—</b></div><div class="stat"><small>Yaw (Y)</small><b id="yaw">—</b></div><div class="stat"><small>Roll (Z)</small><b id="roll">—</b></div></div><p class="hint">Angles are relative to the re-centered pose (Y-X-Z convention). Model rotation uses a full 3D basis; Euler readouts may wrap near extreme angles.</p><div class="sub"><h2>02 / Pointing test</h2><canvas id="aim" aria-label="Pointer and target test"></canvas><div class="line"><small id="targetScore">Targets: 0 / 0</small><button id="targetReset">Reset targets</button></div><p class="hint">Hold the board comfortably, then Re-center. Rotate it left/right or up/down; hold the cursor over the target for 350 ms. No fruit slicing yet.</p></div></section>
+<aside class="panel"><h2>03 / Sensor telemetry</h2><div class="line"><small>Accelerometer (mg)</small><small id="arate">— Hz</small></div><div class="raw" id="aval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="line" style="margin-top:12px"><small>Magnetometer (<span id="magUnit">BLE raw units</span>)</small><small id="mrate">— Hz</small></div><div class="raw" id="mval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="stats"><div class="stat"><small>|a| / g</small><b id="amag">—</b></div><div class="stat"><small>|m| raw</small><b id="mmag">—</b></div><div class="stat"><small>Field change</small><b id="mchange">—</b></div></div><canvas id="scope" aria-label="Accelerometer X Y Z history"></canvas><p class="hint">Red X · green Y · blue Z · last 5 seconds. Field strength is compared with the first stable pose; set a new reference in a clean magnetic environment.</p><div class="sub"><h2>04 / Experiment controls</h2><label>Requested sensor interval <select id="period"><option value="20">20 ms</option><option value="80" selected>80 ms</option><option value="160">160 ms</option></select></label><p class="hint" id="periodResult">Actual notification rates appear above. Hardware may limit sampling.</p><label for="smooth">Smoothing <span id="smoothVal">55%</span></label><input id="smooth" type="range" min="0" max="95" value="55"><label>Pointer control <select id="aimMode"><option value="horizontal">Horizontal tilt (X only)</option><option value="orientation">3D pointing</option></select></label><label for="sens">Pointer sensitivity <span id="sensVal">1.0×</span></label><input id="sens" type="range" min="5" max="25" value="10"><label><input type="checkbox" id="guard" checked> Freeze on unreliable readings</label><p class="hint">Reject strong acceleration, field changes, or near-parallel field/gravity vectors. This may freeze during a fast swing: that is part of the experiment.</p><div id="demoControls" class="demo"><div class="sub"><h2>Simulated sensor inputs</h2><label>Pitch <span id="dpv">0°</span><input id="dp" type="range" min="-80" max="80" value="0"></label><label>Yaw <span id="dyv">0°</span><input id="dy" type="range" min="-180" max="180" value="0"></label><label>Roll <span id="drv">0°</span><input id="dr" type="range" min="-90" max="90" value="0"></label><label><input type="checkbox" id="disturb"> Simulate acceleration / magnetic disturbance</label></div></div></div><div class="sub test"><h2>05 / Test protocol</h2><p><b>A</b> Flat on a non-metal table: rotate horizontally. Accelerometer should remain near constant; heading/model should change.</p><p><b>B</b> Tilt 30–45° slowly. Observe both sensors and pointer.</p><p><b>C</b> Move sideways without rotating. The model should return to its previous orientation; translation is not tracked.</p><p><b>D</b> Flick and stop. Compare stability with freeze on and off. Keep clear of people and objects.</p></div></aside></div><p class="hint" style="margin-top:15px">Browser: Chrome/Edge with Web Bluetooth, on HTTPS or localhost. No external libraries or webcam. Sensor processing stays in this page. Re-centering is not compass calibration.</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), V={dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mul:(a,s)=>a.map(x=>x*s),sub:(a,b)=>a.map((x,i)=>x-b[i]),norm:a=>Math.hypot(...a)};V.unit=a=>V.mul(a,1/Math.max(V.norm(a),1e-12));
+const I=()=>[[1,0,0],[0,1,0],[0,0,1]],T=a=>a[0].map((_,i)=>a.map(r=>r[i])),M=(a,b)=>a.map(r=>T(b).map(c=>V.dot(r,c))),mv=(a,b)=>a.map(r=>V.dot(r,b)),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),D=Math.PI/180;
+// Body axes: x right, y down, z into board. World axes: east, up, south.
+// Rows of body-to-world rotation are the world basis expressed in body axes.
+function attitude(a,m){const up=V.unit(V.mul(a,-1));const horizontal=V.sub(m,V.mul(up,V.dot(m,up)));if(V.norm(horizontal)/Math.max(V.norm(m),1)<.12)return null;const north=V.unit(horizontal),east=V.unit(V.cross(north,up));return [east,up,V.mul(north,-1)];}
+function quat(r){const t=r[0][0]+r[1][1]+r[2][2];let q;if(t>0){let s=Math.sqrt(t+1)*2;q=[(r[2][1]-r[1][2])/s,(r[0][2]-r[2][0])/s,(r[1][0]-r[0][1])/s,s/4]}else{let i=r[1][1]>r[0][0]?1:0;if(r[2][2]>r[i][i])i=2;let j=(i+1)%3,k=(i+2)%3,s=Math.sqrt(1+r[i][i]-r[j][j]-r[k][k])*2;q=[0,0,0,0];q[i]=s/4;q[j]=(r[j][i]+r[i][j])/s;q[k]=(r[k][i]+r[i][k])/s;q[3]=(r[k][j]-r[j][k])/s}return V.unit(q)}
+function qmat(q){const [x,y,z,w]=q;return [[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]}
+function blend(a,b,k){if(V.dot(a,b)<0)b=V.mul(b,-1);return V.unit(a.map((x,i)=>x+(b[i]-x)*k))}
+function rot(x,y,z){let [a,b,c]=[x,y,z].map(n=>n*D),cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b),cz=Math.cos(c),sz=Math.sin(c);return M(M([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[1,0,0],[0,cx,-sx],[0,sx,cx]]),[[cz,-sz,0],[sz,cz,0],[0,0,1]])}
+const C=[[1,0,0],[0,-1,0],[0,0,-1]]; // body to view-local axes
+const uuid=x=>`e95d${x}-251d-470a-a062-fa1922dfa9a8`, ids={a:[uuid('0753'),uuid('ca4b'),uuid('fb24')],m:[uuid('f2d8'),uuid('fb11'),uuid('386c')]};
+let mode='idle',device=null,chars=[],periods=[],a=null,m=null,at=0,mt=0,ar=[],mr=[],history=[],q=null,reference=null,fieldRef=null,latestR=null,good=false,why='WAITING',lastUpdate=0,demoTime=0,token=0,started=0;
+function status(s){$('status').textContent=s}let filteredPose=null, freshA=false, freshM=false;
+let tiltCenter=null,tiltX=0,tiltTime=null;
+function resetData(){tiltCenter=tiltTime=null;tiltX=0;filteredPose=null;freshA=freshM=false;a=m=q=reference=latestR=fieldRef=null;at=mt=lastUpdate=0;ar=[];mr=[];history=[];good=false;why='WAITING';started=performance.now();dwell=0;lastTargetTime=0;}
+function buttons(){$('magUnit').textContent=mode==='usb'?'µT':'BLE raw units';let busy=mode==='connecting';$('usb').disabled=busy||mode==='usb'||mode==='ble';$('period').disabled=mode==='usb';$('connect').disabled=busy||mode==='ble'||mode==='usb';$('disconnect').disabled=!busy&&mode!=='ble'&&mode!=='usb';$('demoBtn').disabled=busy;$('demoBtn').textContent=mode==='demo'?'Exit demo':'Demo mode';$('demoControls').classList.toggle('active',mode==='demo');$('center').disabled=!(good&&latestR)&&!($('aimMode').value==='horizontal'&&horizontalReady(performance.now()));$('field').disabled=!(m&&a&&V.norm(m)>1&&V.norm(a)>=800&&V.norm(a)<=1200&&performance.now()-mt<600&&performance.now()-at<600);}
+let usbReader=null;
+function cleanup(){if(usbReader)usbReader.cancel().catch(()=>{});for(const [ch,fn] of chars){ch.removeEventListener('characteristicvaluechanged',fn)}chars=[];periods=[];if(device){device.removeEventListener('gattserverdisconnected',lost);if(device.gatt?.connected)device.gatt.disconnect()}device=null;}
+function stop(msg){token++;cleanup();mode='idle';resetData();status(msg);buttons()}
+function lost(){stop('Bluetooth disconnected. Reconnect when ready.')}
+function readVec(d){if(!d||d.byteLength<6)throw Error('Sensor packet shorter than 6 bytes');return [0,2,4].map(i=>d.getInt16(i,true))}
+function horizontalReady(t){
+  return tiltTime!==null && t-tiltTime<600;
+}
+function updateHorizontal(v,t){
+  const strength=V.norm(v);
+  if(strength<800||strength>1200)return;
+  const angle=Math.asin(clamp(v[0]/strength,-1,1));
+  if(tiltCenter===null)tiltCenter=angle;
+  const delta=angle-tiltCenter;
+  const aim=Math.sign(delta)*Math.max(0,Math.abs(delta)-2*D);
+  const tau=Number($('smooth').value)*.002;
+  const elapsed=tiltTime===null?.04:Math.max(0,(t-tiltTime)/1000);
+  tiltX+=(aim-tiltX)*(tau?1-Math.exp(-elapsed/tau):1);
+  tiltTime=t;
+}
+function feed(kind,v,t,notification=true){if(kind==='a'){a=v;at=t;updateHorizontal(v,t);if(notification)ar.push(t);history.push([t,...v]);}else{m=v;mt=t;if(notification)mr.push(t)}
+// Fuse once both streams have delivered a new sample.
+if(kind==='a')freshA=true;else freshM=true;
+if(freshA&&freshM){freshA=freshM=false;updatePose(t)}
+}
+function updatePose(t){if(!a||!m)return;const an=V.norm(a),mn=V.norm(m);if(an<100||mn<1||t-at>500||t-mt>500||Math.abs(at-mt)>350){good=false;why='WAITING / STALE';return}let r=attitude(a,m);if(!r){good=false;why='3D HEADING UNAVAILABLE · FIELD / GRAVITY PARALLEL';return}const validA=an>=800&&an<=1200,validM=!fieldRef||Math.abs(mn/fieldRef-1)<.3;good=validA&&validM;why=!validA?'DYNAMIC ACCELERATION':!validM?'MAGNETIC DISTURBANCE':'STABLE';if(!good&&$('guard').checked)return;latestR=r;if(!fieldRef&&good)fieldRef=mn;if(!reference){if(!good)return;reference=r}const relative=M(M(C,M(T(reference),r)),C),next=quat(relative),dt=lastUpdate?Math.min(.25,(t-lastUpdate)/1000):.05,last=+$('smooth').value/100;const tau=last===0?0:.02+last*last*.45;filteredPose=filteredPose?blend(filteredPose,next,tau?1-Math.exp(-Math.max(.001,dt)/tau):1):next;
+q=holdPose(q,filteredPose,last*4*D);
+lastUpdate=t;}
+// Keep the displayed orientation inside a small angular margin of the estimate.
+function holdPose(display,estimate,margin){
+  if(!display||!margin)return estimate;
+  const angle=2*Math.acos(clamp(Math.abs(V.dot(display,estimate)),0,1));
+  if(angle<=margin)return display;
+  return blend(display,estimate,1-margin/angle);
+}
+async function interval(){const selected=+$('period').value,results=[];for(const [kind,p] of periods){try{let b=new Uint8Array([selected&255,selected>>8]);if(p.writeValueWithResponse)await p.writeValueWithResponse(b);else await p.writeValue(b);let read=await p.readValue();results.push(`${kind}: ${read.getUint16(0,true)} ms`)}catch(e){results.push(`${kind}: default (${e.message})`)}}$('periodResult').textContent=results.length?results.join(' · '):'Actual notification rates appear above. Hardware may limit sampling.'}
+async function connect(){if(!navigator.bluetooth){status('Web Bluetooth is unavailable. Use Chrome or Edge on HTTPS/localhost and enable Bluetooth.');return}if(mode==='demo')resetData();mode='connecting';buttons();status('Choose your micro:bit in the browser device picker.');let my=++token;try{let d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{namePrefix:'micro:bit'}],optionalServices:[ids.a[0],ids.m[0]]});if(my!==token)return;device=d;device.addEventListener('gattserverdisconnected',lost);let server=await d.gatt.connect();if(my!==token){if(d.gatt.connected)d.gatt.disconnect();return}resetData();for(const kind of ['a','m']){let [s,c,p]=ids[kind],service=await server.getPrimaryService(s),ch=await service.getCharacteristic(c);if(my!==token)return;let fn=e=>{if(my===token){try{feed(kind,readVec(e.target.value),performance.now())}catch(err){status(err.message)}}};chars.push([ch,fn]);ch.addEventListener('characteristicvaluechanged',fn);await ch.startNotifications();if(my!==token)return;try{feed(kind,readVec(await ch.readValue()),performance.now(),false)}catch(e){}try{periods.push([kind,await service.getCharacteristic(p)])}catch(e){}}if(my!==token)return;mode='ble';await interval();if(my!==token)return;status(`Connected: ${d.name||'micro:bit'}. Hold still, then Re-center.`);buttons()}catch(e){if(my===token)stop('Connection failed: '+e.message+'. Check both MakeCode services, No Pairing Required, and compass calibration.')}}
+function usbSample(line,t){
+  if(!/^M1(,-?\d+){6}$/.test(line.trim()))return;
+  const values=line.trim().split(',').slice(1).map(Number);
+  feed('a',values.slice(0,3),t);
+  feed('m',values.slice(3),t);
+}
+function usbFrames(onSample){
+  let tail=new Uint8Array(0);
+  return chunk=>{
+    const data=new Uint8Array(tail.length+chunk.length);
+    data.set(tail);data.set(chunk,tail.length);
+    let i=0;
+    while(i<data.length){
+      if(data[i]!==165){i++;continue}
+      if(i+1===data.length)break;
+      if(data[i+1]!==90){i++;continue}
+      if(i+15>data.length)break;
+      let sum=0;
+      for(let j=0;j<14;j++)sum+=data[i+j];
+      if((sum&255)!==data[i+14]){i++;continue}
+      const view=new DataView(data.buffer,i+2,12);
+      onSample([0,2,4,6,8,10].map(offset=>view.getInt16(offset,true)));
+      i+=15;
+    }
+    tail=data.slice(i);
+  };
+}
+async function connectUSB(){
+  if(!navigator.serial){status('Use Chrome or Edge with Web Serial.');return}
+  resetData();
+  const session=++token;
+  mode='connecting';buttons();
+  let port,reader,opened=false;
+  try{
+    port=await navigator.serial.requestPort();
+    if(session!==token)return;
+    await port.open({baudRate:115200});opened=true;
+    if(session!==token)return;
+    reader=port.readable.getReader();usbReader=reader;
+    mode='usb';buttons();
+    $('periodResult').textContent='USB firmware sets the sample interval. Actual rates appear above.';
+    status('USB open · 0 bytes received.');
+    let binary=false;
+    const parseFrames=usbFrames(values=>{
+      binary=true;
+      const t=performance.now();
+      feed('a',values.slice(0,3),t);feed('m',values.slice(3),t);
+    });
+    const decoder=new TextDecoder();
+    let pending='',first=true,bytes=0,lastReport=-Infinity;
+    while(session===token){
+      const {value,done}=await reader.read();
+      if(done||session!==token)break;
+      bytes+=value.byteLength;
+      parseFrames(value);
+      if(!binary)pending+=decoder.decode(value,{stream:true});
+      const lines=pending.split(/\r\n|[\r\n]/);pending=lines.pop();
+      const preview=(lines.map(line=>line.trim()).filter(Boolean).pop()||pending).slice(0,80);
+      if(pending.length>256)pending='';
+      for(const line of lines)usbSample(line,performance.now());
+      if(first&&a&&m){first=false;status('USB receiving. Hold still and press Re-center.')}
+      else if(first&&performance.now()-lastReport>3000){
+        lastReport=performance.now();
+        status('USB open · '+bytes+' bytes received. No complete sample. Latest text: '+JSON.stringify(preview));
+      }
+    }
+    if(session===token)stop('USB disconnected.');
+  }catch(e){if(session===token)stop('USB: '+e.message)}
+  finally{
+    if(usbReader===reader)usbReader=null;
+    if(reader)reader.releaseLock();
+    if(opened)await port.close().catch(()=>{});
+  }
+}
+$('usb').onclick=connectUSB;
+$('connect').onclick=connect;$('disconnect').onclick=()=>stop('Disconnected.');$('period').onchange=()=>{if(mode==='ble')interval()};$('demoBtn').onclick=()=>{if(mode==='demo'){stop('Demo ended.');return}token++;cleanup();resetData();mode='demo';for(let id of ['dp','dy','dr'])$(id).value=0;$('disturb').checked=false;demoTime=0;status('DEMO — generated sensor data, no hardware connected. Move the three sliders.');buttons()};$('center').onclick=()=>{if(a&&horizontalReady(performance.now())&&V.norm(a)>=800&&V.norm(a)<=1200){tiltCenter=Math.asin(clamp(a[0]/V.norm(a),-1,1));tiltX=0;dwell=0;status('Horizontal tilt centered.')}if(latestR&&good){reference=latestR;filteredPose=q=[0,0,0,1];dwell=0;status((mode==='demo'?'DEMO — ':'')+'Center set. Move the controller without changing its physical grip.')}};$('field').onclick=()=>{if(m&&a&&V.norm(a)>800&&V.norm(a)<1200){fieldRef=V.norm(m);status('Magnetic field reference set. This is not compass calibration.')}};
+for(const id of ['smooth','sens','dp','dy','dr'])$(id).oninput=()=>{$('smoothVal').textContent=$('smooth').value+'%';$('sensVal').textContent=(+$('sens').value/10).toFixed(1)+'×';for(const s of ['dp','dy','dr'])$(s+'v').textContent=$(s).value+'°'};
+function canvas(id){let c=$(id),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}let ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return [ctx,w,h]}
+function drawModel(r){let [ctx,w,h]=canvas('model'),sc=Math.min(w,h)*.27;const view=rot(-13,-18,0),tr=p=>mv(view,mv(r,p)),project=p=>{let f=5/(5-p[2]);return [w/2+p[0]*sc*f,h*.51-p[1]*sc*f,p[2]]},pt=p=>project(tr(p));const line=(a,b,col,width=1)=>{ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};for(let i=-4;i<=4;i++){line(project(mv(view,[i*.45,-1.2,-1.8])),project(mv(view,[i*.45,-1.2,1.8])),'#263a49');line(project(mv(view,[-1.8,-1.2,i*.45])),project(mv(view,[1.8,-1.2,i*.45])),'#263a49')}
+let corners=[[-1,-.73,-.085],[1,-.73,-.085],[1,.73,-.085],[-1,.73,-.085],[-1,-.73,.085],[1,-.73,.085],[1,.73,.085],[-1,.73,.085]],faces=[[[0,1,2,3],'#244539'],[[4,5,6,7],'#294f40'],[[0,1,5,4],'#b49a52'],[[1,2,6,5],'#31594a'],[[2,3,7,6],'#31594a'],[[3,0,4,7],'#31594a']];const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};const tile=(x,y,ww,hh,col,z=.09)=>poly([[x-ww/2,y-hh/2,z],[x+ww/2,y-hh/2,z],[x+ww/2,y+hh/2,z],[x-ww/2,y+hh/2,z]].map(pt),col);
+faces.map(([idx,col],i)=>({idx,col,i,depth:idx.reduce((s,k)=>s+tr(corners[k])[2],0)/4})).sort((a,b)=>a.depth-b.depth).forEach(f=>{poly(f.idx.map(i=>pt(corners[i])),f.col,'#648579');if(f.i===1&&tr([0,0,1])[2]>0){for(let y=0;y<5;y++)for(let x=0;x<5;x++)tile((x-2)*.15,(2-y)*.15,.095,.095,(x===0||x===4||y===0||y===4)?'#ed7d76':'#703f43');tile(-.76,.03,.24,.25,'#a5adb3');tile(.76,.03,.24,.25,'#a5adb3');tile(-.76,.03,.12,.13,'#34454e',.095);tile(.76,.03,.12,.13,'#34454e',.095);for(let i=0;i<17;i++)tile(-.92+i*.115,-.63,.075,.14,'#c8a75d');}if(f.i===0&&tr([0,0,-1])[2]>0){poly([[-.25,-.25,-.09],[.25,-.25,-.09],[.25,.25,-.09],[-.25,.25,-.09]].map(pt),'#141c22','#71848b')}});
+const o=pt([0,0,0]);for(const [p,col,lab] of [[[1.5,0,0],'#ff8885','X'],[[0,1.25,0],'#80e7ac','Y'],[[0,0,1.5],'#83b8ff','Z']]){let end=pt(p);line(o,end,col,2);ctx.fillStyle=col;ctx.font='bold 12px system-ui';ctx.fillText(lab,end[0]+5,end[1]-5)}ctx.fillStyle='#a5b6c4';ctx.font='12px system-ui';ctx.fillText('RELATIVE ORIENTATION / NO TRANSLATION',12,20)}
+let targets=[[.25,.30],[.74,.32],[.71,.72],[.25,.73],[.5,.25],[.5,.65]],targetIndex=0,hits=0,attempts=0,dwell=0,lastTargetTime=0,inside=false; $('targetReset').onclick=()=>{hits=attempts=targetIndex=dwell=lastTargetTime=0;};
+function drawAim(r,t,active){let [ctx,w,h]=canvas('aim');ctx.strokeStyle='#2b4050';for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(w*i/10,0);ctx.lineTo(w*i/10,h);ctx.stroke()}for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}let f=mv(r,[0,0,1]),gain=+$('sens').value/10;let x=w*(.5-clamp(Math.atan2(f[0],Math.max(.12,f[2]))*gain/1.8,-.48,.48)),y=h*(.5+clamp(Math.atan2(f[1],Math.max(.12,f[2]))*gain/1.8,-.48,.48));const horizontal=$('aimMode').value==='horizontal';if(horizontal){x=w*(.5+clamp(tiltX*gain/1.3,-.48,.48));y=h/2;active=horizontalReady(t)}let [u,v]=targets[targetIndex],tx=u*w,ty=horizontal?h/2:v*h,rad=22;let dt=lastTargetTime?Math.min(100,t-lastTargetTime):0;lastTargetTime=t;inside=active&&(horizontal||f[2]>.15)&&Math.hypot(x-tx,y-ty)<rad;if(inside)dwell+=dt;else dwell=0;ctx.strokeStyle='#b6f36d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,rad,0,Math.PI*2);ctx.stroke();if(dwell){ctx.lineWidth=5;ctx.beginPath();ctx.arc(tx,ty,rad+4,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,dwell/350));ctx.stroke()}if(dwell>=350){hits++;attempts++;targetIndex=(targetIndex+1)%targets.length;dwell=0}ctx.strokeStyle=active?'#f4f8fa':'#738392';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.moveTo(x-14,y);ctx.lineTo(x+14,y);ctx.moveTo(x,y-14);ctx.lineTo(x,y+14);ctx.stroke();$('targetScore').textContent=`Targets cleared: ${hits} · ${active?'tracking':'paused'}`;}
+function drawScope(t){let [ctx,w,h]=canvas('scope');ctx.strokeStyle='#2b4050';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();for(let j=0;j<3;j++){ctx.strokeStyle=['#ff8885','#80e7ac','#83b8ff'][j];ctx.lineWidth=1.5;ctx.beginPath();history.forEach((d,i)=>{let x=w*(1-(t-d[0])/5000),y=h/2-clamp(d[j+1]/2000,-1,1)*h*.44;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
+function telemetry(t){ar=ar.filter(n=>n>t-2000);mr=mr.filter(n=>n>t-2000);history=history.filter(n=>n[0]>t-5000);const rate=arr=>arr.length>=2?((arr.length-1)*1000/(arr.at(-1)-arr[0])).toFixed(1):'—';$('arate').textContent=rate(ar)+' Hz';$('mrate').textContent=rate(mr)+' Hz';for(const [id,vec] of [['aval',a],['mval',m]])Array.from($(id).children).forEach((el,i)=>el.textContent=['X','Y','Z'][i]+' '+(vec?Math.round(vec[i]):'—'));$('amag').textContent=a?(V.norm(a)/1000).toFixed(2):'—';$('mmag').textContent=m?V.norm(m).toFixed(0):'—';$('mchange').textContent=m&&fieldRef?((V.norm(m)/fieldRef-1)*100).toFixed(0)+'%':'—';if(mode!=='idle'&&(!a||!m||t-at>600||t-mt>600)){good=false;why='WAITING / STALE'}$('quality').textContent=(mode==='demo'?'DEMO · ':'')+why;$('quality').style.color=good?'#b6f36d':'#f1bd80';buttons()}
+function frame(t){if(mode==='demo'&&t-demoTime>Math.max(20,+$('period').value)){demoTime=t;let r=M([[1,0,0],[0,0,-1],[0,1,0]],M(M(C,rot(+$('dp').value,+$('dy').value,+$('dr').value)),C));let av=mv(T(r),[0,-1000,0]),mag=mv(T(r),[0,-22,-44]);if($('disturb').checked){av[0]+=950;mag[1]+=60}feed('a',av,t);feed('m',mag,t)}telemetry(t);let r=q?qmat(q):I();drawModel(r);drawAim(r,t,!!q&&(good||!$('guard').checked)&&mode!=='idle'&&t-at<600&&t-mt<600);drawScope(t);if(q){let pitch=Math.asin(clamp(-r[1][2],-1,1)),yaw=Math.atan2(r[0][2],r[2][2]),roll=Math.atan2(r[1][0],r[1][1]);for(let [id,val] of [['pitch',pitch],['yaw',yaw],['roll',roll]])$(id).textContent=(val/D).toFixed(1)+'°'}else for(let id of ['pitch','yaw','roll'])$(id).textContent='—';requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
