@@ -10,6 +10,8 @@
 4. 按 **Connect via Bluetooth**。根據 micro:bit LED 上捲動的五字母名稱選擇裝置，然後等待 **Bluetooth UART ready**。
 5. 按 keypad 或 micro:bit 的 A 鍵。網頁播放一輪餵食，舵機跟著旋轉杯轉動及回位。動畫中的飼料全部落入碗後，RGB ring 會亮綠燈轉一圈。
 
+如果電腦的 USB 連接埠受限，可在手機或平板開啟 [MakeCode 專案](https://makecode.microbit.org/S51236-52060-40132-79787)，並用官方 micro:bit App 透過藍牙傳送程式。請參考[官方傳送教學](https://www.microbit.org/get-started/user-guide/transfer-code-to-the-microbit/)。
+
 ## 通訊流程
 
 | 方向 | UART 訊息 | 作用 |
