@@ -19,3 +19,8 @@ Run the simulation checks from this directory with `node --test *.test.mjs`.
 - Kept the upper nose profile continuous as it rises, removing an unintended dip at large nose heights. Added a regression test for this geometry and checked the arrow vectors against the fluid mask and backflow colours.
 - Kept controls nearby on shorter and narrower screens, hid unrelated wind tunnel notifications in comparison mode and moved the drag finding up next to replay.
 - Rechecked the GitHub-built WASM binary. The two default car comparisons still match the recorded baseline. Separate Fast-grid checks at gentle and strong wind showed the same direction of change. This does not establish a universal vehicle design rule.
+
+## 12 December 2026 · Moving surfaces in the solver
+
+- Added optional moving wall velocities for the Derby experiment. Each fluid link reflects with a velocity correction and a compensating rest population to conserve local mass. Only the car contributes to the force reading. The road has its own mask value.
+- Added a native test for uniform flow above a road moving at wind speed. Existing experiments omit this field and retain stationary boundaries.

@@ -17,6 +17,7 @@ pub struct Solver {
     f: Vec<f64>,
     next: Vec<f64>,
     solid: Vec<u8>,
+    wall: Vec<f64>,
     rho: Vec<f64>,
     ux: Vec<f64>,
     uy: Vec<f64>,
@@ -39,6 +40,7 @@ impl Solver {
             f: vec![0.0; n*9],
             next: vec![0.0; n*9],
             solid: vec![0; n],
+            wall: Vec::new(),
             rho: vec![1.0; n],
             ux: vec![0.0; n],
             uy: vec![0.0; n],
@@ -107,9 +109,19 @@ impl Solver {
                     if xx<0||xx>=w as isize||yy<0||yy>=h as isize {continue;}
                     let j=xx as usize+(yy as usize)*w;
                     if self.solid[j]!=0 {
-                        self.next[OP[q]*n+i]+=post;
-                        fx+=2.0*post*(CX[q] as f64);
-                        fy+=2.0*post*(CY[q] as f64);
+                        // Moving halfway wall. wall[q*n+i] is c_q dot wall velocity
+                        // in public units. Balance changes locally at rest (zero momentum)
+                        // so stair-stepped tyres cannot pump mass into a sealed cavity.
+                        let delta = if self.wall.is_empty() { 0.0 } else {
+                            6.0*WT[q]*rho*DT*self.wall[q*n+i]
+                        };
+                        self.next[OP[q]*n+i]+=post-delta;
+                        self.next[i]+=delta;
+                        if self.wall.is_empty() || self.solid[j]!=2 {
+                            let impulse=2.0*post-delta;
+                            fx+=impulse*(CX[q] as f64);
+                            fy+=impulse*(CY[q] as f64);
+                        }
                     }else{
                         self.next[q*n+j]+=post;
                     }
@@ -185,6 +197,15 @@ pub unsafe extern "C" fn solver_solid_ptr(p:*mut Solver)->*mut u8{
     if p.is_null(){return std::ptr::null_mut();}
     (*p).solid.as_mut_ptr()
 }
+// Optional per-link velocity field, configured once for a fixed-speed run.
+// Request before creating JS views, since allocation can grow WASM memory.
+#[no_mangle]
+pub unsafe extern "C" fn solver_wall_ptr(p:*mut Solver)->*mut f64{
+    if p.is_null(){return std::ptr::null_mut();}
+    let s=&mut *p;
+    s.wall.resize(9*s.n,0.0);
+    s.wall.as_mut_ptr()
+}
 #[no_mangle]
 pub unsafe extern "C" fn solver_reset(p:*mut Solver)->i32{
     if p.is_null(){return 0;}
@@ -243,6 +264,19 @@ pub unsafe extern "C" fn solver_time(p:*const Solver)->u32{
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]fn matched_road_preserves_uniform_flow_and_contributes_no_force(){
+        let mut s=Solver::new(48,28,0.085,0.025).unwrap();
+        unsafe {assert!(!solver_wall_ptr(&mut s).is_null());}
+        for x in 0..48 {
+            s.solid[27*48+x]=2;
+            for q in [2,5,6] {s.wall[q*s.n+26*48+x]=(CX[q] as f64)*s.speed;}
+        }
+        s.reset();
+        for _ in 0..100 {assert!(s.step());}
+        assert_eq!((s.force_x,s.force_y),(0.0,0.0));
+        assert!(s.ux[..27*48].iter().all(|u|(*u-s.speed).abs()<1e-11));
+        assert!(s.rho.iter().all(|r|(*r-1.0).abs()<1e-11));
+    }
     #[test]fn solver_is_stable_and_reproducible(){
         let mut a=Solver::new(48,28,0.085,0.025).unwrap();
         let mut b=Solver::new(48,28,0.085,0.025).unwrap();
