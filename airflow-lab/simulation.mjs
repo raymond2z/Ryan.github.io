@@ -144,7 +144,15 @@ export class FluidSimulation {
         const xx=x+CX[q],yy=y+CY[q];
         if(xx<0||xx>=w||yy<0||yy>=h) continue;
         const j=xx+yy*w;
-        if(this.solid[j]) { g[OP[q]*n+i]+=post;fx+=2*post*CX[q];fy+=2*post*CY[q]; }
+        if(this.solid[j]) {
+          // Match the optional moving-wall path in rust/src/lib.rs.
+          const delta=this.wall?6*WT[q]*rho*this.dt*this.wall[q*n+i]:0;
+          g[OP[q]*n+i]+=post-delta;
+          g[i]+=delta;
+          if(!this.wall||this.solid[j]!==2){
+            fx+=(2*post-delta)*CX[q];fy+=(2*post-delta)*CY[q];
+          }
+        }
         else g[q*n+j]+=post;
       }
     }

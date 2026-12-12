@@ -24,3 +24,14 @@ Run the simulation checks from this directory with `node --test *.test.mjs`.
 
 - Added optional moving wall velocities for the Derby experiment. Each fluid link reflects with a velocity correction and a compensating rest population to conserve local mass. Only the car contributes to the force reading. The road has its own mask value.
 - Added a native test for uniform flow above a road moving at wind speed. Existing experiments omit this field and retain stationary boundaries.
+
+## 12 December 2026 · Road, wheel rotation and smoke
+
+- Open air retains the previous comparison. Road tests keep the car stationary and move the ground at inlet speed. Choose **Wheel rotation** to test the same sloped body with fixed wheels in A and rolling wheels in B. The two designs share the same grid, outline, road and measurement positions.
+- For ground clearance, choose **Road · centre slice** to let air travel between the wheels. A 2D side view traps air between the tyres and cannot reproduce flow around the car. The road starts at the same height in both lanes. Its cells contribute neither wake counts nor car force.
+- Both solvers use the same projected velocities at fluid links. The rolling surface uses angular speed U/r and the underside moves with the road. Only exposed wheel cells move. The car and tyre shapes are stair-stepped on the grid. Wheels and road use smoothed motion between saves unless reduced motion is requested.
+- Smoke connects particles from ten inlet positions, sampled every 10 steps and moved by bilinear velocity interpolation and midpoint integration. Breaks prevent long strokes across gaps and solids. The overlay is optional and passive. The 40 snapshots retain smoke, flow arrows, fields and all three measurement lines for replay.
+- WebGL2 maps one-byte field codes through the same palette as the Canvas fallback. The field is reused when only the overlay changes. Rendering is separate from Rust/WASM or JavaScript calculations. The original tunnel retains its own WebGPU mode.
+- Tested nine pairs through 4,000 steps including both grids, three wind settings, three road views, wheel size, clearance, height and rear drop. At normal wind the 18 mm centre gap gave about 2.15% lower mean model drag than 8 mm on Fast. On Detailed the difference was only 0.33% and the ranking varied by period. These runs do not establish an optimum. The result now calls out a changing lead beside replay.
+- Tested shader compilation and orientation with a small OpenGL ES field, including codes on both sides of the slow threshold. This checks the rendering maths without claiming a hardware speed-up.
+- All 128 Node regression checks passed. A separate interface test ran both lanes through the original test, switching activities, replay, changing the measurement line, clearance testing and wheel rotation.

@@ -1,5 +1,5 @@
 // Fixed geometry and sampling for the matched two-lane experiment.
-import {FluidSimulation} from './simulation.mjs?build=airplane-low-tail-20261011';
+import {FluidSimulation} from './simulation.mjs?build=derby42a';
 import {comparisonPlan,setComparisonShape} from './shape-comparison.mjs?build=airplane-low-tail-20261011';
 
 export const grids={fast:{width:168,height:72},detail:{width:240,height:104}};
@@ -16,12 +16,22 @@ export const distances=[0.5,1,2];
 export const BASE={tail:36,nose:11.25,length:144,height:51.75,wheel:22.5,axles:90,gap:11.25};
 export const TARGET=4000, WARMUP=2000, SAMPLE=10, FRAME=100;
 
-function carMask(sim,car){
+export function validModel(variable,model){
+  if(variable==='spin')return model==='both';
+  return model==='open'||(variable!=='shapes'&&(
+    model==='fixed'||model==='roll'||(model==='centre'&&!['wheel','axles'].includes(variable))));
+}
+function carMask(sim,car,model){
   // The replay's 64-unit profile scaled to a 144 mm sketch. One fixed scale
   // per grid preserves real differences in height, length and wheel size.
   const {tail,nose,length,height,wheel,axles,gap}=car;
   const scale=(sim.width===168?0.7503125:1.1234375)/2.25;
-  const cx=Math.round(sim.width*.3),cy=sim.height/2;
+  const road=model==='open'?null:sim.height-Math.round(sim.height*.06);
+  const cx=Math.round(sim.width*.3),cy=road?road-.5-33.75*scale:sim.height/2;
+  const wheels=road&&model!=='centre'?[-1,1].map(sign=>({
+    x:cx+sign*axles/2*scale,y:road-.5-wheel/2*scale,r:wheel/2*scale
+  })):[];
+  const rims=model==='roll'?new Uint8Array(sim.n):null;
   const bottom=33.75-gap, top=bottom-height,rad=wheel/2;
   const roof=[[-32,bottom-nose],[-29,bottom-nose-13.5],[-17,top+20.25],[-9,top],[6,top],[32,top+tail]];
   // A low roof cannot slope past the base. Keep wheel centres fixed to a common datum.
@@ -32,39 +42,73 @@ function carMask(sim,car){
   for(let j=0;j<sim.n;j++){
     const x=(j%sim.width-cx)/scale,y=(Math.floor(j/sim.width)-cy)/scale;
     const u=x*64/length;
-    if((Math.abs(x)-axles/2)**2+(y-33.75+rad)**2<=rad*rad)sim.solid[j]=1;
+    if(model!=='centre'&&(Math.abs(x)-axles/2)**2+(y-33.75+rad)**2<=rad*rad){
+      sim.solid[j]=1;
+      if(rims)rims[j]=x<0?1:2;
+    }
     if(u< -32||u>=32||y>=bottom)continue;
     let k=1;
     while(roof[k][0]<u)k++;
     const [x0,y0]=roof[k-1],[x1,y1]=roof[k];
-    if(y>=y0+(y1-y0)*(u-x0)/(x1-x0))sim.solid[j]=1;
+    if(y>=y0+(y1-y0)*(u-x0)/(x1-x0)){
+      sim.solid[j]=1;
+      if(rims)rims[j]=0; // Body covers this part of the tyre.
+    }
   }
+  if(road)return {road,wheels,rims};
   // Common vertical translation for both cars, including the height experiment.
   const up=Math.ceil(-13*2.25*scale),down=Math.floor(15*2.25*scale);
   sim.translateMask(sim.solid.slice(),0,Math.round(-(up+down)/2));
 }
-export function geometry({grid,variable,values,pair}){
+// Link midpoint velocity in the car frame, projected along each D2Q9 link.
+// y increases downwards. The lowest point of a rolling wheel travels right.
+export function wallField({mask,road,wheels,rims},width,speed){
+  if(!road)return null;
+  const dx=[0,1,0,-1,0,1,-1,-1,1],dy=[0,0,1,0,-1,1,1,-1,-1];
+  const n=mask.length,field=new Float64Array(9*n);
+  for(let i=width;i<road*width;i++){
+    if(mask[i])continue;
+    const x=i%width,y=Math.floor(i/width);
+    for(let q=1;q<9;q++){
+      if(x+dx[q]<0||x+dx[q]>=width)continue;
+      const j=i+dy[q]*width+dx[q];
+      if(mask[j]===2)field[q*n+i]=speed*dx[q];
+      else if(rims?.[j]){
+        const w=wheels[rims[j]-1];
+        const rx=x+dx[q]/2-w.x,ry=y+dy[q]/2-w.y;
+        field[q*n+i]=speed*(dx[q]*ry-dy[q]*rx)/w.r;
+      }
+    }
+  }
+  return field;
+}
+export function geometry({grid,variable,values,pair,model='open'}){
+  if(!validModel(variable,model))throw Error('Choose a view that includes this feature.');
   const {width,height}=grids[grid],sim=new FluidSimulation(width,height);
   const preset=variable==='shapes';
   const plan=preset?comparisonPlan({grid:grids[grid],pair,position:{x:width*.3,y:height/2}}):null;
   const lanes=[0,1].map(i=>{
-    if(preset)setComparisonShape(sim,plan,pair[i]);
+    let surface;
+    if(variable==='spin')surface=carMask(sim,BASE,i?'roll':'fixed');
+    else if(preset)setComparisonShape(sim,plan,pair[i]);
     else{
       const [,min,max]=specs[variable],value=values[i];
       if(!Number.isFinite(value)||value<min||value>max)throw Error('Choose a value within the slider range.');
       const car={...BASE,[variable]:value};
       if(variable==='height')car.tail=0;
-      carMask(sim,car);
+      surface=carMask(sim,car,model);
     }
     const b=sim.obstacleBounds();
-    return {mask:sim.solid.slice(),rear:b.maxX,H:b.maxY-b.minY+1};
+    const mask=sim.solid.slice();
+    if(surface)mask.fill(2,surface.road*width);
+    return {mask,rear:b.maxX,H:b.maxY-b.minY+1,...surface};
   });
   const referenceH=Math.max(...lanes.map(l=>l.H));
   for(const lane of lanes){
     lane.lines=distances.map(d=>lane.rear+Math.round(referenceH*d));
     if(lane.lines.at(-1)>=width-2)throw Error('Leave more room behind the shape.');
   }
-  const same=lanes[0].mask.every((v,i)=>v===lanes[1].mask[i]);
+  const same=variable!=='spin'&&lanes[0].mask.every((v,i)=>v===lanes[1].mask[i]);
   return {lanes,width,height,referenceH,same};
 }
 
@@ -75,7 +119,7 @@ export function createMeter(lane,width,height,speed){
     if(!Number.isFinite(drag))throw Error('Unstable force. Lower the wind and try again.');
     const counts=lane.lines.map(x=>{
       let n=0;
-      for(let y=1;y<height-1;y++)if(ux[x+y*width]<.8*speed)n++;
+      for(let y=1;y<height-1;y++)if(!lane.mask[x+y*width]&&ux[x+y*width]<.8*speed)n++;
       return n;
     });
     if(step>WARMUP){

@@ -1,33 +1,40 @@
-import {geometry,compare,distances,specs,TARGET,FRAME,WARMUP} from './derby-core.mjs?v=41b';
+import {createField,trails,roadOverlay} from './derby-render.mjs?v=42a';
+import {validModel,geometry,compare,distances,specs,TARGET,FRAME,WARMUP} from './derby-core.mjs?v=42a';
 import {COMPARISON_SHAPES} from './shape-comparison.mjs?build=airplane-low-tail-20261011';
 import {EXTRA_SHAPES} from './shapes.mjs?build=airplane-low-tail-20261011';
 
 const $=id=>document.getElementById(id);
+const model=$('dModel');
+const modelHelp={
+  both:'Same car, same moving road. Only B’s wheels turn. Look near the tyres and compare drag, even if the wake counts match.',
+  open:'Open air has no road. For a clearance test, choose Road · centre slice to watch air travel under the body.',
+  centre:'A slice between the wheels. The road moves right with the wind. Watch how much air gets under the body.',
+  roll:'The road moves right and the wheels turn with it. The wheels trap air in this 2D side view. Use the centre slice for clearance.',
+  fixed:'The road moves right while the wheels stay still. Compare with rolling wheels. Both side views trap air between the wheels.'
+};
 const vars=$('dVariable'),wind=$('dWind'),grid=$('dGrid'),line=$('dDistance'),time=$('dTime');
 const run=$('dRun'),play=$('dPlay'),stop=$('dStop'),status=$('dStatus');
 const label=k=>EXTRA_SHAPES[k]?.label||({circle:'Circle',block:'Block',streamlined:'Streamlined',plate:'Flat plate'})[k];
 const layers=[0,1].map(i=>{
   const card=document.createElement('article'),letter='AB'[i];
   card.innerHTML=`<div class="d-caption"><b id="dName${i}"></b><span>Wind →</span></div>
-    <canvas id="dCanvas${i}" width="960" height="416" role="img"></canvas>
+    <div class="d-flow"><canvas class="d-field" id="dField${i}" aria-hidden="true"></canvas>
+    <canvas id="dCanvas${i}" width="960" height="416" role="img"></canvas></div>
     <div class="d-stat">Slow cells on line <strong id="dCount${i}">—</strong></div>
-    <div class="d-slider"><label id="dLabel${i}" for="dInput${i}"></label>
+    <div class="d-slider" id="dSlider${i}"><label id="dLabel${i}" for="dInput${i}"></label>
     <input id="dInput${i}" type="range"><output id="dValue${i}" for="dInput${i}"></output>
     <select id="dShape${i}" aria-label="Shape ${letter}" hidden></select></div>`;
   $('dLanes').append(card);
   const shape=$('dShape'+i),control=$('dInput'+i);
   for(const name of COMPARISON_SHAPES)shape.add(new Option(label(name),name));
   control.oninput=preview;shape.onchange=preview;
-  return {letter,shape,control,ctx:$('dCanvas'+i).getContext('2d'),field:document.createElement('canvas')};
+  return {letter,shape,control,ctx:$('dCanvas'+i).getContext('2d'),field:createField($('dField'+i))};
 });
 for(const [id,s] of Object.entries(specs))vars.add(new Option(s[0],id));
+vars.add(new Option('Wheel rotation','spin'));
 vars.add(new Option('Preset shapes','shapes'));
 let active=false,g,config,names,historyFrames=[],workers=[],timer=null,engine='',busy=false,waiting=false,watchdog;
-const palette=[[0,198,66,79],[59,238,107,94],[60,253,154,83],[139,255,219,135],[140,52,124,159],[160,31,96,137],[200,25,178,177],[254,161,248,229],[255,252,253,255]];
-const colours=Array.from({length:256},(_,v)=>{
-  const k=palette.findIndex(p=>p[0]>=v),b=palette[k],a=palette[Math.max(0,k-1)],f=(v-a[0])/(b[0]-a[0]||1);
-  return [1,2,3].map(i=>a[i]+(b[i]-a[i])*f);
-});
+let display,animation=0,lastStep=0;
 function arrows(ctx,record,sx,sy){
   const v=record.vectors;
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
@@ -44,26 +51,27 @@ function arrows(ctx,record,sx,sy){
   ctx.strokeStyle='rgba(6,27,42,.53)';ctx.lineWidth=4.4;ctx.stroke();
   ctx.strokeStyle='rgba(246,255,255,.92)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
 }
-function draw(){
+function draw(smooth=false){
   if(!g)return;
   const ix=+time.value,frame=historyFrames[ix-1],m=+line.value;
+  const current=ix*FRAME,previous=lastStep;
+  lastStep=current;
+  if(animation)cancelAnimationFrame(animation);
+  const animate=smooth===true&&g.lanes[0].road&&current===previous+FRAME&&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   $('dClock').textContent=(ix*FRAME).toLocaleString('en-US')+' / 4,000';
   layers.forEach(({ctx,field},i)=>{
     const lane=g.lanes[i],record=frame?.[i],pix=record?.pixels;
     const w=g.width,h=g.height,can=ctx.canvas,x=lane.lines[m],sx=can.width/w,sy=can.height/h;
-    if(field.width!==w||field.height!==h){field.width=w;field.height=h}
-    const c=field.getContext('2d'),img=c.createImageData(w,h);
-    for(let n=0;n<w*h;n++){
-      const rgb=colours[pix?pix[n]:lane.mask[n]?255:160],k=n*4;
-      img.data[k]=rgb[0];img.data[k+1]=rgb[1];img.data[k+2]=rgb[2];img.data[k+3]=255;
-    }
-    c.putImageData(img,0,0);ctx.imageSmoothingEnabled=!!pix;ctx.drawImage(field,0,0,can.width,can.height);
+    display=field(lane,pix,w,h);
+    ctx.clearRect(0,0,can.width,can.height);
     if(!pix){
       ctx.strokeStyle='#c9f8ff30';ctx.lineWidth=1;ctx.beginPath();
       for(let j=0;j<w;j+=10){ctx.moveTo(j*sx,0);ctx.lineTo(j*sx,can.height)}
       for(let j=0;j<h;j+=10){ctx.moveTo(0,j*sy);ctx.lineTo(can.width,j*sy)}
       ctx.stroke();
     }
+    if(record&&$('dSmoke').checked)trails(ctx,record.trails,sx,sy);
     if(record&&$('dArrows').checked)arrows(ctx,record,sx,sy);
     ctx.fillStyle='#fff';
     for(let y=1;y<h-1;y++)if(y%4<2)ctx.fillRect((x+.5)*sx-2,y*sy,4,sy+.6);
@@ -71,35 +79,56 @@ function draw(){
       ctx.fillStyle='#271638';
       for(let y=1;y<h-1;y++)if(pix[x+w*y]<140)ctx.fillRect((x+.5)*sx-4,y*sy,8,sy+.6);
     }
+    roadOverlay(ctx,lane,sx,sy,(animate?previous:current)*config.speed);
     $('dCount'+i).textContent=record?record.counts[m]:'—';
-    can.setAttribute('aria-label',names[i]+(record?' at '+record.step+' steps, '+record.counts[m]+' slow cells':' silhouette preview'));
+    can.setAttribute('aria-label',names[i]+', '+model.selectedOptions[0].textContent+(record?' at '+record.step+' steps, '+record.counts[m]+' slow cells':' silhouette preview'));
   });
+  // Interpolate the analytic wheel angle and road only. Keep the fluid and
+  // measurements on the saved frame. This avoids reverse strobing at high wind.
+  if(animate){
+    const start=performance.now();
+    function tick(now){
+      const t=Math.max(0,Math.min(1,(now-start)/150));
+      layers.forEach(({ctx},i)=>roadOverlay(ctx,g.lanes[i],ctx.canvas.width/g.width,
+        ctx.canvas.height/g.height,(previous+t*FRAME)*config.speed));
+      animation=t<1?requestAnimationFrame(tick):0;
+    }
+    animation=requestAnimationFrame(tick);
+  }
 }
 function pause(){clearInterval(timer);timer=null;play.textContent='Replay'}
 function controls(){
   for(const el of [vars,wind,grid,...layers.flatMap(l=>[l.control,l.shape])])el.disabled=busy;
+  model.disabled=busy||['shapes','spin'].includes(vars.value);
   run.disabled=busy||!g||g.same;stop.hidden=!busy;
   play.disabled=time.disabled=busy||!historyFrames.length;
   time.max=historyFrames.length||TARGET/FRAME;
   run.textContent=busy?'Testing…':historyFrames.length?'Run again':'Run both designs';
 }
 function clear(){
-  pause();historyFrames=[];time.value=0;$('dEvidence').hidden=true;
+  if(animation)cancelAnimationFrame(animation);
+  animation=lastStep=0;pause();historyFrames=[];time.value=0;$('dEvidence').hidden=true;
 }
 const notes=new Map();
 let noteKey='';
 function preview(){
   if(busy)return;
   clear();
-  const variable=vars.value,preset=variable==='shapes';
-  config={grid:grid.value,speed:+wind.value,variable,values:layers.map(l=>+l.control.value),pair:layers.map(l=>l.shape.value)};
+  const variable=vars.value,preset=variable==='shapes',spin=variable==='spin';
+  for(const o of model.options){
+    o.disabled=!validModel(variable,o.value);
+    if(o.value==='both')o.hidden=!spin;
+  }
+  if(!validModel(variable,model.value))model.value=spin?'both':preset||model.value==='both'?'open':'roll';
+  $('dModelHelp').textContent=preset?'Preset shapes use open air. Choose a car feature to try the moving road.':modelHelp[model.value];
+  config={model:model.value,grid:grid.value,speed:+wind.value,variable,values:spin?[]:layers.map(l=>+l.control.value),pair:layers.map(l=>l.shape.value)};
   names=layers.map(({letter},i)=>{
-    const value=config.values[i]+' mm';
+    const value=spin?'':config.values[i]+' mm';
     $('dValue'+i).textContent=value;
-    const name=letter+' · '+(preset?label(config.pair[i]):variable==='tail'&&!config.values[i]?'Square back':specs[variable][0]+' '+value);
+    const name=letter+' · '+(spin?(i?'Rolling wheels':'Fixed wheels'):preset?label(config.pair[i]):variable==='tail'&&!config.values[i]?'Square back':specs[variable][0]+' '+value);
     $('dName'+i).textContent=name;return name;
   });
-  noteKey=JSON.stringify([config.grid,config.speed,variable,preset?config.pair:config.values]);
+  noteKey=JSON.stringify([config.model,config.grid,config.speed,variable,preset?config.pair:config.values]);
   $('dNote').value=notes.get(noteKey)||'';
   const duplicate=preset&&config.pair[0]===config.pair[1];
   try{
@@ -112,9 +141,11 @@ function preview(){
   controls();
 }
 function choose(){
-  const preset=vars.value==='shapes',s=specs[vars.value];
-  $('dQuestion').textContent=preset?'Which shape leaves a narrower wake?':s[6];
+  const preset=vars.value==='shapes',spin=vars.value==='spin',s=specs[vars.value];
+  $('dQuestion').textContent=spin?'What happens when the wheels turn?':preset?'Which shape leaves a narrower wake?':s[6];
   layers.forEach(({control,shape,letter},i)=>{
+    $('dSlider'+i).hidden=spin;
+    if(spin)return;
     control.hidden=$('dValue'+i).hidden=preset;shape.hidden=!preset;
     const l=$('dLabel'+i);l.htmlFor=preset?shape.id:control.id;l.textContent=letter+' · '+(preset?'Shape':s[0]);
     if(preset)shape.value=i?'streamlined':'block';
@@ -132,8 +163,8 @@ function evidence(){
   const verdict=d.close?'Mean drag differs by less than 1%. Treat this as a close result.':
     'B has '+Math.abs(d.change).toFixed(1)+'% '+(d.change<0?'less':'more')+' mean model drag than A.';
   $('dFinding').textContent=wake+(d.steady?' Did the design with fewer slow cells also have less drag?':' The drag order changed or tied in the four periods. Try another grid before choosing a design.');
-  status.textContent='Test complete. '+verdict+' Replay or move the line to compare the wakes.';
-  $('dMethod').textContent='200 readings per design · steps 2,010–4,000 · '+engine+' · '+g.width+' × '+g.height+
+  status.textContent='Test complete. '+verdict+(d.steady?' Replay or move the line to compare the wakes.':' The lead changed or tied. Check the four periods below.');
+  $('dMethod').textContent=model.selectedOptions[0].textContent+' · 200 readings per design · steps 2,010–4,000 · '+engine+' · '+display+' display'+' · '+g.width+' × '+g.height+
     ' · line '+(g.lanes[0].lines[m]-g.lanes[0].rear)+' cells behind each shape. The averages stay fixed during replay. Drag uses relative model units.';
   const max=Math.max(.001,...a.blocks,...b.blocks)*1.12;
   const chart=$('dGraph');
@@ -168,7 +199,7 @@ function start(){
   let ready=[],pending=[];
   try{
     for(let i=0;i<2;i++){
-      const worker=new Worker(new URL('./derby-worker.mjs?v=41b',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./derby-worker.mjs?v=42a',import.meta.url),{type:'module'});
       workers.push(worker);
       worker.onerror=()=>{if(workers[i]===worker)fail('Could not start the comparison worker.')};
       worker.onmessage=({data})=>{
@@ -188,7 +219,7 @@ function start(){
         if(!pending[0]||!pending[1])return;
         const t=pending[0].step;
         if(t!==pending[1].step||t!==(historyFrames.length+1)*FRAME){fail('The frames did not match.');return}
-        historyFrames.push(pending);pending=[];time.value=historyFrames.length;draw();
+        historyFrames.push(pending);pending=[];time.value=historyFrames.length;draw(true);
         if(t===TARGET){
           release();evidence();
         }else{
@@ -206,26 +237,28 @@ play.onclick=()=>{
   if(timer!==null){pause();return}
   if(+time.value>=historyFrames.length)time.value=0;
   play.textContent='Pause';draw();
-  timer=setInterval(()=>{time.value=+time.value+1;draw();if(+time.value>=historyFrames.length)pause()},200);
+  timer=setInterval(()=>{time.value=+time.value+1;draw(true);if(+time.value>=historyFrames.length)pause()},200);
 };
 time.oninput=()=>{pause();draw()};
-$('dArrows').onchange=draw;
+$('dSmoke').onchange=$('dArrows').onchange=draw;
+model.onchange=preview;
 line.onchange=()=>{draw();evidence()};
 vars.onchange=choose;grid.onchange=wind.onchange=preview;
 $('dReset').onclick=()=>{
-  release();$('dArrows').checked=true;vars.value='tail';wind.value='0.085';grid.value='fast';line.value='1';choose();
+  release();$('dSmoke').checked=true;$('dArrows').checked=false;model.value='open';vars.value='tail';wind.value='0.085';grid.value='fast';line.value='1';choose();
 };
 $('dSave').onclick=()=>{
   const results=summary();
   const lines=['Airflow Lab — Derby comparison',names.join(' / '),status.textContent,$('dFinding').textContent,$('dMethod').textContent,
     'Wind '+config.speed+' · viscosity 0.025 · angle 0° · '+distances[+line.value]+' × reference height',
     'Slow cells have horizontal velocity below 80% of the inlet speed. Each column is measured from the trailing edge.',
-    'Stationary 2D silhouettes in open air. These model forces cannot predict a race time.',
+    $('dModelHelp').textContent,
+    '2D model. Forces exclude the road and cannot predict a race time.',
     ...results.map((r,i)=>names[i]+' | mean drag '+r.drag.toFixed(6)+' | mean slow cells at 0.5, 1, 2 heights '+r.slow.map(v=>v.toFixed(2)).join(', ')+' | drag per 500 steps '+r.blocks.map(v=>v.toFixed(6)).join(', ')),
     'My observation', $('dNote').value,'','Replay samples (every 100 steps)','Step\tA drag\tB drag\tA slow cells\tB slow cells',
     ...historyFrames.map(([a,b])=>[a.step,a.drag.toFixed(6),b.drag.toFixed(6),a.counts[+line.value],b.counts[+line.value]].join('\t'))];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
-  a.download='Airflow-'+config.variable+'-'+config.grid+'.txt';document.body.append(a);a.click();a.remove();
+  a.download='Airflow-'+config.variable+'-'+config.model+'-'+config.grid+'.txt';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 function switchView(){

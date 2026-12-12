@@ -16,9 +16,9 @@
   <meta name="twitter:image" content="https://raymond2z.github.io/Ryan.github.io/airflow-lab/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1824'/%3E%3Cpath d='M4 9h12q8 0 12-4M4 16h9q6 0 9 4h6M4 23h10' fill='none' stroke='%235de4d1' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?build=gpu-cadence-20261010">
-  <link rel="stylesheet" href="derby.css?v=41b">
+  <link rel="stylesheet" href="derby.css?v=42a">
   <script type="module" src="app.mjs?build=derby-41a"></script>
-  <script type="module" src="derby-ui.mjs?v=41b"></script>
+  <script type="module" src="derby-ui.mjs?v=42a"></script>
 </head>
 <body>
   <header class="header">
@@ -39,13 +39,16 @@
       </div>
       <div class="d-tools">
         <label>Change one thing<select id="dVariable"></select></label>
+        <label>Road and wheels<select id="dModel"><option value="open">Open air</option><option value="centre">Road · centre slice</option><option value="roll">Road · rolling wheels</option><option value="fixed">Road · fixed wheels</option><option value="both" hidden>Road · fixed vs rolling</option></select></label>
         <label>Wind speed<select id="dWind"><option value="0.06">Gentle · 0.060</option><option value="0.085" selected>Normal · 0.085</option><option value="0.12">Strong · 0.120</option></select></label>
         <label>Grid<select id="dGrid"><option value="fast">Fast</option><option value="detail">Detailed</option></select></label>
         <label>Measure behind<select id="dDistance"><option value="0">½ height</option><option value="1" selected>1 height</option><option value="2">2 heights</option></select></label>
       </div>
+      <p id="dModelHelp"></p>
       <div id="dLanes"></div>
       <div class="d-key">
-        <label class="d-arrows"><input id="dArrows" type="checkbox" checked> Flow arrows</label>
+        <label class="d-arrows"><input id="dSmoke" type="checkbox" checked> Smoke trails</label>
+        <label class="d-arrows"><input id="dArrows" type="checkbox"> Flow arrows</label>
         <span><i style="background:#ec6c64"></i>Backflow</span>
         <span><i style="background:#ffcb78"></i>Slow</span>
         <span><i style="background:#20618a"></i>Wind speed</span>
@@ -80,7 +83,9 @@
         <li>Look at the dark mark. It counts cells where air travels forward at less than 80% of the incoming wind speed, including air flowing backwards. A smaller count means less slow air <b>at that line</b>.</li>
         <li>Move the measuring line and replay the test. Compare the counts with drag, the push of air on each shape. They can tell different stories. Try Circle and Streamlined on Fast.</li>
         <li>Save the data and your explanation before changing a design or reloading. The wind tunnel and this comparison keep separate settings.</li></ol>
-        <p>These are stationary 2D silhouettes in open air. The wheel positions and clearances describe the drawing. There is no moving road or wheel rotation. Dimensions set proportions only. Drag is relative and cannot predict a race time.</p>
+        <p>The car stays still in this view. In road tests the ground moves right at the incoming wind speed. A rolling tyre moves with the road at the bottom. Choose fixed wheels to see what changes when the wheels stop turning. In either side view the wheels can trap air under the car. Choose the centre slice to follow air between the wheels.</p>
+        <p>Smoke follows tiny virtual tracers released at the left. Gaps appear where tracers spread apart or meet a solid. Toggle arrows to see the local air direction. Both displays use the same simulation. The yellow wheel mark shows rotation. Its motion is smoothed between saved frames.</p>
+        <p>This is a 2D model. Real air can also flow around the sides. The sketch dimensions set proportions only. The grid rounds each outline to cells, so try Detailed before drawing conclusions about a small gap. Drag excludes the road and cannot predict a race time.</p>
         <p>Both lanes use the same solver, grid, wind, zero tilt and viscosity 0.025. The line distance uses the taller silhouette’s height, measured from each rear edge. We sample every 10 steps after 2,000 settling steps. The coloured field shows horizontal velocity relative to incoming wind. Drag comes from the solver’s smoothed force on the entire shape. A replay uses the same data. Compare results within one grid.</p>
       </details>
       <p class="d-note">Next investigation &nbsp;·&nbsp; <a href="../derby-lab/" target="_blank" rel="noopener">Open Derby Lab</a> to explore how wheels and the track affect a race.</p>
