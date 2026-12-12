@@ -231,6 +231,28 @@ details p { margin-top: 8px; }
   .scene, #explore svg, #brief, table { break-inside: avoid; }
   .stats, #targets { break-inside: avoid; }
 }
+.sceneTag { position:absolute; z-index:1; top:12px; left:12px; background:#102b41dd; color:#e9fafa; padding:5px 10px; font-size:.82rem; border-radius:8px; font-weight:650; pointer-events:none; }
+.angleTag { right:12px; left:auto; color:#9af0d8; }
+.check { align-items:center; justify-content:flex-start; min-height:34px; margin:0; gap:8px; font-size:.92rem; }
+.padChoice { padding:8px 0; }
+.balance {color:#156287}
+.forcePanel { padding:10px 14px; margin:12px 0; border:1px solid #d6e5e5; border-radius:12px; }
+.forceHeader { display:flex; justify-content:space-between; gap:2px 12px; flex-wrap:wrap; font-size:.93rem; font-variant-numeric:tabular-nums; }
+#track { height:9px; position:relative; background:#dae6e6; margin:9px 0; border-radius:12px; }
+#forceFill { height:100%; background:#0a7567; border-radius:12px; }
+#limitMark { position:absolute; top:-4px; height:17px; width:3px; background:#a64709; }
+#extras { padding:8px 10px; background:#f1f7f7; border-radius:8px; }
+#direction {width:100%;margin:5px 0;}
+#progress3 {display:block;}
+#examples button {font-size:.87rem;}
+#experiment .settings {min-width:0;}
+#sliders label {margin-top:3px;}
+@media(min-width:761px) and (min-height:795px) { .simulation {position:sticky;top:10px;} }
+@media(max-width:410px) { .sceneTag {font-size:.72rem;padding:3px 5px;top:5px;left:5px;} .angleTag {left:auto;right:5px;} }
+#motionTag {top:auto;bottom:10px;color:#ffe1a9}
+#motionTag:empty {display:none;}
+#scene {scroll-margin-top:10px;}
+
 </style>
 <main>
 <header class="lab-header">
@@ -252,7 +274,7 @@ details p { margin-top: 8px; }
 </dl>
 <div class="toolbar brief-links"><a href="#explore">Try the viewing angle</a><a href="#experiment">Test the base</a></div></div>
 <div class="checklist"><h3>Design checklist</h3><b id="score" role="status"></b><div id="targets"></div></div></div>
-<small class="model-note">Classroom targets. Tilt affects the viewing diagram only. The 3D test uses a fixed phone angle and one horizontal push. Test camera framing, packing and repeated taps with a prototype.</small></div>
+<small class="model-note">Classroom targets. Tilt affects both viewing angle and balance. Each mission uses a slow horizontal push. Test camera framing, packing and repeated taps with a prototype.</small></div>
 </section>
 <section class="panel lab-section" id="explore" aria-labelledby="exploreHeading">
 <div class="section-heading"><h2 id="exploreHeading">Explore the stand</h2></div>
@@ -264,7 +286,7 @@ details p { margin-top: 8px; }
 <div id="hands" hidden><h3>Where is it easiest to tip?</h3>Tap the blue screen or slide your finger up and down. Try both sliders.
 <small id="practice"></small><div id="handControls"></div>
 <div class="toolbar"><button id="lowTap">Tap low</button><button id="highTap">Tap high</button><button id="sweep">Swipe ↑</button></div>
-<small>We test each point separately. Only the horizontal push counts. Finger drag and impact are left out. The stand resets at each point.</small>
+<small>A swipe checks a series of push heights. Run the 3D test to see the first movement at your chosen height.</small>
 <button id="transfer">View synced 3D test ↓</button></div>
 </div></div></section>
 
@@ -273,21 +295,36 @@ details p { margin-top: 8px; }
 
 <p>Predict what happens as you push the phone. Change one setting, then test again.</p>
 <div class="layout">
-<section class="panel" aria-label="Simulation">
-<div id="scene" class="scene"><p class="fallback" id="viewMessage">Loading 3D view…</p></div>
-<div class="toolbar"><button id="side">Side view</button><button id="iso">3D view</button></div>
-<div class="legend"><span class="gravity">● Centre of mass and weight</span><span class="push">● Finger contact <span id="fingerForce"></span></span><span class="edge">● Tipping edge</span></div>
-<div class="stats"><div>Starts sliding at<strong id="slide"></strong></div><div>Starts tipping at<strong id="tip"></strong></div><div>Stability margin<strong id="margin"></strong></div></div>
+<section class="panel simulation" aria-label="Simulation">
+<div id="scene" class="scene"><div class="sceneTag" id="motionTag"></div>
+<div class="sceneTag" id="phase">Preview</div><div class="sceneTag angleTag" id="tiltLabel"></div><p class="fallback" id="viewMessage">Loading 3D view…</p></div>
+<div class="toolbar"><button id="side" aria-pressed="false">Side view</button><button id="iso" aria-pressed="true">3D view</button>
+<label class="check"><input id="guides" type="checkbox" checked> Balance guides</label></div>
+<div class="legend"><span class="gravity">● Centre of mass</span><span class="push">● Finger</span><span class="edge">● Tipping edge</span><span class="balance">● Desk support</span></div>
+<div class="forcePanel">
+<div class="forceHeader"><strong id="fingerForce"></strong><span id="targetForce"></span></div>
+<div id="track"><div id="forceFill"></div><div id="limitMark"></div></div>
+<small id="limitNote"></small>
+</div>
+<div class="stats"><div>Slide threshold<strong id="slide"></strong></div><div>Tip threshold<strong id="tip"></strong></div><div>Balance margin<strong id="margin"></strong></div></div>
 <p class="result" id="result" role="status">Choose a prediction and run the test.</p>
 </section>
 <section class="panel settings" aria-labelledby="settingsHeading">
 <h3 id="settingsHeading">Test settings</h3>
-<div hidden id="kit"><b id="progress3"></b><label><input type="checkbox" id="pad"> Add grip pad (+0.15 friction)</label><small>Set the push force and touch height. The grip pad adds friction separately. <a href="#brief">Review checklist ↑</a></small></div><div id="sliders"></div>
-<small>The push acts horizontally towards the back of the stand.</small>
+<div hidden id="kit"><b id="progress3"></b><small id="missionValues"></small><a href="#brief">Review checklist ↑</a></div>
+<div id="sliders"></div>
+<label class="check padChoice"><input type="checkbox" id="pad"> Add grip pad (+0.15 friction)</label>
+<small id="gripReadout"></small>
+<details id="extras"><summary>Phone, ballast &amp; push direction</summary>
+<div id="massControls"></div>
+<label for="direction">Press direction</label>
+<select id="direction"><option value="horizontal">Horizontal</option><option value="normal">Straight into the screen</option></select>
+<small id="forceParts"></small>
+</details>
 <div class="prediction"><label for="prediction">Your prediction</label>
 <select id="prediction"><option value="">Choose an outcome</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select></div>
 <div class="toolbar"><button class="primary" id="run">Run test</button><button id="reset">Reset settings</button><a class="result-link" href="#result">View result ↑</a></div>
-<div class="toolbar" aria-label="Example settings"><button id="slideExample">Try a sliding setup</button><button id="tipExample">Try a tipping setup</button></div>
+<div class="toolbar" id="examples" aria-label="Example settings"><button id="slideExample">Try a sliding setup</button><button id="tipExample">Try a tipping setup</button></div>
 </section>
 </div>
 </section>
@@ -296,7 +333,11 @@ details p { margin-top: 8px; }
 <p>Record Trial A. Change one setting and record Trial B. Which threshold changed, and why?</p>
 <div class="toolbar"><button id="saveA">Record A</button><button id="saveB">Record B</button></div>
 <div class="scroll"><table><thead><tr><th>Trial</th><th>Settings</th><th>Slide threshold</th><th>Tip threshold</th><th>Observed result</th></tr></thead><tbody id="trials"><tr id="trialA"><th>A</th><td colspan="4">Run a test to record a result.</td></tr><tr id="trialB"><th>B</th><td colspan="4">Run a test to record a result.</td></tr></tbody></table></div>
-<details><summary>How the model works</summary><p>The phone and stand move as one rigid body on a level desk. Static friction sets the sliding threshold. The distance from the combined centre of mass to the back edge determines the restoring moment. A higher push gives the same force more leverage. The model predicts which motion starts first. The animation illustrates that outcome. It uses assumed dimensions and masses and excludes phone movement within the stand, bending and impacts.</p></details>
+<details><summary>How the model works</summary>
+<p>The phone sits in a cradle on a level desk. Tilting it shifts its centre of mass. The base and arm weigh 140 g together. The yellow block represents adjustable ballast inside the base. Negative positions move it towards the finger.</p>
+<p>As a push grows, the desk’s support point moves towards the rear edge. The front edge starts to lift when the turning effect of the push exceeds the restoring effect of the weight. The base slides when the horizontal push exceeds the available friction. Whichever happens first determines the result.</p>
+<p>In Free exploration, try pressing straight into the screen. The downward part of this push increases the available grip. A dash means that the corresponding limit cannot be reached in this direction in the model.</p>
+<p>The white line marks the starting position of the front edge. We replay the start of motion in slow motion, up to 0.12 s, 12 mm of sliding or 6° of lift. The model assumes a fixed pivot for lift and sliding friction equal to 80% of static friction. The phone and stand move together. Real surfaces, impacts, loose phones and flexible parts can change the outcome. Check with a prototype.</p></details>
 </section>
 </main>
 <script>
@@ -304,13 +345,22 @@ details p { margin-top: 8px; }
 const el=id=>document.getElementById(id),s=el('board'),v={}
 let hand=false,anim,drag=null
 const scale=3.5,controls={}
-for(const [key,title,min,max,start,step,u] of [['eye','Eyes above desk',15,65,35,1,'cm'],['dist','Distance to screen centre (horizontal)',25,75,45,1,'cm'],['lean','Tilt back from upright',0,45,12,1,'°'],['force','Horizontal push',.1,5,1.6,.1,'N'],['height','Touch above desk',35,135,65,5,'mm']]){
+for(const [key,title,min,max,start,step,u] of [['eye','Eyes above desk',15,65,35,1,'cm'],['dist','Distance to screen centre (horizontal)',25,75,45,1,'cm'],['lean','Tilt back from upright',0,45,12,1,'°'],['force','Push force',.1,5,1.6,.1,'N'],['height','Touch above desk',35,135,65,5,'mm']]){
 v[key]=start
 const row=document.createElement('label')
 row.innerHTML=title+' <output></output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">'
 el(['force','height'].includes(key)?'handControls':'eyeControls').append(row)
 controls[key]=row.lastChild
-row.lastChild.oninput=e=>{cancelAnimationFrame(anim);v[key]=+e.target.value;(key==='force'||key==='height')?syncPush():paint()}
+row.lastChild.oninput = event => {
+  cancelAnimationFrame(anim)
+  v[key] = Number(event.target.value)
+  if (key==='lean') {
+    values.lean = v.lean
+    el('lean').value = v.lean
+    update()
+  } else if (hand) syncPush()
+  else paint()
+}
 row.refresh=()=>{row.lastChild.value=v[key];row.firstElementChild.textContent=v[key]+' '+u}
 }
 const gold='#ffbd69',mint='#73eed1',blue='#71bafd'
@@ -321,16 +371,41 @@ checklist()
 el('explore').querySelectorAll('label').forEach(r=>r.refresh())
 let g=line(20,270,580,270,'#7894a5'),msg
 if(!hand){
-let k=scale,x=425,y=270-8.2*k,a=v.lean*Math.PI/180,b=Math.atan2(v.eye-8.2,v.dist),X=x-v.dist*k,Y=270-v.eye*k
-g+=line(x-5*k,266,x+5*k,266,'#42b8bb',8)+line(x+4*k,265,x,y,'#42b8bb',6)
+const geo=geometry(v.lean,v.height)
+const k=scale, x=425, y=270-geo.screenY*k/10, a=geo.a
+const b=Math.atan2(v.eye-geo.screenY/10,v.dist), X=x-v.dist*k, Y=270-v.eye*k
+const baseX=x-geo.screenX*k/10
+g+=line(baseX-values.depth*k/20,268,baseX+values.depth*k/20,268,'#42b8bb',4)
+g+=line(baseX+geo.seatX*k/10,267,x+3,y+6,'#42b8bb',5)
 g+='<g transform="translate(425 '+y+') rotate('+v.lean+')"><rect x="-5" y="'+(-7.25*k)+'" width="10" height="'+14.5*k+'" rx="4" fill="'+blue+'"/></g>'
 g+=line(x,y,X,Y,gold,4)+line(x,y,x-225*Math.cos(a),y-225*Math.sin(a),mint,3,'8 5')+'<ellipse cx="'+X+'" cy="'+Y+'" rx="17" ry="10" fill="white"/><circle cx="'+(X+5)+'" cy="'+Y+'" r="7" fill="#183553"/>'+label(X-31,Y-19,'↕ Eye ↔',gold)+'<circle data-eye="1" cx="'+X+'" cy="'+Y+'" r="32" fill="transparent" stroke="#ffbd6980" stroke-dasharray="3 5" style="cursor:grab;touch-action:none"/>'+label(25,297,'Sight line',gold)+label(170,297,'Perpendicular to screen',mint)
 msg='Looking down '+(b*180/Math.PI).toFixed(1)+'° · Angle between lines '+Math.abs(b*180/Math.PI-v.lean).toFixed(1)+'°'
 }else{
-let r=calculate({...values,...v}),y=270-v.height*1.6,x=310+(v.height-82)*.333,L=25+v.force*27,E=300+values.depth*.8
-g+=line(300-values.depth*.8,264,E,264,'#40babe',12)+line(325,260,351,80,'#40babe',13)+line(286,252,334,25,blue,17)+line(E,270,E,y,'#c5aaff',2,'5 5')+line(x-L,y,x-10,y,gold,6)+'<path fill="'+gold+'" d="M'+x+' '+y+'l-18 -11v22Z"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="white"/><circle cx="'+E+'" cy="270" r="6" fill="#c5aaff"/>'
-g+=label(20,30,'Side view')+label(22,y,v.force.toFixed(2)+' N',gold)+label(E+10,(270+y)/2,v.height+' mm','#c5aaff')+label(E-35,298,'Pivot','#c5aaff')+label(20,297,'Base '+values.depth+' mm')
-msg=r.outcome+' · Push torque '+(v.force*v.height).toFixed(0)+' N·mm · Restoring torque '+(r.tip*v.height).toFixed(0)+' N·mm'
+const r = calculate(values)
+const mapX = mm => 282+mm*1.42
+const mapY = mm => 270-mm*1.42
+const x = mapX(r.contactX), y = mapY(v.height), edge = mapX(r.edge)
+const length = 30+v.force*24
+const backX = mapX(r.seatX+8*r.c), backY = mapY(r.seatY-8*r.s)
+g+=line(mapX(-r.edge),260,edge,260,'#40babe',19)
+g+=line(backX,252,backX,backY,'#40babe',12)
+g+=line(backX,backY,backX+156.2*r.s,backY-156.2*r.c,'#40babe',11)
+g+=line(mapX(r.phoneX-72.5*r.s),mapY(r.phoneY-72.5*r.c),
+        mapX(r.phoneX+72.5*r.s),mapY(r.phoneY+72.5*r.c),blue,14.2)
+if(values.pad) g+=line(mapX(-r.edge),268,edge,268,'#f8b66c',5)
+if(values.ballastMass) g+=line(mapX(values.ballast-10),260,mapX(values.ballast+10),260,'#ffdb77',10)
+const com = mapX(r.centre)
+g+=line(com,mapY(r.centreHeight),com,270,mint,2,'4 4')
+g+='<circle cx="'+com+'" cy="'+mapY(r.centreHeight)+'" r="6" fill="'+mint+'"/>'
+g+=line(edge,270,edge,y,'#c5aaff',2,'5 5')
+g+='<g transform="translate('+x+' '+y+') rotate('+(values.normal?v.lean:0)+')">'
+g+=line(-length,0,-10,0,gold,6)+'<path fill="'+gold+'" d="M0 0l-18 -11v22Z"/></g>'
+g+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="white"/><circle cx="'+edge+'" cy="270" r="6" fill="#c5aaff"/>'
+g+=label(18,34,'Side view')+label(18,68,v.force.toFixed(2)+' N',gold)
+g+=label(485,y+5,v.height+' mm','#c5aaff')+line(Math.max(edge,x)+8,y,473,y,'#c5aaff',1,'4 5')
+g+=label(edge-18,297,'Edge','#c5aaff')+label(20,297,'Base '+values.depth+' mm')
+msg=r.outcome+' · Push torque '+(v.force*r.lever).toFixed(0)+' N·mm · Restoring torque '+(r.weight*r.margin).toFixed(0)+' N·mm'
+
 }
 
 if(mission)g=g.replace('cursor:grab','cursor:default').replace('↕ Eye ↔','Fixed')
@@ -339,7 +414,7 @@ get('practice').textContent=mission?'Set the sliders to '+mission.force+' N at '
 function mode(h){drag=null;cancelAnimationFrame(anim);hand=h;el('eyes').hidden=h;el('hands').hidden=!h;s.style.touchAction=h?'none':'pan-y';el('look').setAttribute('aria-pressed',!h);el('touchMode').setAttribute('aria-pressed',h);paint()}
 el('look').onclick=()=>mode(false);el('touchMode').onclick=()=>mode(true)
 function setH(n){v.height=Math.max(35,Math.min(135,5*Math.round(n/5)));syncPush()}
-function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());setH((270-p.y)/1.6)}
+function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());setH((270-p.y)/1.42)}
 function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse())}
 s.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
@@ -388,20 +463,23 @@ const tiles=people.map((m,i)=>{
 })
 function choose(m){
  if(m===mission)return
- if(!mission)freeState={...values,eye:v.eye,dist:v.dist,lean:v.lean}
+ if(!mission)freeState={...values,eye:v.eye,dist:v.dist}
  mission=m;drag=null;passed=false
  get('free').setAttribute('aria-pressed',!m)
  tiles.forEach((t,i)=>t.setAttribute('aria-pressed',people[i]===m))
  for(const key of ['eye','dist'])controls[key].disabled=!!m
  for(const key of ['friction','slideExample','tipExample'])get(key).disabled=!!m
  get('brief').hidden=get('kit').hidden=!m
+ get('examples').hidden=!!m
+ get('direction').disabled=!!m
+ get('massControls').querySelector('input').disabled=!!m
  get('eyeHint').hidden=!!m
  get('fixedHint').hidden=!m
  get('run').textContent=m?'Run mission test':'Run test'
  get('reset').textContent=m?'Reset design':'Reset settings'
  const user=m||freeState
  v.eye=user.eye;v.dist=user.dist
- if(!m){v.lean=user.lean;get('pad').checked=false;mode(false);loadSettings(user);return}
+ if(!m){v.lean=user.lean;mode(false);loadSettings(user);return}
  get('who').textContent=m.title+' · Meet '+m.name
  get('refEye').textContent=m.eye+' cm'
  get('refDistance').textContent=m.dist+' cm'
@@ -412,24 +490,25 @@ function choose(m){
  get('ask').innerHTML='<strong>Think first</strong> · '+m.ask
 
  mode(false)
- loadSettings({...values,friction:m.friction})
+ loadSettings({...values,friction:m.friction,normal:false,phoneMass:200})
 }
 
 function checklist(){
  if(!mission)return
- const m=mission,angle=Math.abs(Math.atan2(v.eye-8.2,v.dist)*180/Math.PI-v.lean)
+ const m=mission,angle=Math.abs(Math.atan2(v.eye-geometry(v.lean,v.height).screenY/10,v.dist)*180/Math.PI-v.lean)
  const tests=[[v.eye===m.eye&&v.dist===m.dist&&angle<=m.gap,'View gap '+(Math.ceil(angle*10)/10).toFixed(1)+'° · target ≤ '+m.gap+'°'],[values.depth<=m.max,'Base '+values.depth+' mm · target ≤ '+m.max+' mm'],[passed&&!missing().length,'Stay still at '+m.force+' N / '+m.height+' mm'+(passed?'':lastTrial?' · Try again':' · Run test')]]
  const n=tests.filter(t=>t[0]).length
  get('score').textContent=n+' / 3 met'+(n===3?' · Who else could use this design?':'')
  get('targets').innerHTML=tests.map(([ok,t])=>'<div class="'+(ok?'met':'')+'">'+'<span aria-hidden="true">'+(ok?'✓':'○')+'</span><span>'+t+'</span></div>').join('')
  const status=missing().length?'Check '+missing().join(', '):'Setup ready'
- get('progress3').textContent=m.name+' · '+n+'/3 met · '+status+' · Desk friction '+m.friction
+ get('progress3').textContent=m.name+' · '+n+'/3 met · '+status
+ get('missionValues').textContent='Test at '+m.force+' N and '+m.height+' mm. Base limit '+m.max+' mm.'
  get('fixedHint').textContent=' Adjust the tilt. Eyes fixed at '+m.eye+' cm high, '+m.dist+' cm away.'
 
 }
 get('free').onclick=()=>choose(null)
 get('randomUser').onclick=()=>{const list=people.filter(m=>m!==mission);choose(list[Math.floor(Math.random()*list.length)])}
-get('pad').onchange=()=>update()
+get('pad').onchange=()=>{ values.pad=get('pad').checked; update() }
 window.missionRun=()=>{
  if(mission&&missing().length){get('result').dataset.status='setup';get('result').textContent='Check these settings first · '+missing().join(', ')+'. See the mission card above.';return false}
  passed=false;checklist();return true
@@ -440,113 +519,250 @@ function missing(){
 }
 window.missionUpdate=()=>{passed=false;checklist()}
 window.missionDone=r=>{passed=r.outcome==='Stays still';checklist()}
-window.missionReset=()=>{if(!mission)return false;get('pad').checked=false;v.lean=12;loadSettings({...values,depth:100,ballast:0});return true}
-window.trialName=()=>mission?mission.title+' · tilt '+v.lean+'° · '+(get('pad').checked?'grip pad':'bare base'):'Free exploration'
-window.refreshExplore=()=>{v.height=values.height;v.force=values.force;paint()}
+window.missionReset=()=>{if(!mission)return false;get('pad').checked=false;v.lean=12;loadSettings({...values,lean:12,depth:100,ballast:0,ballastMass:120,pad:false});return true}
+window.trialName=()=>mission?mission.title:'Free exploration'
+window.refreshExplore=()=>{v.lean=values.lean;v.height=values.height;v.force=values.force;paint()}
 window.addEventListener('DOMContentLoaded',()=>mode(false))
 })()
 </script>
 <script>
 const byId = id => document.getElementById(id);
 const fields = {
+  lean: [ 'Tilt back', 0, 45, 1, 12, '°' ],
   depth: [ 'Base depth', 70, 160, 5, 100, 'mm' ],
   friction: [ 'Desk friction coefficient', .05, .9, .05, .35, '' ],
   ballast: [ 'Ballast position', -20, 20, 5, 0, 'mm' ],
   height: [ 'Push height', 35, 135, 5, 65, 'mm' ],
-  force: [ 'Maximum push', .1, 5, .1, 1.6, 'N' ]
+  force: [ 'Maximum push', .1, 5, .1, 1.6, 'N' ],
+  phoneMass: [ 'Phone with case', 140, 300, 5, 200, 'g' ],
+  ballastMass: [ 'Ballast mass', 0, 200, 10, 120, 'g' ]
 };
-const values = {};
+const values = {normal:false, pad:false};
 for (const [key,[label,min,max,step,start,unit]] of Object.entries(fields)) {
   const row = document.createElement('div');
   row.innerHTML = '<label for="'+key+'">'+label+' <output id="'+key+'Value"></output></label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">';
-  byId('sliders').append(row);
+  byId(key.endsWith('Mass') ? 'massControls' : 'sliders').append(row);
   values[key] = start;
   byId(key).addEventListener('input', () => {
     values[key] = Number(byId(key).value);
     update();
   });
 }
-function calculate({depth,friction,ballast,height,force}) {
-  const phoneMass = .20, standMass = .14, ballastMass = .12;
-  const mass = phoneMass + standMass + ballastMass;
-  const centre = (phoneMass*12 + standMass*0 + ballastMass*ballast)/mass;
-  const centreHeight = (phoneMass*82 + standMass*24 + ballastMass*7)/mass;
-  const margin = depth/2-centre;
-  const slide = (friction+(byId("pad").checked?.15:0))*mass*9.81;
-  const tip = mass*9.81*margin/height;
+// Lengths in mm, masses in kg and forces in N. Positive x points towards the rear edge.
+function geometry(lean, height) {
+  const a = lean * Math.PI / 180;
+  const s = Math.sin(a), c = Math.cos(a);
+  const seatX = -18, seatY = 30;
+  const phoneX = seatX + 72.5 * s, phoneY = seatY + 72.5 * c;
+  const screenX = phoneX - 5*c, screenY = phoneY + 5*s;
+  const contactX = screenX + (height - screenY)*s/c;
+  return {
+    a, s, c, seatX, seatY, phoneX, phoneY, screenX, screenY, contactX,
+    armX: seatX + 55*s + 8*c, armY: seatY + 55*c - 8*s
+  };
+}
+
+function calculate(state) {
+  const {depth, friction, ballast, height, force, lean, phoneMass, ballastMass} = state;
+  const g = geometry(lean, height);
+  const edge = depth/2;
+  // Centre coordinates and rectangular cross-sections. The lower support is part of the base.
+  const parts = [
+    [phoneMass/1000, g.phoneX, g.phoneY, 10, 145],
+    [0.11, 0, 6, depth, 12],
+    [0.03, g.armX, g.armY, 7, 110],
+    [ballastMass/1000, ballast, 6, 20, 10]
+  ];
+  let mass = 0, mx = 0, my = 0, inertia = 0;
+  for (const [kg, x, y, w, h] of parts) {
+    mass += kg;
+    mx += kg*x;
+    my += kg*y;
+    inertia += kg*((edge-x)**2 + y*y + (w*w+h*h)/12);
+  }
+  const centre = mx/mass, centreHeight = my/mass;
+  const margin = edge-centre;
+  const weight = mass*9.81;
+  const mu = friction + (state.pad ? 0.15 : 0);
+  const horizontal = state.normal ? g.c : 1;
+  const downward = state.normal ? g.s : 0;
+  // A downward component increases the normal load and can oppose tipping.
+  const lever = height*horizontal + (g.contactX-edge)*downward;
+  const slipFactor = horizontal - mu*downward;
+  const slide = slipFactor > 1e-9 ? mu*weight/slipFactor : Infinity;
+  const tip = lever > 1e-9 ? weight*margin/lever : Infinity;
   const threshold = Math.min(slide,tip);
   let outcome = 'Stays still';
-  if (force > threshold) {
+  if (force > threshold + 1e-9) {
     if (Math.abs(slide-tip) < 1e-9) outcome = 'Both thresholds coincide';
     else outcome = slide < tip ? 'Slides first' : 'Tips first';
   }
-  return {centre,centreHeight,margin,slide,tip,threshold,outcome};
+  return { ...g, outcome, threshold, tip, slide, centre, centreHeight, margin, weight,
+    mass, mu, inertia, lever, horizontal, downward, edge, state };
 }
-const newtons = n => n.toFixed(2)+' N';
+
+// Slow-motion view of the start of movement only. Stop before a second contact event.
+function motionAt(result, elapsed) {
+  const {state, edge, horizontal, downward, mu, weight, mass, threshold, outcome} = result;
+  const approach = 0.18, ramp = 0.76;
+  const peak = state.force;
+  const onset = approach + ramp*Math.min(1,threshold/peak);
+  const motion = {x:0, angle:0, force:0, gap:Math.max(0,1-elapsed/approach)*14, done:false};
+  if (elapsed < approach) return motion;
+  motion.force = peak*Math.min(1,(elapsed-approach)/ramp);
+  if (elapsed < onset) return motion;
+  motion.done = true;
+  if (outcome === 'Stays still' || outcome === 'Both thresholds coincide') return motion;
+  // Replay the next 120 ms at one sixth speed. Continue the same force ramp.
+  const dt = 0.001;
+  const steps = Math.min(120, Math.floor((elapsed-onset)*1000/6));
+  let speed = 0;
+  motion.force = threshold;
+  for (let i=1; i<=steps; i++) {
+    const f = Math.min(peak,threshold + peak*i*dt/ramp);
+    motion.force = f;
+    if (outcome === 'Slides first') {
+      const drag = 0.8*mu*(weight+f*downward);
+      speed += Math.max(0,f*horizontal-drag)/mass*1000*dt;
+      motion.x += speed*dt;
+      if (motion.x >= 12) { motion.x=12; return motion; }
+    } else {
+      const c = Math.cos(motion.angle), s = Math.sin(motion.angle);
+      const arm = result.lever*c + (state.normal ? 0 : edge-result.contactX)*s;
+      const restoring = weight*(result.margin*c-result.centreHeight*s);
+      speed += (f*arm-restoring)*1000/result.inertia*dt;
+      motion.angle += speed*dt;
+      if (motion.angle >= Math.PI/30) { motion.angle=Math.PI/30; return motion; }
+    }
+  }
+  motion.done = steps===120;
+  return motion;
+}
+const newtons = n => Number.isFinite(n) ? n.toFixed(2)+' N' : '—';
 let draw = () => {};
 let animationToken = 0;
 let lastTrial = null;
+let currentView;
+function redraw() {
+  if (currentView) draw(currentView.result, currentView.motion);
+}
+function showFrame(result, motion, phase) {
+  currentView = {result,motion};
+  byId('phase').textContent = phase;
+  const lift = result.state.depth*Math.sin(motion.angle);
+  const distance = mm => mm<.05 ? '< 0.1 mm' : mm.toFixed(1)+' mm';
+  byId('motionTag').textContent = motion.x>0 ? 'Slide '+distance(motion.x) :
+    lift>0 ? 'Front edge up '+distance(lift) : '';
+  byId('fingerForce').textContent = 'Applied '+newtons(motion.force);
+  byId('forceFill').style.width = (100*motion.force/result.state.force)+'%';
+  redraw();
+}
+
+byId('direction').onchange = () => {
+  values.normal = byId('direction').value === 'normal';
+  update();
+};
 function update(fromSwipe=false) {
-  if(!fromSwipe) window.stopSwipe();
-  window.refreshExplore();
+  if (!fromSwipe) window.stopSwipe();
   ++animationToken;
   lastTrial = null;
   window.missionUpdate();
-  for (const [key,field] of Object.entries(fields)) byId(key+'Value').textContent = values[key]+(field[5]?' '+field[5]:'');
-  const result = calculate(values);
+  window.refreshExplore();
+  for (const [key,field] of Object.entries(fields)) {
+    byId(key+'Value').textContent = values[key]+(field[5]?' '+field[5]:'');
+  }
+  const result = calculate({...values});
   byId('slide').textContent = newtons(result.slide);
   byId('tip').textContent = newtons(result.tip);
   byId('margin').textContent = result.margin.toFixed(1)+' mm';
+  byId('gripReadout').textContent='Effective friction '+result.mu.toFixed(2)+' · Total mass '+Math.round(result.mass*1000)+' g';
+  byId('forceParts').textContent = 'At the target, '+newtons(result.horizontal*values.force)+' pushes back and '+newtons(result.downward*values.force)+' presses down.';
+  byId('targetForce').textContent = 'Target '+newtons(values.force);
+  byId('tiltLabel').textContent = values.lean+'° tilt';
+  const ratio = result.threshold / values.force;
+  byId('limitMark').hidden = ratio>1;
+  byId('limitMark').style.left = Math.min(100,100*ratio)+'%';
+  byId('limitNote').textContent = 'First movement limit '+newtons(result.threshold)+' · '+values.height+' mm above the desk';
   delete byId('result').dataset.status;
-  byId('result').textContent = 'Choose a prediction and run the test.';
+  byId('result').textContent = 'Watch the finger and the back edge. What will move first?';
   for (const id of ['saveA','saveB']) byId(id).disabled = true;
-  draw(result,values.force,0);
+  showFrame(result,{x:0,angle:0,force:0,gap:4},'Preview');
 }
+
+function explain(result) {
+  const target = newtons(result.state.force);
+  if (result.outcome==='Stays still') {
+    return 'Stays still at '+target+'. The push stays within both limits.';
+  }
+  const onset = newtons(result.threshold);
+  const why = result.outcome==='Slides first' ? 'The base loses grip' :
+    result.outcome==='Tips first' ? 'The front edge lifts' : 'Both limits are reached';
+  if (target===onset) return result.outcome+'. '+why+' just below '+target+'. The displayed limits are rounded.';
+  return result.outcome+'. '+why+' near '+onset+', before the '+target+' target.';
+}
+
 byId('run').onclick = () => {
   window.stopSwipe();
-  if(!window.missionRun())return;
+  const small = matchMedia('(max-width: 900px), (max-height: 780px)').matches;
+  if (!window.missionRun()) {
+    if (small) byId('result').scrollIntoView({block:'center',behavior:'instant'});
+    return;
+  }
+  if (small) byId('scene').scrollIntoView({block:'start',behavior:'instant'});
   const state = {...values};
   const result = calculate(state);
   const token = ++animationToken;
   const prediction = byId('prediction').value;
+  const trialName = window.trialName();
   lastTrial = null;
   for (const id of ['saveA','saveB']) byId(id).disabled = true;
   delete byId('result').dataset.status;
   byId('result').textContent = 'Increasing the push…';
-  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1650;
+  const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   function frame(now) {
     if (token !== animationToken) return;
-    const progress = duration ? Math.min(1,(now-start)/duration) : 1;
-    const firstMotion = result.outcome === 'Slides first' || result.outcome === 'Tips first';
-    const push = Math.min(state.force,result.threshold)*Math.min(1,progress/.55);
-    const motion = firstMotion ? Math.max(0,(progress-.55)/.45) : 0;
-    draw(result,push,motion,8*(1-Math.min(1,progress/.55)));
-    if (progress < 1) requestAnimationFrame(frame);
-    else {
-      lastTrial = {state,result};window.missionDone(result);
-      const applied = result.outcome === 'Stays still' ? state.force : result.threshold;
-      byId('result').dataset.status = result.outcome === 'Stays still' ? 'steady' : 'motion';
-      byId('result').textContent = result.outcome+' · '+(result.outcome === 'Stays still' ? 'tested up to ' : 'motion begins near ')+newtons(applied)+'.'+(prediction ? (prediction===result.outcome?' Your prediction matched.':' Compare the two thresholds with your prediction.'):'');
-      for (const id of ['saveA','saveB']) byId(id).disabled = false;
+    const t = instant ? 2 : Math.max(0,(now-start)/1000);
+    const motion = motionAt(result,t);
+    const moving = motion.x>0 || motion.angle>0;
+    const phase = motion.done ? (moving?'First motion · paused':'Test complete') :
+      moving?'Slow motion':motion.gap?'Approaching':'Pressing';
+    showFrame(result,motion,phase);
+    if (!motion.done) {
+      requestAnimationFrame(frame);
+      return;
     }
+    lastTrial = {state,result,trialName};
+    for (const id of ['saveA','saveB']) byId(id).disabled = false;
+    window.missionDone(result);
+    byId('result').dataset.status = result.outcome==='Stays still'?'steady':'motion';
+    const verdict = prediction===result.outcome ? ' Your prediction matched.' : ' Compare the two thresholds with your prediction.';
+    byId('result').textContent = explain(result)+(prediction?verdict:'');
   }
   requestAnimationFrame(frame);
 };
 function loadSettings(overrides = {}) {
+  values.normal=!!overrides.normal;
+  values.pad=!!overrides.pad;
+  byId('pad').checked=values.pad;
+  byId('direction').value=values.normal?'normal':'horizontal';
   for (const [key,field] of Object.entries(fields)) byId(key).value = values[key] = overrides[key] ?? field[4];
   byId('prediction').value = '';
   update();
 }
 byId('reset').onclick = () => window.missionReset() || loadSettings();
 byId('slideExample').onclick = () => loadSettings({height:100,force:2.5,friction:.35});
-byId('tipExample').onclick = () => loadSettings({height:100,force:2.5,friction:.65});
+byId('tipExample').onclick = () => loadSettings({height:120,force:2.8,friction:.65});
 for (const letter of ['A','B']) byId('save'+letter).onclick = () => {
   if (!lastTrial) return;
-  const {state,result} = lastTrial;
+  const {state,result,trialName} = lastTrial;
   const row = byId('trial'+letter);
   row.replaceChildren();
-  const cells = [letter,window.trialName()+" · "+Object.entries(state).map(([key,value])=>fields[key][0]+' '+value+' '+fields[key][5]).join(' · '),newtons(result.slide),newtons(result.tip),result.outcome];
+  const settings = [trialName, state.normal?'Screen press':'Horizontal', state.pad?'Grip pad':'Bare base'];
+  for (const [key, [title,,,,,unit]] of Object.entries(fields)) {
+    settings.push(title+' '+state[key]+' '+unit);
+  }
+  const cells = [letter,settings.join(' · '),newtons(result.slide),newtons(result.tip),result.outcome];
   for (const [i,value] of cells.entries()) {
     const cell = document.createElement(i===0?'th':'td');
     cell.textContent = value;
@@ -568,105 +784,201 @@ try {
   byId('viewMessage').hidden = true;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x122b42);
-  scene.add(new THREE.HemisphereLight(0xf2fcff,0x3b5266,2.2));
-  const light = new THREE.DirectionalLight(0xffffff,2.4);
-  light.position.set(-120,260,160);
+  scene.fog = new THREE.Fog(0x122b42,450,820);
+  scene.add(new THREE.HemisphereLight(0xf2fcff,0x9cb1c7,1.65));
+  const light = new THREE.DirectionalLight(0xfff8eb,2.4);
+  light.position.set(-125,245,140);
   scene.add(light);
-  const grid = new THREE.GridHelper(420,21,0x6b8ca2,0x365870);
-  grid.position.y = -.4;
+  const rim = new THREE.DirectionalLight(0x90e9ff,1.5);
+  rim.position.set(90,80,-90);
+  scene.add(rim);
+  const grid = new THREE.GridHelper(800,40,0x668ba1,0x36546c);
+  grid.position.y = -.6;
   scene.add(grid);
   const stand = new THREE.Group();
+  const cradle = new THREE.Group();
   scene.add(stand);
-  function box(x,y,z,color,parent=stand) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(x,y,z),new THREE.MeshStandardMaterial({color,roughness:.56}));
-    parent.add(mesh);
-    return mesh;
+  stand.add(cradle);
+  function mesh(geom, color, parent=stand, extra={}) {
+    const mat = new THREE.MeshStandardMaterial({color,roughness:.54,...extra});
+    const object = new THREE.Mesh(geom,mat);
+    parent.add(object);
+    return object;
   }
-  const base = box(1,7,86,0x46b9bd);
-  const back = box(7,124,73,0x46b9bd);
-  const tilt = -.205;
-  back.position.set(20,67,0);
-  back.rotation.z = tilt;
-  const ledge = box(18,13,78,0x40a7ae);
-  ledge.position.set(-10,10,0);
-  const phone = box(9,145,70,0x172d45);
-  phone.position.set(12,82,0);
-  phone.rotation.z = tilt;
-  const screen = box(.8,134,62,0x649fe8,phone);
-  screen.position.x = -4.55;
-  const ballast = box(17,4,40,0xffdb77);
-  const pivot = box(2,2,92,0xc5aaff,scene);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(3.2,16,12),new THREE.MeshBasicMaterial({color:0x74ffd9,depthTest:false}));
-  scene.add(dot);
-  const weight = new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(),40,0x74ffd9,7,5);
+  function box(w,h,d,color,parent=stand) {
+    return mesh(new THREE.BoxGeometry(w,h,d),color,parent);
+  }
+  // Extrude a rounded rectangle in the local XY plane.
+  function slab(w,h,d,r,color,parent) {
+    const path = new THREE.Shape(), x=w/2, y=h/2;
+    path.moveTo(-x+r,-y);
+    path.lineTo(x-r,-y); path.quadraticCurveTo(x,-y,x,-y+r);
+    path.lineTo(x,y-r); path.quadraticCurveTo(x,y,x-r,y);
+    path.lineTo(-x+r,y); path.quadraticCurveTo(-x,y,-x,y-r);
+    path.lineTo(-x,-y+r); path.quadraticCurveTo(-x,-y,-x+r,-y);
+    const geometry = new THREE.ExtrudeGeometry(path,{depth:d,bevelEnabled:false,curveSegments:8});
+    geometry.translate(0,0,-d/2);
+    return mesh(geometry,color,parent);
+  }
+  const base = slab(100,86,10,7,0x2caea8,stand);
+  base.rotation.x=-Math.PI/2;
+  base.position.y=7;
+  const pad = slab(100,85,2,7,0x156f7a,stand);
+  pad.rotation.x=-Math.PI/2;
+  pad.position.y=1;
+  const arm = slab(110,58,6,5,0x228e91,cradle);
+  arm.rotation.y=-Math.PI/2;
+  arm.rotation.z=Math.PI/2;
+  arm.position.set(8,55,0);
+  const tray = box(20,4,69,0x37bcb3,cradle);
+  tray.position.set(1,-2,0);
+  for (const z of [-27,27]) {
+    const lip = box(4,10,13,0x39c6ba,cradle);
+    lip.position.set(-7,4,z);
+    const post = box(13,18,7,0x22898a,stand);
+    post.position.set(-18,21,z);
+    const pin = mesh(new THREE.CylinderGeometry(5.5,5.5,8,28),0xbde2de,stand,{metalness:.36});
+    pin.rotation.x=Math.PI/2;
+    pin.position.set(-18,30,z);
+  }
+  const phone = slab(70,145,9,9,0x263946,cradle);
+  phone.rotation.y=-Math.PI/2;
+  phone.position.y=72.5;
+  const panel = slab(65.5,144,.5,8,0x498fc3,cradle);
+  panel.rotation.y=-Math.PI/2;
+  panel.position.set(-4.75,72.5,0);
+  // UVs are generated in the original shape's millimetres.
+  const uv = panel.geometry.attributes.uv, positions = panel.geometry.attributes.position;
+  for (let i=0;i<uv.count;i++) uv.setXY(i,positions.getX(i)/65.5+.5,positions.getY(i)/144+.5);
+  const wallpaper = document.createElement('canvas');
+  wallpaper.width=320; wallpaper.height=704;
+  const ctx=wallpaper.getContext('2d');
+  const sky=ctx.createLinearGradient(0,0,240,704);
+  sky.addColorStop(0,'#102f62');sky.addColorStop(.6,'#4598c4');sky.addColorStop(1,'#65ddd3');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,320,704);
+  ctx.fillStyle='#fce8bb';ctx.beginPath();ctx.arc(207,327,49,0,Math.PI*2);ctx.fill();
+  for(const [y,colour] of [[372,'#5e94bc'],[438,'#225f85'],[494,'#133c60']]) {
+    ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(0,y);
+    ctx.bezierCurveTo(110,y-125,195,y+125,320,y-50);
+    ctx.lineTo(320,704);ctx.lineTo(0,704);ctx.fill();
+  }
+  ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 70px sans-serif';ctx.fillText('09:41',160,164);
+  ctx.fillRect(111,683,98,6);
+  ctx.fillStyle='#061630';ctx.beginPath();ctx.arc(160,22,10,0,Math.PI*2);ctx.fill();
+  const display = new THREE.CanvasTexture(wallpaper);
+  display.colorSpace=THREE.SRGBColorSpace;
+  panel.material = new THREE.MeshBasicMaterial({map:display});
+  const ballast = box(20,6,1,0xffc551);
+  const windowStrip = box(52,7,1,0x135662);
+  windowStrip.position.set(0,7,43);
+  const pivot = box(2.1,2.3,98,0xc5aaff,scene);
+  pivot.material=new THREE.MeshBasicMaterial({color:0xc5aaff,depthTest:false,transparent:true});
+  pivot.renderOrder=2;
+  const foot = box(2,1,92,0xffffff,scene);
+  foot.material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65});
+  function marker(radius,colour) {
+    const obj=new THREE.Mesh(new THREE.SphereGeometry(radius,18,12),
+      new THREE.MeshBasicMaterial({color:colour,depthTest:false,transparent:true}));
+    obj.renderOrder=4;
+    scene.add(obj);
+    return obj;
+  }
+  const dot=marker(3.4,0x74ffd9);
+  const reaction=marker(3.3,0x91dfff);
+  const weight=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(),32,0x74ffd9,6,4);
+  for (const part of [weight.line,weight.cone]) {
+    part.material.depthTest=false;part.material.transparent=true;part.renderOrder=3;
+  }
+  scene.add(weight);
+  const shadowCanvas=document.createElement('canvas');
+  shadowCanvas.width=shadowCanvas.height=128;
+  const sh=shadowCanvas.getContext('2d');
+  const fade=sh.createRadialGradient(64,64,5,64,64,64);
+  fade.addColorStop(0,'rgba(0,0,0,.8)');fade.addColorStop(1,'rgba(0,0,0,0)');
+  sh.fillStyle=fade;sh.fillRect(0,0,128,128);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,145),new THREE.MeshBasicMaterial({
+    map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false
+  }));
+  shadow.rotation.x=-Math.PI/2;
+  scene.add(shadow);
+
   const push = new THREE.Group();
-  const finger = new THREE.Mesh(
-    new THREE.CapsuleGeometry(7,38,8,20),
-    new THREE.MeshStandardMaterial({color:0xffae76,roughness:.76})
-  );
+  const finger = mesh(new THREE.CapsuleGeometry(7,39,10,24),0xffae76,push);
   finger.rotation.z = Math.PI/2;
-  finger.position.x = -26;
-  push.add(finger);
-  const nail = new THREE.Mesh(
-    new THREE.SphereGeometry(1,20,12),
-    new THREE.MeshStandardMaterial({color:0xffd5b8,roughness:.58})
-  );
-  nail.scale.set(7,1.7,4.4);
-  nail.position.set(-9,6,0);
-  push.add(nail);
-  scene.add(weight,push);
+  finger.position.x = -26.5;
+  const nail = mesh(new THREE.SphereGeometry(1,20,12),0xffd5b8,push);
+  nail.scale.set(7,1.55,4.4);
+  nail.position.set(-10,6,0);
+  scene.add(push);
   const camera = new THREE.OrthographicCamera(-150,150,106,-106,1,1200);
-  const viewTarget = phone.position.clone();
+  const viewTarget = new THREE.Vector3(0,86,0);
   let side = false;
-  let framing = 0;
   function render() {
-    const w = container.clientWidth, h = container.clientHeight;
+    const w=container.clientWidth, h=container.clientHeight;
     if (!w || !h) return;
-    const half = Math.max(106,(126+110*framing)*h/w);
-    camera.top = half;
-    camera.bottom = -half;
-    camera.left = -half*w/h;
-    camera.right = half*w/h;
-    camera.position.set(
-      viewTarget.x + (side ? 0 : -185),
-      viewTarget.y + (side ? 0 : 78),
-      viewTarget.z + (side ? 360 : 275)
-    );
+    const half = Math.max(116,132*h/w);
+    camera.top=half;camera.bottom=-half;
+    camera.left=-half*w/h;camera.right=half*w/h;
+    camera.position.set(side?0:-185,86+(side?0:68),side?360:285);
     camera.lookAt(viewTarget);
     camera.updateProjectionMatrix();
-    renderer.setSize(w,h,false);
+    if (canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio())) {
+      renderer.setSize(w,h,false);
+    }
     renderer.render(scene,camera);
   }
-  draw = (result,force,motion,gap=0) => {
-    const edge = values.depth/2;
-    base.scale.x = values.depth;
-    base.position.y = 3.5;
-    ballast.position.set(values.ballast,9,0);
-    pivot.position.set(edge,1,0);
-    framing = result.outcome === 'Tips first' ? motion : 0;
-    const angle = -Math.PI/2*framing;
-    stand.rotation.z = angle;
-    stand.position.set(edge*(1-Math.cos(angle))+(result.outcome==='Slides first'?42*motion:0),-edge*Math.sin(angle),0);
+  draw = (r,motion) => {
+    const {state, edge} = r;
+    const {x,angle,force,gap} = motion;
+    base.scale.x=pad.scale.x=state.depth/100;
+    pad.material.color.setHex(state.pad?0xffaa48:0x216b70);
+    ballast.visible=state.ballastMass>0;
+    ballast.scale.y=Math.sqrt(state.ballastMass/120);
+    ballast.position.set(state.ballast,7,43.65);
+    pivot.position.set(edge+x,1,0);
+    foot.position.set(-edge,.2,0);
+    foot.visible=byId('guides').checked && (x>0 || angle>0);
+    cradle.position.set(r.seatX,r.seatY,0);
+    cradle.rotation.z=-r.a;
+    stand.rotation.z=-angle;
+    stand.position.set(x+edge*(1-Math.cos(angle)),edge*Math.sin(angle),0);
     stand.updateMatrixWorld(true);
-    dot.position.copy(stand.localToWorld(new THREE.Vector3(result.centre,result.centreHeight,43)));
+    shadow.scale.x=state.depth*1.65;
+    shadow.position.set(x+4,0,0);
+    const guides=byId('guides').checked;
+    dot.visible=weight.visible=reaction.visible=pivot.visible=guides;
+    dot.position.copy(stand.localToWorld(new THREE.Vector3(r.centre,r.centreHeight,0)));
     weight.position.copy(dot.position);
-    weight.setLength(Math.min(44,dot.position.y),7,5);
-    push.visible = force > 0;
-    byId("fingerForce").textContent = newtons(force);
-    const contactX = 12 + Math.tan(-tilt)*(values.height-82) - 5;
-    push.position.copy(stand.localToWorld(new THREE.Vector3(contactX,values.height,0)));
-    push.position.x -= gap;
+    weight.setLength(Math.max(6,dot.position.y-1),6,4);
+    const load=r.weight+force*r.downward;
+    const accelerationForce=x>0 ? Math.max(0,force*r.horizontal-.8*r.mu*load) : 0;
+    const support = angle>0 ? edge : (r.weight*r.centre+force*(r.horizontal*state.height+r.downward*r.contactX)-accelerationForce*r.centreHeight)/load;
+    reaction.position.set(x+Math.min(edge,support),1,44.5);
+    const tilt=r.a+angle;
+    push.position.copy(stand.localToWorld(new THREE.Vector3(r.contactX,state.height,0)));
+    const direction=state.normal?tilt:0;
+    // Tangency of the fingertip sphere to the screen, including an oblique approach.
+    push.rotation.z=-direction;
+    push.position.x+= (7-gap)*Math.cos(direction)-7*Math.cos(tilt);
+    push.position.y+= 7*Math.sin(tilt)-(7-gap)*Math.sin(direction);
     render();
   };
-  byId('side').onclick = () => {side=true;render();};
-  byId('iso').onclick = () => {side=false;render();};
+  function setView(isSide) {
+    side=isSide;
+    byId('side').setAttribute('aria-pressed',side);
+    byId('iso').setAttribute('aria-pressed',!side);
+    render();
+  }
+  byId('side').onclick=()=>setView(true);
+  byId('iso').onclick=()=>setView(false);
+  byId('guides').onchange=redraw;
   new ResizeObserver(render).observe(container);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     byId('viewMessage').textContent = 'The 3D view lost its graphics connection. Reload to restore it. The numerical test still works.';
     byId('viewMessage').hidden = false;
   });
-  draw(calculate(values),values.force,0);
+  redraw();
 } catch (error) {
   byId('viewMessage').textContent = 'The 3D view could not start. Check that your browser supports WebGL 2 . The numerical test still works.';
 }
