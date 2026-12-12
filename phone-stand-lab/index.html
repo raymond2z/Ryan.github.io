@@ -1,455 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phone Stand Lab</title>
-<style>
-:root {
-  color-scheme: light;
-  --ink: #153043;
-  --muted: #465e6d;
-  --teal: #086456;
-  --line: #d5e1e4;
-  --paper: #fff;
-  --soft: #f2f7f7;
-  --radius: 20px;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0;
-  background: #edf3f3;
-  color: var(--ink);
-  font: 1rem/1.55 system-ui, sans-serif;
-}
-main { max-width: 1360px; margin: auto; padding: clamp(14px, 3vw, 40px); }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: clamp(2.35rem, 5vw, 4rem); line-height: 1.06; letter-spacing: -.055em; }
-h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.22; letter-spacing: -.024em; }
-h3 { font-size: 1.1rem; line-height: 1.3; }
-p + p { margin-top: .65em; }
-a { color: var(--teal); text-underline-offset: 3px; font-weight: 650; }
-button, select {
-  min-height: 44px;
-  padding: 8px 13px;
-  border: 1px solid #b6c9cc;
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 650;
-}
-button:not(:disabled), select { cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--teal); background: #eaf7f3; }
-button[aria-pressed="true"], button.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-button[aria-pressed="true"]:hover, button.primary:hover { background: #054a40; color: #fff; }
-button:disabled { color: #516773; background: #edf2f3; border-color: #d2dde0; }
-:focus-visible { outline: 3px solid #167667; outline-offset: 3px; }
-small { display: block; color: var(--muted); font-size: .88rem; line-height: 1.5; }
-#missions, #explore, #experiment, #comparison, #brief, #result { scroll-margin-top: 16px; }
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./layout.css">
+<link rel="stylesheet" href="./lab.css">
 
-.lab-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 22px;
-  padding: clamp(20px, 4vw, 44px);
-  border-radius: var(--radius);
-  background: #132d40 radial-gradient(ellipse at top right, #205751 0, transparent 72%);
-  color: #fff;
-}
-.lab-header p { margin-top: 10px; color: #d6e8ec; }
-.lab-nav { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.lab-nav a { color: #cdf5e9; display: inline-flex; align-items: center; min-height: 44px; }
-section { min-width: 0; }
-.panel {
-  padding: clamp(14px, 2vw, 22px);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 3px 12px #193e4510;
-}
-.lab-section { margin-top: clamp(18px, 3vw, 36px); }
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-bottom: 6px;
-}
-.section-heading + p { color: var(--muted); margin-bottom: 15px; }
-.toolbar, .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.toolbar { margin: 12px 0; }
-.toolbar a { display: inline-flex; align-items: center; min-height: 44px; }
-.section-heading .toolbar, .explore-nav { margin: 0; }
-.layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: 18px; }
-
-#deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.mission-card {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 6px;
-  padding: 14px;
-  text-align: left;
-}
-.mission-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-bottom: 3px;
-  border-radius: 11px;
-  background: var(--t);
-  font-size: 1.25rem;
-}
-.mission-card small { font-weight: 500; }
-.mission-card strong { font-size: 1.05rem; line-height: 1.2; }
-.mission-card[aria-pressed="true"] { background: #e0f3ed; color: #074f45; box-shadow: inset 0 0 0 1px var(--teal); }
-.mission-card[aria-pressed="true"]:hover { background: #d1eee6; color: #074f45; }
-#brief {
-  margin-top: 16px;
-  padding: clamp(14px, 2.4vw, 25px);
-  border: 1px solid #b9dcd3;
-  border-radius: 16px;
-  background: #f1faf7;
-}
-#explore svg { display: block; width: 100%; background: #122b42; border-radius: 12px; touch-action: pan-y; }
-#reading, .result {
-  padding: 12px 14px;
-  border-left: 4px solid #187569;
-  border-radius: 8px;
-  background: #e7f5ef;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-#reading { margin-top: 10px; }
-#eyes h3, #hands h3 { margin-bottom: 8px; }
-#eyeControls, #handControls { margin: 10px 0; }
-#practice:not(:empty) { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #edf7f4; }
-#transfer { margin-top: 10px; }
-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 8px;
-  font-weight: 650;
-}
-output { color: #075e51; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-#explore label { display: block; }
-#explore output { float: right; margin-left: 8px; }
-input[type="range"] { width: 100%; height: 24px; margin: 2px 0; accent-color: var(--teal); cursor: pointer; }
-input[type="range"]:disabled { cursor: default; }
-input[type="checkbox"] { margin: 0; width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--teal); }
-
-.scene { height: clamp(260px, 43vh, 470px); position: relative; background: #122b42; border-radius: 13px; overflow: hidden; color: #fff; }
-.scene canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.fallback { padding: 24px; }
-.legend { font-size: .84rem; gap: 4px 15px; margin: 8px 0 12px; }
-.gravity { color: #006557; }
-.push { color: #894108; }
-.edge { color: #6449a7; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.stats > div { background: var(--soft); border-radius: 10px; padding: 8px 10px; color: var(--muted); font-size: .8rem; }
-.stats strong { display: block; font-size: clamp(1rem, 2.2vw, 1.35rem); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.result { min-height: 3em; margin: 12px 0 0; border-color: #668599; background: #eef4f7; }
-.result[data-status="motion"], .result[data-status="setup"] { border-color: #b07923; background: #fff4db; color: #663e0c; }
-.result[data-status="steady"] { border-color: #187569; background: #e7f5ef; color: #075346; }
-.notes h2 { margin-bottom: 6px; }
-.notes p { color: var(--muted); }
-.scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
-table { width: 100%; min-width: 590px; border-collapse: collapse; font-size: .9rem; }
-thead { background: var(--soft); }
-th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line); }
-tbody tr:last-child > * { border-bottom: 0; }
-details { margin-top: 12px; }
-summary { cursor: pointer; font-weight: 650; }
-details p { margin-top: 8px; }
-
-@media (max-width: 980px) {
-  #deck { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
-}
-@media (max-width: 760px) {
-  .layout, #brief .layout { grid-template-columns: minmax(0, 1fr); }
-  .result-link { display: inline-flex !important; }
-  .explore-nav a { margin-left: 0; }
-}
-@media (max-width: 410px) {
-  #deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #conditions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mission-card { padding: 10px; }
-  .stats > div { padding: 6px; }
-}
-@media print {
-  body, .lab-header, .panel { background: #fff; color: var(--ink); }
-  .lab-header { padding: 0; }
-  .lab-header p, .lab-nav a { color: var(--ink); }
-  .panel, #brief { box-shadow: none; }
-  .mission-card[aria-pressed="true"] { border-color: var(--teal); }
-  .scene, #explore svg, #brief, table { break-inside: avoid; }
-  .stats, #targets { break-inside: avoid; }
-}
-.sceneTag { position:absolute; z-index:1; top:12px; left:12px; background:#102b41dd; color:#e9fafa; padding:5px 10px; font-size:.82rem; border-radius:8px; font-weight:650; pointer-events:none; }
-.angleTag { right:12px; left:auto; color:#9af0d8; }
-.check { align-items:center; justify-content:flex-start; min-height:34px; margin:0; gap:8px; font-size:.92rem; }
-.padChoice { padding:8px 0; }
-.balance {color:#156287}
-.forcePanel { padding:10px 14px; margin:12px 0; border:1px solid #d6e5e5; border-radius:12px; }
-.forceHeader { display:flex; justify-content:space-between; gap:2px 12px; flex-wrap:wrap; font-size:.93rem; font-variant-numeric:tabular-nums; }
-#track { height:9px; position:relative; background:#dae6e6; margin:9px 0; border-radius:12px; }
-#forceFill { height:100%; background:#0a7567; border-radius:12px; }
-#limitMark { position:absolute; top:-4px; height:17px; width:3px; background:#a64709; }
-#extras { padding:8px 10px; background:#f1f7f7; border-radius:8px; }
-#direction {width:100%;margin:5px 0;}
-#progress3 {display:block;}
-#examples button {font-size:.87rem;}
-#experiment .settings {min-width:0;}
-#sliders label {margin-top:3px;}
-@media(min-width:761px) and (min-height:795px) { .simulation {position:sticky;top:10px;} }
-@media(max-width:410px) { .sceneTag {font-size:.72rem;padding:3px 5px;top:5px;left:5px;} .angleTag {left:auto;right:5px;} }
-#motionTag {top:auto;bottom:10px;color:#ffe1a9}
-#motionTag:empty {display:none;}
-#scene {scroll-margin-top:10px;}
-
-main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
-.lab-header{padding:9px 18px;align-items:center;gap:6px;border-radius:15px}
-.lab-header h1{font-size:1.6rem;letter-spacing:-.035em}
-.lab-nav{align-items:center;gap:8px}
-.lab-nav button,.lab-nav a{min-height:35px;font-size:.88rem;padding:5px 12px}
-.lab-nav button{background:transparent;color:#fff;border-color:#ffffff6e}
-.lab-nav button[aria-pressed=true],.lab-nav button:hover:not(:disabled){color:#064d44;background:#dbfaf1;border-color:#dbfaf1}
-#deck{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
-#deck .mission-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 10px;align-items:center;padding:8px 12px;min-height:0;border-radius:12px;text-align:left;line-height:1.3}
-.mission-icon{grid-row:1/3;align-self:center}
-#deck .mission-card small{font-size:.8rem;line-height:1.25;margin-top:2px}
-#brief{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 10px;padding:10px 16px;font-size:.91rem;line-height:1.4;scroll-margin-top:6px}
-#story{margin:0}
-#ask{font-size:.9rem;margin:3px 0 0}
-.fixedData{display:flex;gap:20px;flex-shrink:0;font-size:.8rem;color:var(--muted);border-left:1px solid #b9dcd3;padding-left:18px}
-.fixedData b{display:block;font-size:1rem;color:var(--ink)}
-#bench{padding:0 18px 12px;scroll-margin-top:6px;border-radius:16px}
-#labbar,#kit,#targets,.grip,.records,.views,.runner,.numbers,.actions,.tabs{display:flex;align-items:center;gap:10px}
-#labbar{justify-content:space-between;min-height:48px;line-height:1.3}
-#kit{margin:0;background:none;padding:0;gap:14px}
-#activeTitle{font-size:1.07rem}
-#score{margin:0;color:#075849;font-weight:700}
-#targets{gap:8px;font-size:.86rem;color:#40576a}
-#targets span{padding:4px 10px;background:var(--soft);border-radius:7px}
-#targets .met{background:#ddf5ed;color:#066451;font-weight:650}
-#intro{font-weight:600}
-#change{font-size:.85rem}
-.station{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:12px 22px;align-items:start}
-#explore,.settings,.runner,.actions,.numbers>*{min-width:0}
-.tabs{gap:4px;padding:3px;background:#e9f1f2;border-radius:11px;margin-bottom:7px}
-.tabs button,.views button,#hands button,.records button,#examples button{font-size:.91rem;min-height:36px;padding:5px 12px;line-height:1.25}
-.tabs button{flex:1;white-space:nowrap;border-radius:8px;border:none}
-.tabs button[aria-pressed=false]:not(:hover){background:none}
-.scene,#explore svg{height:clamp(212px,33vh,360px)}
-.scene canvas{touch-action:pan-y}
-.views{margin-top:7px;gap:6px}
-.views label{margin-left:auto;font-size:.88rem}
-#reading{margin:5px 0;padding:5px 9px;font-size:.88rem;line-height:1.35}
-#eyes,#hands{font-size:.86rem}
-#eyeControls{margin:2px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#hands .toolbar{margin:4px 0}
-#sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px}
-#sliders .slider{min-width:0;border-bottom:1px solid #e1ebeb;padding:4px 0 7px;line-height:1.32}
-#sliders label{margin:0;line-height:1.3;font-size:clamp(.86rem,1.25vw,1rem)}
-#sliders input,#massControls input,#eyeControls input{display:block;margin:2px 0;height:26px}
-#sliders small{font-weight:600;line-height:1.4}
-#sliders .met{color:#056251}
-#sliders .pending{color:#884106}
-#sliders .pending::before{content:'○ '}
-.grip{justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:5px 0}
-.grip label span{font-size:.82rem;color:var(--muted)}
-#extras{margin:0;font-size:.9rem}
-.actions{grid-column:1/-1;gap:14px;border-top:1px solid var(--line);padding-top:10px;align-items:stretch}
-.runner{flex:0 1 440px}
-#prediction{width:0;flex:1;margin:0;font-size:.93rem}
-#run{min-width:130px}
-#result{display:flex;align-items:center;flex:1;font-size:.94rem;margin:0;line-height:1.35;min-height:56px;padding:6px 12px}
-.numbers{margin-top:12px;align-items:stretch}
-.numbers .forcePanel{flex:1;margin:0;padding:7px 12px}
-.stats{flex:1.1}
-.stats>div{display:flex;flex-direction:column;justify-content:center}
-.records{justify-content:space-between;flex-wrap:wrap;margin-top:10px}
-.records .toolbar,.records .legend{margin:0}
-.records .toolbar,.records .toolbar button,.records a{font-size:.85rem;min-height:34px}
-.records .toolbar a{min-height:34px}
-#examples{margin:6px 0 0}
-@media(min-width:761px) and (max-width:1080px){
- #deck .mission-card{padding:7px 8px;gap:4px 6px}
- #deck .mission-card small{grid-column:1/3;font-size:.77rem}
- #deck .mission-card strong{font-size:.91rem}
- .mission-icon{grid-row:1;width:28px;height:28px;font-size:1rem}
- .station{grid-template-columns:1fr 1.1fr;gap:10px 16px}
- .tabs button{padding:4px 5px;font-size:.83rem}
- #sliders{gap:6px 12px}
- #sliders label{font-size:.84rem}
- #sliders small,.grip small{font-size:.8rem}
- .runner{flex-basis:345px}
- #run{min-width:104px}
- .stats>div{padding:5px 6px;font-size:.76rem}
- .fixedData{gap:8px;padding-left:10px}
- #bench{padding:0 12px 12px}
-}
-@media(max-width:760px){
- main{padding:8px 8px 40px}
- .lab-header{padding:9px 10px}
- .lab-header h1{font-size:1.24rem}
- .lab-nav{gap:4px}
- .lab-nav button,.lab-nav a{font-size:.79rem;padding:6px 8px}
- #deck{display:flex;overflow-x:auto;gap:6px;margin:7px 0}
- #deck .mission-card{flex:none;display:flex;align-items:center;gap:5px;padding:6px 9px}
- #deck .mission-card strong{font-size:.88rem}
- #deck small{display:none}
- .mission-icon{width:24px;height:24px;font-size:.96rem;border-radius:6px}
- #brief{display:block;padding:9px 11px;font-size:.86rem;margin-bottom:6px}
- #ask{font-size:.81rem}
- .fixedData{border:0;padding:4px 0 0;gap:5px 14px;flex-wrap:wrap}
- .fixedData b{font-size:inherit;display:inline}
- #bench{padding:0 10px 12px}
- #labbar{min-height:40px;font-size:.83rem}
- #kit{flex-wrap:wrap;gap:2px 10px;padding:5px 0}
- #activeTitle,#score{font-size:.86rem}
- #targets{font-size:.76rem;gap:8px}
- #targets span{padding:2px 4px}
- #change{font-size:.76rem;white-space:nowrap}
- .station{display:block}
- .tabs{margin-bottom:5px}
- .tabs button,.views button,#hands button{font-size:.82rem;padding:4px 5px;min-height:34px}
- .scene,#explore svg{height:clamp(148px,24svh,250px)}
- .views{margin-top:4px}
- .views button{padding:4px 11px}
- .views label{font-size:.8rem}
- #sliders{gap:3px 14px}
- #sliders .slider{padding:4px 0}
- #sliders label{font-size:.84rem;gap:2px}
- #sliders small,.grip small,.grip label,#extras,#reading{font-size:.79rem}
- #sliders input{margin:0;height:25px}
- .grip{padding:2px 0}
- .actions{display:block;position:sticky;bottom:0;z-index:3;background:white;padding:6px 0;box-shadow:0 3px white}
- #run{min-width:104px}
- #prediction,#run{font-size:.88rem;min-height:41px;padding:6px 8px}
- #result{margin-top:5px;min-height:49px;font-size:.84rem;padding:5px 8px}
- .numbers{display:block;margin-top:5px}
- .stats{margin-top:6px}
- .stats>div{font-size:.74rem}
- .records .toolbar{gap:6px}
- .records button{padding:5px 9px}
- #eyes,#hands,#hands small{font-size:.78rem}
-}
-@media(max-width:360px){
- #sliders label,.tabs button{font-size:.76rem}
- #sliders{column-gap:9px}
- #sliders small{font-size:.74rem}
- .grip label span{display:none}
-}
-/* Keep the test button beside the result without covering the bottom sliders. */
-#explore .views label{display:flex;align-items:center;gap:7px}
-#labbar #targets span{white-space:nowrap}
-#bench .actions{position:static}
-#experiment #explore svg{height:clamp(162px,calc(33vh - 50px),310px)}
-#diagram #eyeControls{font-size:.85rem}
-#sliders .slider output{font-weight:750}
-#bench .station{overflow-anchor:none}
-@media(min-width:761px){
- #explore:has(#diagram:not([hidden])){min-height:calc(clamp(212px,33vh,360px) + 92px)}
- #diagram:has(#eyeControls:not([hidden])) svg{height:clamp(150px,calc(33vh - 102px),258px)!important}
- #diagram:has(#hands:not([hidden])) svg{height:clamp(154px,calc(33vh - 75px),285px)!important}
-}
-@media(max-width:760px){
- #experiment #explore svg{height:clamp(121px,calc(24svh - 43px),207px)}
- #sliders .slider label{font-size:clamp(.75rem,3.55vw,.89rem)}
- #labbar{min-height:41px}
- #sliders .slider{padding:3px 0}
- #bench #sliders .slider small{line-height:1.35}
- .grip{min-height:36px}
- #bench .station{overflow-anchor:auto}
-}
-@media(max-width:760px) and (max-height:680px){
- #bench #sliders .slider{padding:2px 0}
- #sliders input{height:22px}
- .scene{height:clamp(116px,21svh,143px)}
- #labbar #kit{gap:1px 8px}
- #bench .views button,.tabs button{min-height:30px}
- #bench .views{margin-top:1px}
- #bench #result{min-height:43px}
- #experiment #explore svg{height:108px}
-}
-#bench{--screenH:clamp(212px,33vh,360px);--toolsH:43px}
-#scene{height:var(--screenH)}
-#diagram{display:flex;flex-direction:column;height:calc(var(--screenH) + var(--toolsH))}
-#bench #diagram #board{flex:1 1 0;min-height:100px;height:auto!important}
-#diagram>*:not(svg){flex-shrink:0}
-#hands .toolbar{display:flex;gap:6px;align-items:center;margin:3px 0}
-#hands small{font-size:.8rem}
-#hands .toolbar button{flex-shrink:0}
-#reading{margin:4px 0}
-#bench #diagram:has(#eyeControls:not([hidden])){min-height:252px}
-#bench .runner{align-self:flex-start;padding-top:6px}
-@media(max-width:1080px){
- #hands small{display:none}
- #hands .toolbar button{flex:1}
-}
-@media(max-width:760px){
- #bench{--screenH:clamp(148px,24svh,250px);--toolsH:38px}
- #bench .runner{padding-top:0}
- #hands .toolbar button{min-height:31px}
- #reading{font-size:.78rem;line-height:1.25;padding:3px 6px}
- #bench #diagram #board{min-height:80px}
- #bench #diagram:has(#eyeControls:not([hidden])){min-height:225px}
- #eyeControls label{margin:0;font-size:.79rem}
-}
-@media(max-width:760px) and (max-height:680px){
- #bench{--screenH:clamp(116px,21svh,143px);--toolsH:35px}
- #hands .toolbar{margin:1px 0}
- #reading{font-size:.74rem;margin:2px 0}
- #fixedHint{font-size:.75rem}
- #bench #diagram #board{min-height:70px}
-}
-
-#examples{margin:0;flex-wrap:nowrap;gap:6px}
-#examples button{color:#07594f;background:#eef9f6;border-color:#a5ccbf}
-#examples button:hover{color:white;background:#07594f}
-#examples button:last-child{background:#fff3df;color:#773b06;border-color:#e6c092}
-#examples button:last-child:hover{background:#874207;color:white}
-#labbar:has(#examples:not([hidden])){padding:6px 0}
-#timing{border-top:1px solid var(--line);padding-top:4px}
-#timing label{font-size:.88rem;margin:0}
-#timing input{display:block;margin:0 0 4px}
-#extras summary{font-size:.86rem}
-#motionTag{line-height:1.25}
-@media(max-width:900px){
- #labbar:has(#examples:not([hidden])){flex-wrap:wrap;gap:4px}
- #labbar:has(#examples:not([hidden])) #change{display:none}
- #examples button{font-size:.8rem;padding:5px 9px}
-}
-@media(max-width:760px){
- #intro{display:none}
- #examples{width:100%}
- #examples button{flex:1;min-height:34px;white-space:nowrap;padding:4px;font-size:clamp(.74rem,3.35vw,.9rem)}
- #timing label{font-size:.81rem}
- #motionTag{bottom:4px;font-size:.73rem;left:4px}
- #timing input{height:22px}
- #bench:has(#timing:not([hidden])) #extras{padding:4px 6px}
-}
-@media(max-width:760px) and (max-height:640px){
- #bench:has(#timing:not([hidden])) .station{display:flex;flex-direction:column;gap:0;align-items:stretch}
- #bench:has(#timing:not([hidden])) .settings{display:contents}
- #bench:has(#timing:not([hidden])) #extras{order:5;margin-top:5px}
- #bench:has(#timing:not([hidden])) #sliders .slider{padding:1px 0}
- #bench:has(#timing:not([hidden])) #sliders{row-gap:0}
- #bench:has(#timing:not([hidden])) .grip{min-height:29px;padding:0}
- #bench:has(#timing:not([hidden])) .grip label{min-height:29px}
- #bench:has(#timing:not([hidden])) #timing{padding:0}
- #bench:has(#timing:not([hidden])) #timing input{margin:0}
-}
-</style>
 <main>
 <header class="lab-header">
-<h1>Phone Stand Lab</h1><nav class="lab-nav"><button id="free" aria-pressed="true">Free exploration</button><button id="randomUser">Surprise me</button><a href="#comparison">Compare</a></nav>
+<h1>Phone Stand Lab</h1><nav class="lab-nav"><button class="btn" id="free" aria-pressed="true">Free exploration</button><button class="btn" id="randomUser">Surprise me</button><a href="#comparison">Compare</a></nav>
 </header>
 <section id="missions" aria-label="Choose a person"><div id="deck"></div></section>
 <section id="experiment" aria-label="Test your design">
@@ -457,43 +17,44 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 <div class="storyText"><strong id="who"></strong> <span id="story"></span><p id="ask"></p></div>
 <div class="fixedData"><span>Eye height <b id="refEye"></b></span><span>Distance <b id="refDistance"></b></span><span>Friction <b id="refFriction"></b></span></div>
 </div>
-<div id="bench" class="panel">
-<div id="labbar"><div id="kit" hidden><b id="activeTitle"></b><span id="score" role="status"></span><div id="targets"></div></div>
+<div id="bench" class="card lab-panel">
+<div id="labbar"><div id="kit" hidden><b id="activeTitle"></b><span class="badge" id="score" role="status"></span><div id="targets"></div></div>
 <div id="intro">Choose a person or try a demo</div>
 <div class="toolbar" id="examples" aria-label="Run a demo">
-<button id="slideExample">Long slide</button><button id="rockExample">Rock back</button><button id="tipExample">Fall over</button></div>
+<button class="btn" id="slideExample">Long slide</button><button class="btn" id="rockExample">Rock back</button><button class="btn" id="tipExample">Fall over</button></div>
 <a href="#missions" id="change">Missions ↑</a></div>
 <div class="station">
 <div id="explore">
-<div class="tabs"><button id="modelTab" aria-pressed="true">3D test</button><button id="look" aria-pressed="false">Viewing angle</button><button id="touchMode" aria-pressed="false">Tap &amp; swipe</button></div>
+<div class="tabs" role="group" aria-label="Test view"><button class="btn" id="modelTab" aria-pressed="true">3D test</button><button class="btn" id="look" aria-pressed="false">Viewing angle</button><button class="btn" id="touchMode" aria-pressed="false">Tap &amp; swipe</button></div>
 <div id="modelPane">
 <div id="scene" class="scene"><div class="sceneTag" id="motionTag"></div>
 <div class="sceneTag" id="phase">Preview</div><div class="sceneTag angleTag" id="tiltLabel"></div><p class="fallback" id="viewMessage">Loading 3D view…</p></div>
 
-<div class="views"><button id="iso" aria-pressed="true">3D</button><button id="side" aria-pressed="false">Side</button><label class="check"><input id="guides" type="checkbox" checked> Balance guides</label></div>
+<div class="views"><button class="btn" id="iso" aria-pressed="true">3D</button><button class="btn" id="side" aria-pressed="false">Side</button><label class="check"><input id="guides" type="checkbox" class="switch" role="switch" checked> Balance guides</label></div>
 </div>
 <div id="diagram" hidden><svg id="board" viewBox="0 0 600 310" aria-label="Interactive side view"></svg>
 <div id="reading"></div>
 <div id="eyes"><span id="eyeHint">Drag the eye or use the sliders. Try to line up the gold and mint lines.</span><span hidden id="fixedHint"></span><div id="eyeControls"></div></div>
-<div id="hands" hidden><div class="toolbar"><button id="lowTap">Tap low</button><button id="highTap">Tap high</button><button id="sweep">Swipe ↑</button><small>Drag on the phone to set the height. A swipe tests each height separately.</small></div></div></div>
+<div id="hands" hidden><div class="toolbar"><button class="btn" id="lowTap">Tap low</button><button class="btn" id="highTap">Tap high</button><button class="btn" id="sweep">Swipe ↑</button><small>Drag on the phone to set the height. A swipe tests each height separately.</small></div></div></div>
 </div>
 <section class="settings" aria-label="Test settings">
 <div id="sliders"></div>
-<div class="grip"><label class="check"><input type="checkbox" id="pad"> Grip pad <span>+0.15</span></label><small id="gripReadout"></small></div>
+<div class="grip"><label class="check"><input type="checkbox" class="switch" role="switch" id="pad"> Grip pad <span>+0.15</span></label><small id="gripReadout"></small></div>
 <div id="timing"></div>
 <details id="extras"><summary>Phone, friction &amp; push direction</summary>
 <div id="massControls"></div>
 <label for="direction">Press direction</label>
-<select id="direction"><option value="horizontal">Horizontal</option><option value="normal">Straight into the screen</option></select>
+<select class="select select-raised" id="direction"><option class="select-option" value="horizontal">Horizontal</option><option class="select-option" value="normal">Straight into the screen</option></select>
 <small id="forceParts"></small>
 </details>
 
 </section>
-<div class="actions">
-<div class="runner"><select aria-label="Your prediction" id="prediction"><option value="">Predict first motion</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select><button class="primary" id="run">Run test</button></div>
+<div class="actions" id="test-actions">
+<div class="runner"><select class="select select-raised" aria-label="Your prediction" id="prediction"><option class="select-option" value="">Predict first motion</option><option class="select-option">Stays still</option><option class="select-option">Slides first</option><option class="select-option">Tips first</option><option class="select-option">Both thresholds coincide</option></select><button class="btn btn-brand" id="run">Run test</button></div>
 <p class="result" id="result" role="status"></p>
 </div>
 </div>
+<div class="toolbar record-tools"><button class="btn" id="saveA">Record A</button><button class="btn" id="saveB">Record B</button><a href="#comparison">Compare ↓</a><button class="btn" id="reset">Reset settings</button></div>
 <div class="numbers"><div class="forcePanel">
 <div class="forceHeader"><strong id="fingerForce"></strong><span id="targetForce"></span></div>
 <div id="track"><div id="forceFill"></div><div id="limitMark"></div></div>
@@ -502,15 +63,15 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 <div class="stats"><div>Slide threshold<strong id="slide"></strong></div><div>Tip threshold<strong id="tip"></strong></div><div>Balance margin<strong id="margin"></strong></div></div>
 </div>
 <div class="records"><div class="legend"><span class="gravity">● Centre of mass</span><span class="push">● Finger</span><span class="edge">● Tipping edge</span><span class="balance">● Desk support</span></div>
-<div class="toolbar"><button id="saveA">Record A</button><button id="saveB">Record B</button><a href="#comparison">Compare ↓</a><button id="reset">Reset settings</button></div>
+
 </div>
 
 </div>
 </section>
-<section class="panel notes lab-section" id="comparison">
-<h2>Compare two trials</h2>
+<section class="card lab-panel notes lab-section" id="comparison">
+<div class="section-heading"><h2>Compare two trials</h2><a href="#bench">Back to test ↑</a></div>
 <p>Record Trial A. Change one setting and record Trial B. Which threshold changed, and why?</p>
-<div class="scroll"><table><thead><tr><th>Trial</th><th>Settings</th><th>Slide threshold</th><th>Tip threshold</th><th>Observed result</th></tr></thead><tbody id="trials"><tr id="trialA"><th>A</th><td colspan="4">Run a test to record a result.</td></tr><tr id="trialB"><th>B</th><td colspan="4">Run a test to record a result.</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scroll to compare trials"><table class="table" aria-label="Trial results"><thead><tr class="table-row"><th scope="col" class="table-heading">Trial</th><th scope="col" class="table-heading">Settings</th><th scope="col" class="table-heading">Slide threshold</th><th scope="col" class="table-heading">Tip threshold</th><th scope="col" class="table-heading">Observed result</th></tr></thead><tbody id="trials"><tr class="table-row" id="trialA"><th scope="row" class="table-cell" data-label="Trial">A</th><td class="table-cell" colspan="4">Run a test to record a result.</td></tr><tr class="table-row" id="trialB"><th scope="row" class="table-cell" data-label="Trial">B</th><td class="table-cell" colspan="4">Run a test to record a result.</td></tr></tbody></table></div>
 <details><summary>How the model works</summary>
 <p>The phone sits in a cradle on a level desk. Tilting it shifts its centre of mass. The base and arm weigh 140 g together. The yellow block represents adjustable ballast inside the base. Negative positions move it towards the finger.</p>
 <p>As a push grows, the desk’s support point moves towards the rear edge. The front edge starts to lift when the turning effect of the push exceeds the restoring effect of the weight. The base slides when the horizontal push exceeds the available friction. Whichever happens first determines the result.</p>
@@ -528,7 +89,7 @@ const scale=3.5,controls={}
 for(const [key,title,min,max,start,step,u] of [['eye','Eyes above desk',15,65,35,1,'cm'],['dist','Distance',25,75,45,1,'cm']]){
 v[key]=start
 const row=document.createElement('label')
-row.innerHTML=title+' <output></output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">'
+row.innerHTML=title+' <output></output><input type="range" class="slider" aria-label="'+title+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">'
 el('eyeControls').append(row)
 controls[key]=row.lastChild
 row.lastChild.oninput = event => {
@@ -644,7 +205,7 @@ let mission=null,freeState,passed=false
 const get=id=>document.getElementById(id)
 const tiles=people.map((m,i)=>{
  const t=document.createElement('button')
- t.className='mission-card'
+ t.className='btn mission-card'
  t.style.setProperty('--t',m.color)
  t.innerHTML='<span class="mission-icon" aria-hidden="true">'+m.icon+'</span><strong>'+m.title+'</strong><small>'+m.name+' · '+m.goal+'</small>'
  t.setAttribute('aria-pressed','false')
@@ -760,8 +321,8 @@ const fields = {
 const values = {normal:false, pad:false};
 for (const [key,[label,min,max,step,start,unit]] of Object.entries(fields)) {
   const row = document.createElement('div');
-  row.innerHTML = '<label for="'+key+'">'+label+' <output id="'+key+'Value"></output></label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">';
-  row.className='slider '+key;
+  row.innerHTML = '<label for="'+key+'">'+label+' <output id="'+key+'Value"></output></label><input type="range" class="slider" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">';
+  row.className='setting-row '+key;
   if(['lean','depth','height','force'].includes(key)){
     const hint=document.createElement('small');
     hint.id=key+'Hint';hint.hidden=key!=='lean';
@@ -984,7 +545,10 @@ function explain(result) {
 byId('run').onclick = () => {
   window.stopSwipe();
 
-  if (!window.missionRun()) return;
+  if (!window.missionRun()) {
+    byId('result').scrollIntoView({block:'nearest'});
+    return;
+  }
   for (const l of ['A','B']) byId('save'+l).textContent='Record '+l;
   window.openModel();
   const state = {...values};
@@ -998,6 +562,14 @@ byId('run').onclick = () => {
   delete byId('result').dataset.status;
   byId('limitNote').textContent='First movement limit '+newtons(result.threshold)+' · '+state.height+' mm above the desk';
   byId('result').textContent = 'Increasing the push…';
+  // Keep the model and verdict together when the viewport has enough room.
+  const sceneTop = byId('scene').getBoundingClientRect().top;
+  const resultBottom = byId('test-actions').getBoundingClientRect().bottom;
+  const space = innerHeight - (innerWidth <= 760 ? 42 : 10);
+  if (sceneTop < 0 || resultBottom > space) {
+    const offset = Math.min(sceneTop - 6, resultBottom - space);
+    window.scrollBy(0, sceneTop < 0 ? sceneTop - 6 : Math.max(0, offset));
+  }
   const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   function frame(now) {
@@ -1059,6 +631,9 @@ for (const letter of ['A','B']) byId('save'+letter).onclick = () => {
   const cells = [letter,settings.join(' · '),newtons(result.slide),newtons(result.tip),explain(result)];
   for (const [i,value] of cells.entries()) {
     const cell = document.createElement(i===0?'th':'td');
+    cell.className = 'table-cell';
+    cell.dataset.label = byId('comparison').querySelectorAll('thead th')[i].textContent;
+    if (!i) cell.scope = 'row';
     cell.textContent = value;
     row.append(cell);
   }

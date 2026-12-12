@@ -1,0 +1,13 @@
+{
+  "name": "phone-stand-lab",
+  "dependencies": {
+    "@master/css": "2.1.10",
+    "@master/css-cli": "2.1.10",
+    "@master/ui": "2.4.0"
+  },
+  "private": true,
+  "scripts": {
+    "build": "master-css generate index.html -o ui.css",
+    "check": "master-ui check index.html"
+  }
+}

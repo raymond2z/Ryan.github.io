@@ -1,0 +1,73 @@
+/* Phone Stand Lab overrides for the Master UI theme */
+:root { --color-brand:#2059ca; --color-brand-ink:white; --ink:#162743; --muted:#455975; --line:#dbe2ee; --soft:#f2f6fc; --teal:#174fab }
+body { background:#f2f5fa }
+.lab-header {background:linear-gradient(110deg,#122844,#1b4072)}
+.lab-header .btn {--btn-height:35px;--btn-padding-x:12px;color:white;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff64}
+.lab-header .btn[aria-pressed=true],.lab-header .btn:hover {background:#eef5ff;color:#184892}
+.lab-header a {color:white}
+#deck .btn { display:grid;gap:0 9px; text-align:left; justify-content:normal; white-space:normal; --btn-lift:1px; font-size:1rem }
+#deck .btn[aria-pressed=true] {background:#e5efff;color:#103d85;box-shadow:inset 0 0 0 2px #235bc7}
+.lab-panel.card { display:block; padding:18px; border-radius:16px;color:var(--ink);background:white;overflow:visible;box-shadow:var(--shadow-raised) }
+#bench {padding:0 18px 12px}
+#bench .btn {--btn-height:36px;--btn-padding-x:12px;--btn-font-size:.9rem;font-weight:620}
+#bench .tabs {background:#eaf0fa;padding:4px;border-radius:12px;gap:3px}
+#bench .tabs button {flex:1;background:transparent;color:#394860;box-shadow:none;white-space:nowrap;--btn-padding-x:4px}
+#bench .tabs button[aria-pressed=true],#bench .tabs button:hover {background:white;color:#1549a4;box-shadow:var(--shadow-raised)}
+#bench .views button[aria-pressed=true] {background:var(--color-brand);color:white}
+#bench #run {--btn-height:42px;--btn-font-size:1rem}
+#bench .check {align-items:center;gap:7px;font-size:.88rem;min-height:34px}
+.switch:checked {background:#235ac6}
+#bench input.slider {--slider-color:#235ac6;--slider-background:#dce4f0;box-sizing:border-box;margin:1px 0;padding:3px 0;height:27px}
+#bench output {color:#164ca3;font-variant-numeric:tabular-nums}
+#bench .actions {background:#f3f7ff;border:1px solid #d7e2f6;border-radius:12px;padding:8px}
+#bench .record-tools {margin:8px 0 0}
+.record-tools #reset {margin-left:auto}
+.record-tools a {min-height:36px;font-size:.9rem}
+#examples .btn:last-child {color:#85420b;background:#fff2da}
+#extras {background:var(--soft)}
+#comparison .table {width:100%;min-width:630px;table-layout:auto}
+#comparison :is(th,td) {white-space:normal;text-align:left;vertical-align:top;padding:10px;line-height:1.45}
+#comparison td:nth-child(2) {max-width:480px}
+#comparison th {font-weight:680}
+#comparison .section-heading {margin-bottom:3px}
+@media(max-width:1080px){
+ #bench {padding-inline:12px}
+ #deck .btn {font-size:.88rem;gap:4px}
+ #bench .tabs .btn {--btn-font-size:.8rem}
+}
+@media(max-width:760px){
+ #bench {padding:0 9px 10px}
+ #deck .btn {display:flex;gap:6px;white-space:nowrap}
+ .lab-header .btn {--btn-padding-x:8px;--btn-font-size:.8rem}
+ #bench .btn {--btn-font-size:clamp(.74rem,3.35vw,.9rem);--btn-padding-x:7px;--btn-height:34px}
+ #bench .tabs .btn {--btn-font-size:clamp(.69rem,3.14vw,.86rem);--btn-padding-x:2px}
+ #bench .check {font-size:.8rem}
+ #bench input.slider {height:25px}
+ #bench .actions {padding:5px}
+ #bench .record-tools {gap:5px}
+ .record-tools a {font-size:.78rem}
+ #bench .record-tools .btn {--btn-padding-x:5px;--btn-font-size:.75rem}
+ #bench .scene {height:clamp(158px,26dvh,240px);min-height:0}
+ #bench #prediction {--select-padding-x:8px;--select-font-size:.82rem}
+}
+h1,h2 {font-weight:730}
+#deck .btn small {text-wrap:pretty}
+#bench .record-tools .btn:disabled {color:#626e80}
+#score:empty {display:none}
+#bench .actions #prediction {min-width:0}
+@media(max-width:760px){
+ #comparison {padding:14px}
+ #comparison .table {display:block;min-width:0}
+ #comparison .table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #trials,#trials .table-row {display:block}
+ #trials .table-cell {display:block;width:auto;max-width:none;border:0;padding:6px 10px}
+ #trials .table-cell[data-label]::before {content:attr(data-label) " ";font-weight:650;color:#40526a;margin-right:.5em}
+ #trials th {background:#edf3ff;color:#174fab}
+ #trials td:nth-child(2):not([colspan]) {font-size:.8rem;color:#52617b}
+ #trials td:last-child {padding-bottom:12px}
+}
+@media(max-width:370px){
+ #bench .record-tools .btn {--btn-font-size:.7rem;--btn-padding-x:4px}
+ #bench .record-tools a {font-size:.7rem}
+ #bench .tabs .btn {--btn-font-size:.68rem}
+}
