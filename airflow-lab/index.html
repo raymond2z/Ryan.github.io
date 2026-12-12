@@ -16,9 +16,9 @@
   <meta name="twitter:image" content="https://raymond2z.github.io/Ryan.github.io/airflow-lab/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1824'/%3E%3Cpath d='M4 9h12q8 0 12-4M4 16h9q6 0 9 4h6M4 23h10' fill='none' stroke='%235de4d1' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?build=gpu-cadence-20261010">
-  <link rel="stylesheet" href="derby.css?v=41a">
+  <link rel="stylesheet" href="derby.css?v=41b">
   <script type="module" src="app.mjs?build=derby-41a"></script>
-  <script type="module" src="derby-ui.mjs?v=41a"></script>
+  <script type="module" src="derby-ui.mjs?v=41b"></script>
 </head>
 <body>
   <header class="header">
@@ -45,6 +45,7 @@
       </div>
       <div id="dLanes"></div>
       <div class="d-key">
+        <label class="d-arrows"><input id="dArrows" type="checkbox" checked> Flow arrows</label>
         <span><i style="background:#ec6c64"></i>Backflow</span>
         <span><i style="background:#ffcb78"></i>Slow</span>
         <span><i style="background:#20618a"></i>Wind speed</span>
@@ -75,7 +76,7 @@
       </section>
       <details class="d-help" id="dGuide"><summary>How to test a design and read the results</summary>
         <ol><li>Pick one feature. Move the sliders to make A and B different. The white shapes show what the computer will test. Choose <b>Preset shapes</b> for the original wind tunnel shapes.</li>
-        <li>Guess which design will leave a smaller wake. Press <b>Run both designs</b>. Air flows from left to right in both windows. The wake is the disturbed air behind a shape.</li>
+        <li>Guess which design will leave a smaller wake. Press <b>Run both designs</b>. Wind enters from the left. Arrows show local flow direction. Look for air moving back towards the car. The wake is the disturbed air behind a shape.</li>
         <li>Look at the dark mark. It counts cells where air travels forward at less than 80% of the incoming wind speed, including air flowing backwards. A smaller count means less slow air <b>at that line</b>.</li>
         <li>Move the measuring line and replay the test. Compare the counts with drag, the push of air on each shape. They can tell different stories. Try Circle and Streamlined on Fast.</li>
         <li>Save the data and your explanation before changing a design or reloading. The wind tunnel and this comparison keep separate settings.</li></ol>

@@ -11,3 +11,11 @@
 - Limits: open 2D flow with fixed silhouettes. No road or spinning wheels. Sketch dimensions do not calibrate the solver. Do not copy relative forces into Derby Lab as CdA. No physical device FPS claim.
 
 Run the simulation checks from this directory with `node --test *.test.mjs`.
+
+## 12 December 2026 · Follow-up after the live classroom test
+
+- On the published page, ran the full rear-drop test, replayed it, moved the line to two heights and switched activities. The result was preserved. The view needed clearer flow direction and the tunnel startup notice was covering the comparison prompt.
+- Added optional direction arrows from sampled horizontal and vertical velocities. Positions are shared by both lanes. The colour scale now preserves weak reverse flow. Only sparse velocity samples are stored. No second solve is needed to toggle arrows.
+- Kept the upper nose profile continuous as it rises, removing an unintended dip at large nose heights. Added a regression test for this geometry and checked the arrow vectors against the fluid mask and backflow colours.
+- Kept controls nearby on shorter and narrower screens, hid unrelated wind tunnel notifications in comparison mode and moved the drag finding up next to replay.
+- Rechecked the GitHub-built WASM binary. The two default car comparisons still match the recorded baseline. Separate Fast-grid checks at gentle and strong wind showed the same direction of change. This does not establish a universal vehicle design rule.

@@ -55,6 +55,14 @@ function run(g,index,fallback=false,stop=4000){
         }
         assert.equal(data.type,'frame',data.message);
         const f=data.frame;
+        assert.ok(f.vectors instanceof Float32Array&&f.vectors.length>0&&f.vectors.length%4===0);
+        for(let i=0;i<f.vectors.length;i+=4){
+          const [x,y,u,v]=f.vectors.subarray(i,i+4);
+          const j=x+y*g.width;
+          assert.equal(g.lanes[index].mask[j],0);
+          assert.ok(Number.isFinite(u)&&Number.isFinite(v));
+          assert.equal(u<0,f.pixels[j]<60);
+        }
         assert.equal(f.step,last+100);last=f.step;
         g.lanes[index].lines.forEach((x,i)=>{
           let n=0;for(let y=1;y<g.height-1;y++)if(f.pixels[x+y*g.width]<140)n++;
@@ -80,4 +88,17 @@ test('fallback JS and WASM agree on first frame',async()=>{
   const g=geometry({grid:'fast',variable:'shapes',pair:['circle','streamlined']});
   const [a,b]=await Promise.all([run(g,0,true,100),run(g,0,false,100)]);
   assert.deepEqual(a.counts,b.counts);assert.ok(Math.abs(a.drag-b.drag)<1e-8);
+});
+
+test('raising the nose never cuts a hollow in the bonnet',()=>{
+  for(const grid of Object.keys(grids)){
+    const g=geometry({grid,variable:'nose',values:[39,42]});
+    for(const lane of g.lanes){
+      let edge=g.height;
+      for(let x=0;x<Math.round(g.width*.3);x++){
+        let y=0;while(y<g.height&&!lane.mask[x+y*g.width])y++;
+        assert.ok(y<=edge);edge=y;
+      }
+    }
+  }
 });

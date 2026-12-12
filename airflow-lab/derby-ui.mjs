@@ -1,4 +1,4 @@
-import {geometry,compare,distances,specs,TARGET,FRAME,WARMUP} from './derby-core.mjs?v=41a';
+import {geometry,compare,distances,specs,TARGET,FRAME,WARMUP} from './derby-core.mjs?v=41b';
 import {COMPARISON_SHAPES} from './shape-comparison.mjs?build=airplane-low-tail-20261011';
 import {EXTRA_SHAPES} from './shapes.mjs?build=airplane-low-tail-20261011';
 
@@ -28,6 +28,22 @@ const colours=Array.from({length:256},(_,v)=>{
   const k=palette.findIndex(p=>p[0]>=v),b=palette[k],a=palette[Math.max(0,k-1)],f=(v-a[0])/(b[0]-a[0]||1);
   return [1,2,3].map(i=>a[i]+(b[i]-a[i])*f);
 });
+function arrows(ctx,record,sx,sy){
+  const v=record.vectors;
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  for(let j=0;j<v.length;j+=4){
+    const x=(v[j]+.5)*sx,y=(v[j+1]+.5)*sy;
+    const u=v[j+2],w=v[j+3],speed=Math.hypot(u,w);
+    if(speed<.08)continue;
+    const c=u/speed,s=w/speed,len=Math.min(36,8+17*speed);
+    const tx=x+c*len/2,ty=y+s*len/2,head=Math.min(7,len*.4);
+    ctx.moveTo(x-c*len/2,y-s*len/2);ctx.lineTo(tx,ty);
+    ctx.moveTo(tx-head*(c+.6*s),ty-head*(s-.6*c));
+    ctx.lineTo(tx,ty);ctx.lineTo(tx-head*(c-.6*s),ty-head*(s+.6*c));
+  }
+  ctx.strokeStyle='rgba(6,27,42,.53)';ctx.lineWidth=4.4;ctx.stroke();
+  ctx.strokeStyle='rgba(246,255,255,.92)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+}
 function draw(){
   if(!g)return;
   const ix=+time.value,frame=historyFrames[ix-1],m=+line.value;
@@ -48,6 +64,7 @@ function draw(){
       for(let j=0;j<h;j+=10){ctx.moveTo(0,j*sy);ctx.lineTo(can.width,j*sy)}
       ctx.stroke();
     }
+    if(record&&$('dArrows').checked)arrows(ctx,record,sx,sy);
     ctx.fillStyle='#fff';
     for(let y=1;y<h-1;y++)if(y%4<2)ctx.fillRect((x+.5)*sx-2,y*sy,4,sy+.6);
     if(pix){
@@ -114,7 +131,8 @@ function evidence(){
   const wake=Math.abs(a.slow[m]-b.slow[m])<.1?'The slow cell counts are very close.':(b.slow[m]<a.slow[m]?'B':'A')+' has fewer slow cells on average at this line.';
   const verdict=d.close?'Mean drag differs by less than 1%. Treat this as a close result.':
     'B has '+Math.abs(d.change).toFixed(1)+'% '+(d.change<0?'less':'more')+' mean model drag than A.';
-  $('dFinding').textContent=wake+' '+verdict+(!d.steady?' The drag order was not consistent across the four periods. Try a different grid.':'');
+  $('dFinding').textContent=wake+(d.steady?' Did the design with fewer slow cells also have less drag?':' The drag order changed or tied in the four periods. Try another grid before choosing a design.');
+  status.textContent='Test complete. '+verdict+' Replay or move the line to compare the wakes.';
   $('dMethod').textContent='200 readings per design · steps 2,010–4,000 · '+engine+' · '+g.width+' × '+g.height+
     ' · line '+(g.lanes[0].lines[m]-g.lanes[0].rear)+' cells behind each shape. The averages stay fixed during replay. Drag uses relative model units.';
   const max=Math.max(.001,...a.blocks,...b.blocks)*1.12;
@@ -150,7 +168,7 @@ function start(){
   let ready=[],pending=[];
   try{
     for(let i=0;i<2;i++){
-      const worker=new Worker(new URL('./derby-worker.mjs?v=41a',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./derby-worker.mjs?v=41b',import.meta.url),{type:'module'});
       workers.push(worker);
       worker.onerror=()=>{if(workers[i]===worker)fail('Could not start the comparison worker.')};
       worker.onmessage=({data})=>{
@@ -173,7 +191,6 @@ function start(){
         historyFrames.push(pending);pending=[];time.value=historyFrames.length;draw();
         if(t===TARGET){
           release();evidence();
-          status.textContent='Test complete. Replay both designs or move the measuring line. Compare the averages below.';
         }else{
           if(t===WARMUP)status.textContent='Measuring drag and wake · '+engine;
           advance();
@@ -192,14 +209,15 @@ play.onclick=()=>{
   timer=setInterval(()=>{time.value=+time.value+1;draw();if(+time.value>=historyFrames.length)pause()},200);
 };
 time.oninput=()=>{pause();draw()};
+$('dArrows').onchange=draw;
 line.onchange=()=>{draw();evidence()};
 vars.onchange=choose;grid.onchange=wind.onchange=preview;
 $('dReset').onclick=()=>{
-  release();vars.value='tail';wind.value='0.085';grid.value='fast';line.value='1';choose();
+  release();$('dArrows').checked=true;vars.value='tail';wind.value='0.085';grid.value='fast';line.value='1';choose();
 };
 $('dSave').onclick=()=>{
   const results=summary();
-  const lines=['Airflow Lab — Derby comparison',names.join(' / '),$('dFinding').textContent,$('dMethod').textContent,
+  const lines=['Airflow Lab — Derby comparison',names.join(' / '),status.textContent,$('dFinding').textContent,$('dMethod').textContent,
     'Wind '+config.speed+' · viscosity 0.025 · angle 0° · '+distances[+line.value]+' × reference height',
     'Slow cells have horizontal velocity below 80% of the inlet speed. Each column is measured from the trailing edge.',
     'Stationary 2D silhouettes in open air. These model forces cannot predict a race time.',

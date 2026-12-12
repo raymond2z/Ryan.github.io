@@ -26,6 +26,8 @@ function carMask(sim,car){
   const roof=[[-32,bottom-nose],[-29,bottom-nose-13.5],[-17,top+20.25],[-9,top],[6,top],[32,top+tail]];
   // A low roof cannot slope past the base. Keep wheel centres fixed to a common datum.
   for(const p of roof)p[1]=Math.min(bottom-3,Math.max(top,p[1]));
+  // A taller nose must not introduce a hollow between the bonnet and roof.
+  for(let i=1;i<=3;i++)roof[i][1]=Math.min(roof[i][1],roof[i-1][1]);
   sim.solid.fill(0);
   for(let j=0;j<sim.n;j++){
     const x=(j%sim.width-cx)/scale,y=(Math.floor(j/sim.width)-cy)/scale;
@@ -69,7 +71,7 @@ export function geometry({grid,variable,values,pair}){
 export function createMeter(lane,width,height,speed){
   const totals=()=>({count:0,drag:0,slow:[0,0,0]});
   const all=totals(),segments=[totals(),totals(),totals(),totals()];
-  function read(ux,drag,step){
+  function read(ux,drag,step,uy){
     if(!Number.isFinite(drag))throw Error('Unstable force. Lower the wind and try again.');
     const counts=lane.lines.map(x=>{
       let n=0;
@@ -88,9 +90,18 @@ export function createMeter(lane,width,height,speed){
     for(let i=0;i<ux.length;i++){
       const u=ux[i];
       if(!Number.isFinite(u))throw Error('Unstable flow. Lower the wind and try again.');
-      pixels[i]=lane.mask[i]?255:u<.8*speed?Math.max(0,Math.min(139,Math.round(60+100*u/speed))):Math.min(254,Math.max(140,Math.round(60+100*u/speed)));
+      pixels[i]=lane.mask[i]?255:u<.8*speed?Math.max(0,Math.min(u<0?59:139,Math.round(60+100*u/speed))):Math.min(254,Math.max(140,Math.round(60+100*u/speed)));
     }
-    return {step,pixels,counts,drag};
+    // Sparse vectors retain both velocity components independently of the
+    // heatmap. Keep only the arrow samples, not two extra full fields.
+    const samples=[],dx=width/16,dy=height/7;
+    if(uy)for(let row=0;row<7;row++)for(let col=0;col<16;col++){
+      const x=Math.floor((col+.5)*dx),y=Math.floor((row+.5)*dy),i=y*width+x;
+      if(lane.mask[i])continue;
+      if(!Number.isFinite(uy[i]))throw Error('Unstable vertical velocity.');
+      samples.push(x,y,ux[i]/speed,uy[i]/speed);
+    }
+    return {step,pixels,counts,drag,vectors:new Float32Array(samples)};
   }
   function finish(){
     if(all.count!==(TARGET-WARMUP)/SAMPLE)throw Error('Incomplete measurement. Run both designs again.');
