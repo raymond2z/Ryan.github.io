@@ -16,7 +16,9 @@
   <meta name="twitter:image" content="https://raymond2z.github.io/Ryan.github.io/airflow-lab/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1824'/%3E%3Cpath d='M4 9h12q8 0 12-4M4 16h9q6 0 9 4h6M4 23h10' fill='none' stroke='%235de4d1' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?build=gpu-cadence-20261010">
-  <script type="module" src="app.mjs?build=airplane-low-tail-20261011"></script>
+  <link rel="stylesheet" href="derby.css?v=41a">
+  <script type="module" src="app.mjs?build=derby-41a"></script>
+  <script type="module" src="derby-ui.mjs?v=41a"></script>
 </head>
 <body>
   <header class="header">
@@ -25,6 +27,64 @@
     <div class="header-actions"><button id="guideButton" class="text-button">How to use</button><button id="fullscreenButton" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div>
   </header>
   <main>
+    <nav id="labViews" aria-label="Airflow activities" hidden>
+      <a href="#explore" id="exploreLink" aria-current="page">Wind tunnel</a>
+      <a href="#derby" id="derbyLink">Derby comparison</a>
+    </nav>
+    <section id="derbyPanel" aria-labelledby="dQuestion" hidden>
+      <div class="d-head">
+        <div><span class="eyebrow">DERBY DESIGN · FAIR TEST</span>
+        <h1 id="dQuestion">What happens when the back slopes down?</h1></div>
+        <button id="dReset">Reset designs</button>
+      </div>
+      <div class="d-tools">
+        <label>Change one thing<select id="dVariable"></select></label>
+        <label>Wind speed<select id="dWind"><option value="0.06">Gentle · 0.060</option><option value="0.085" selected>Normal · 0.085</option><option value="0.12">Strong · 0.120</option></select></label>
+        <label>Grid<select id="dGrid"><option value="fast">Fast</option><option value="detail">Detailed</option></select></label>
+        <label>Measure behind<select id="dDistance"><option value="0">½ height</option><option value="1" selected>1 height</option><option value="2">2 heights</option></select></label>
+      </div>
+      <div id="dLanes"></div>
+      <div class="d-key">
+        <span><i style="background:#ec6c64"></i>Backflow</span>
+        <span><i style="background:#ffcb78"></i>Slow</span>
+        <span><i style="background:#20618a"></i>Wind speed</span>
+        <span><i style="background:#30bfb7"></i>Faster</span>
+        <span><i style="background:#271638"></i>Slow cells on the line</span>
+      </div>
+      <div class="d-run">
+        <button class="d-primary" id="dRun">Run both designs</button>
+        <button id="dStop" hidden>Stop</button>
+        <button id="dPlay" disabled>Replay</button>
+        <input id="dTime" type="range" min="0" max="40" value="0" aria-label="Replay both designs" disabled>
+        <output for="dTime" id="dClock">0 / 4,000</output>
+      </div>
+      <div id="dStatus" role="status">Predict which design will leave a shorter dark mark. Then run both designs.</div>
+      <section id="dEvidence" hidden>
+        <div class="d-head"><h2>What did the air do?</h2><button id="dSave">Save test data ↓</button></div>
+        <p id="dFinding"></p>
+        <div class="d-data">
+          <table><thead><tr><th>Design</th><th>Mean slow cells</th><th>Mean drag</th></tr></thead><tbody id="dRows"></tbody></table>
+          <div class="d-chart"><b>Drag over time</b> <span>A ━</span> <span>B ┄</span>
+            <svg id="dGraph" viewBox="0 0 400 94" role="img" aria-label="Relative model drag in four consecutive periods of 500 steps"></svg>
+          </div>
+        </div>
+        <p class="d-note" id="dMethod"></p>
+        <label class="d-reflect">What would you change on your next car? Use a number or a feature of the wake.
+          <textarea id="dNote" rows="2" maxlength="1600" placeholder="I would try… because I noticed…"></textarea>
+        </label>
+      </section>
+      <details class="d-help" id="dGuide"><summary>How to test a design and read the results</summary>
+        <ol><li>Pick one feature. Move the sliders to make A and B different. The white shapes show what the computer will test. Choose <b>Preset shapes</b> for the original wind tunnel shapes.</li>
+        <li>Guess which design will leave a smaller wake. Press <b>Run both designs</b>. Air flows from left to right in both windows. The wake is the disturbed air behind a shape.</li>
+        <li>Look at the dark mark. It counts cells where air travels forward at less than 80% of the incoming wind speed, including air flowing backwards. A smaller count means less slow air <b>at that line</b>.</li>
+        <li>Move the measuring line and replay the test. Compare the counts with drag, the push of air on each shape. They can tell different stories. Try Circle and Streamlined on Fast.</li>
+        <li>Save the data and your explanation before changing a design or reloading. The wind tunnel and this comparison keep separate settings.</li></ol>
+        <p>These are stationary 2D silhouettes in open air. The wheel positions and clearances describe the drawing. There is no moving road or wheel rotation. Dimensions set proportions only. Drag is relative and cannot predict a race time.</p>
+        <p>Both lanes use the same solver, grid, wind, zero tilt and viscosity 0.025. The line distance uses the taller silhouette’s height, measured from each rear edge. We sample every 10 steps after 2,000 settling steps. The coloured field shows horizontal velocity relative to incoming wind. Drag comes from the solver’s smoothed force on the entire shape. A replay uses the same data. Compare results within one grid.</p>
+      </details>
+      <p class="d-note">Next investigation &nbsp;·&nbsp; <a href="../derby-lab/" target="_blank" rel="noopener">Open Derby Lab</a> to explore how wheels and the track affect a race.</p>
+    </section>
+    <div id="tunnelPanel">
     <div class="intro"><div><span class="eyebrow">EXPLORE · TEST · DISCOVER</span><h1>Make the invisible visible.</h1><p>Change a shape. Follow the flow. What happens behind it?</p></div><span class="model-pill">2D learning model</span></div>
     <section id="gpuExperimentPanel" class="gpu-experiment-panel advanced-only" aria-labelledby="gpuExperimentTitle" hidden>
       <div class="gpu-experiment-heading"><div><span class="eyebrow">RESEARCH · STAGE 3.4B</span><h2 id="gpuExperimentTitle">Display smoothness and fresh flow updates</h2></div><a href="./">Student Lab →</a></div>
@@ -164,11 +224,12 @@
         <div class="learning-download"><button id="exportLearningRecord" class="primary-button" disabled>↓ Save learning record</button><span>Keeps both pictures and your full writing. Open the downloaded file in a browser to read or print. A repeated test includes the previous round.</span></div>
       </section>
     </section>
+    </div>
     <footer><p>A simplified 2D fluid model for exploring ideas. It does not predict real car or aircraft performance.</p><div><button id="aboutButton" class="text-button">About the model</button><span>Inspired by <a href="https://physics.weber.edu/schroeder/software/demos/FluidDynamics.html" target="_blank" rel="noopener noreferrer">Daniel Schroeder’s Fluid Dynamics Demo</a></span><a class="advanced-only" href="stability.html">Stability recording →</a><a class="advanced-only" href="performance.html?engine=webgpu">GPU scheduling experiments →</a><a class="advanced-only" href="benchmark.html" title="Research tool for comparing simulator performance">Benchmark Lab (experimental) →</a></div></footer>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <dialog id="guideDialog"><div class="dialog-heading"><span class="eyebrow">QUICK START</span><button class="dialog-close" aria-label="Close instructions">×</button></div><h2>Think like a wind-tunnel tester.</h2><p>A wind tunnel moves air past an object so we can study the flow around it. Here, you can try the idea in a simplified digital model.</p><ol><li><b>Choose a shape.</b> Watch how it splits the flow and what happens behind it.</li><li><b>Move the object.</b> Choose Move and drag the shape with a mouse or finger. Release to restart the flow. With the canvas focused, use arrow keys or Shift + arrows for larger moves. Drawn barriers move together.</li><li><b>Change one thing.</b> Try speed, viscosity or angle. Speed changes blend into the existing flow. Reset the flow for a fresh comparison.</li><li><b>Follow the particles.</b> Each dot follows the local flow. The dots are markers, not air molecules.</li><li><b>Use the probe.</b> Click the canvas to measure. While the probe is active, keyboard arrows move it; hold Shift for larger moves.</li><li><b>Capture and compare.</b> For the shape test, predict and choose Observe A. Choose any two different presets. The guided comparison saves each shape at exactly 2,000 steps with the same wind and position. Equally tall uniformly scales the silhouettes to match front-facing height; it does not match their length or area. Choose Observe B after recording what you see. Repeat keeps the latest completed pair and notes while you check again. Download older reports before repeating again. Selecting a shape outside the guide restores its original preset size. Exit comparison to explore freely, or capture two views yourself and check the conditions below them.</li></ol><p><b>Beginner</b> shows essential controls; <b>Advanced</b> reveals probes, drawing tools, viscosity and more. The quick demo starts with a block, then a streamlined shape. Touchscreen devices may use fewer tracer particles for responsiveness.</p><p><b>Simulation engine:</b> Auto tries WebGPU first, then Rust/WebAssembly, then JavaScript if needed. WebGPU accelerates the evolving flow. Classroom Auto keeps flow computation independent of screen refresh and adjusts the workload in the background. Guided comparisons retain the same scheduling and particle density for both shapes. Advanced users can enable the experimental GPU force arrow, shown in white with magenta and dark outlines for visibility. It reports relative model drag/lift using extra GPU passes, which may affect FPS. Rust/WASM remains available for comparison; values are not newtons. The measured FPS and simulation steps/s help you compare real classroom performance. Changing the engine reloads the page and clears the current experiment. When working with a class, keep the engine and grid resolution the same for comparisons.</p><p><b>Simulation detail:</b> Auto selects a lighter grid on touchscreen devices. Fast uses 168 × 72 cells; Detailed uses 240 × 104 cells. The two modes are qualitative, not physically calibrated or numerically identical. Changing the mode reloads the simulation and clears snapshots. For a smoother phone experience, use Fast with Normal animation pace.</p><p><b>Super fast</b> advances the simulation more quickly without increasing flow speed. Its actual pace depends on your device.</p><p class="dialog-callout">A wake is the disturbed region behind a shape. Swirls are rotating regions of flow. They may become clearer after several thousand simulation steps.</p><p class="keyboard-note">Keyboard: Space = pause/play, R = reset (when no control is focused).</p><button class="primary-button dialog-close">Start exploring</button></dialog>
-  <dialog id="aboutDialog"><div class="dialog-heading"><span class="eyebrow">ABOUT THE MODEL</span><button class="dialog-close" aria-label="Close model information">×</button></div><h2>A small model. Useful questions.</h2><p>This site uses an independently written D2Q9 lattice-Boltzmann solver with regularized BGK collisions and population positivity limiting. Regularization reduces numerical noise; limiting adds local damping only when needed to keep the populations positive. It models a two-dimensional fluid passing around stationary barriers. The car, bird, dolphin, tuna and Pikachu presets are stylized 2D obstacle silhouettes. The airplane, bird, dolphin and tuna are side views facing the incoming flow. All use the same fluid model; the animal shapes do not simulate flying or swimming. The airplane is a top-view stationary outline and does not model wing lift or flight. Moving repositions a stationary obstacle and restarts the flow; it does not simulate a moving body.</p><p>The top and bottom are far-field flow boundaries, rather than physical tunnel walls. The outlet approximates free outflow. The inlet gradually approaches your selected speed. Each simulation step is resolved with two smaller numerical time steps; velocity and viscosity are converted consistently to preserve their ratio. Speed, viscosity and force use simulation units, and density is relative to a reference value of 1, with no mapping to metres, seconds, pascals or newtons.</p><p><b>Speed</b> colours show local flow speed on the same 0–0.400 scale for every setting, so captures remain comparable. Values at or above 0.400 share the top colour. <b>Swirl</b> colours show opposite directions of rotation. <b>Density</b> shows small changes around a reference density of 1; it is not a calibrated pressure measurement. Force arrows show the averaged model force on all barriers.</p><p>The higher speed range is exploratory: density changes and numerical damping become more significant. Use the model to make predictions and compare observations. It does not reproduce full 3D turbulence, realistic smoke, a moving vehicle, or a calibrated aerodynamic test.</p><p>Inspired by <a href="https://physics.weber.edu/schroeder/software/demos/FluidDynamics.html" target="_blank" rel="noopener noreferrer">Daniel V. Schroeder’s Fluid Dynamics Demo, Weber State University</a>. This rebuild uses its own interface and solver.</p><button class="primary-button dialog-close">Back to the tunnel</button></dialog>
+  <dialog id="aboutDialog"><div class="dialog-heading"><span class="eyebrow">ABOUT THE MODEL</span><button class="dialog-close" aria-label="Close model information">×</button></div><h2>A small model. Useful questions.</h2><p>This site uses an independently written D2Q9 lattice-Boltzmann solver with regularized BGK collisions and population positivity limiting. Regularization reduces numerical noise; limiting adds local damping only when needed to keep the populations positive. It models a two-dimensional fluid passing around stationary barriers. The car, bird, dolphin, tuna and Pikachu presets are stylized 2D obstacle silhouettes. The bird, dolphin and tuna are side views facing the incoming flow. All use the same fluid model; the animal shapes do not simulate flying or swimming. The airplane is a side-view stationary outline and does not model wing lift or flight. Moving repositions a stationary obstacle and restarts the flow; it does not simulate a moving body.</p><p>The top and bottom are far-field flow boundaries, rather than physical tunnel walls. The outlet approximates free outflow. The inlet gradually approaches your selected speed. Each simulation step is resolved with two smaller numerical time steps; velocity and viscosity are converted consistently to preserve their ratio. Speed, viscosity and force use simulation units, and density is relative to a reference value of 1, with no mapping to metres, seconds, pascals or newtons.</p><p><b>Speed</b> colours show local flow speed on the same 0–0.400 scale for every setting, so captures remain comparable. Values at or above 0.400 share the top colour. <b>Swirl</b> colours show opposite directions of rotation. <b>Density</b> shows small changes around a reference density of 1; it is not a calibrated pressure measurement. Force arrows show the averaged model force on all barriers.</p><p>The higher speed range is exploratory: density changes and numerical damping become more significant. Use the model to make predictions and compare observations. It does not reproduce full 3D turbulence, realistic smoke, a moving vehicle, or a calibrated aerodynamic test.</p><p>Inspired by <a href="https://physics.weber.edu/schroeder/software/demos/FluidDynamics.html" target="_blank" rel="noopener noreferrer">Daniel V. Schroeder’s Fluid Dynamics Demo, Weber State University</a>. This rebuild uses its own interface and solver.</p><button class="primary-button dialog-close">Back to the tunnel</button></dialog>
   <noscript><p class="noscript">Enable JavaScript to run the wind tunnel.</p></noscript>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6c21aa70dc43460ca40510c1fab1a830"}'></script>

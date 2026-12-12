@@ -381,7 +381,7 @@ function paint(reuseGpuRaster=false,visualStarted=null) {
   paintedFrames++;
   // Extra experiment paints move tracers over the latest field; they do not
   // recalculate pixels or pretend to produce a new numerical flow snapshot.
-  const reuse=Boolean(reuseGpuRaster===true&&gpuExperimentPage&&wasmActive&&engineKind==='webgpu');
+  const reuse=Boolean(reuseGpuRaster===true&&gpuSchedulingPage&&wasmActive&&engineKind==='webgpu');
   if(reuse)windowReusedPaints++;
   if(!reuse){
   const data=pixels.data;
@@ -678,7 +678,21 @@ function beginRustEngine(override=null){
   }
 }
 
+// Suspend free exploration while the matched Derby workers own the screen.
+let derbyOpen=false,resumeTunnel=false;
+window.addEventListener('airflow-activity',event=>{
+  const open=event.detail==='derby';
+  if(open===derbyOpen)return;
+  if(open&&(stability.active||pointer)){
+    event.preventDefault();notify('Finish the recording or release the shape before switching.');return;
+  }
+  derbyOpen=open;
+  if(open){resumeTunnel=running;running=false;}
+  else{running=resumeTunnel;lastFrame=0;performanceWindow=performance.now();paintedFrames=simulatedSteps=windowGpuSnapshots=windowAnimationFrames=0;}
+  syncRunning();
+});
 function frame(now) {
+  if(derbyOpen){requestAnimationFrame(frame);return;}
   windowAnimationFrames++;
   const elapsed=lastFrame?Math.min(100,now-lastFrame):0;lastFrame=now;
   const drawing=pointer&&['draw','erase','move'].includes(pointer.action);
@@ -1003,12 +1017,12 @@ $('fullscreenButton').addEventListener('click',async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
   catch{notify('Fullscreen is not available here. You can use your browser’s fullscreen command.');}
 });
-$('guideButton').addEventListener('click',()=>$('guideDialog').showModal());
+$('guideButton').addEventListener('click',()=>{if(derbyOpen){const help=document.getElementById('dGuide');help.open=true;help.scrollIntoView({block:'start'});}else $('guideDialog').showModal()});
 $('aboutButton').addEventListener('click',()=>$('aboutDialog').showModal());
 document.querySelectorAll('.dialog-close').forEach(el=>el.addEventListener('click',()=>el.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
 document.addEventListener('keydown',event=>{
-  if(['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(document.activeElement?.tagName)||document.querySelector('dialog[open]'))return;
+  if(derbyOpen||['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(document.activeElement?.tagName)||document.querySelector('dialog[open]'))return;
   if(event.code==='Space'&&comparison.phase!=='ready-b'){event.preventDefault();running=!running;syncRunning();}
   if(event.key.toLowerCase()==='r'&&!comparison.active)flowReset();
 });
@@ -1207,6 +1221,7 @@ if(modelContext?.registerTool) {
   const state=()=>({shape:sim.shape,position:{x:sim.centerX,y:sim.centerY},animation:Object.keys(animationModes).find(key=>animationModes[key]===Number($('animation').value)),angle:sim.angle,speed:sim.speed,inletSpeed:sim.inletSpeed,viscosity:sim.viscosity,view,running,steps:sim.time,captures:captures.length,probe:sensor?sim.sample(sensor.x,sensor.y):null});
   register({name:'read_wind_tunnel',description:'Read the current wind-tunnel settings and optional probe measurement.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute:()=>state()});
   register({name:'configure_wind_tunnel',description:'Change visible wind-tunnel settings. Shape or angle changes reset the fluid. Speed changes blend into the current flow; viscosity changes preserve it. Does not capture a view.',inputSchema:{type:'object',properties:{shape:{type:'string',enum:presetNames},angle:{type:'number',minimum:-45,maximum:45,multipleOf:5},speed:{type:'number',minimum:0,maximum:.2,multipleOf:.005},viscosity:{type:'number',minimum:.02,maximum:.15,multipleOf:.005},view:{type:'string',enum:['curl','speed','density']},running:{type:'boolean'},animation:{type:'string',enum:Object.keys(animationModes)}},additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:input=>{
+    if(derbyOpen)throw new Error('Return to the wind tunnel first.');
     if(comparison.active)throw new Error('Exit the matched comparison before changing settings. Use the visible Pause button to pause.');
     if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Expected a settings object.');
     const allowed=['shape','angle','speed','viscosity','view','running','animation'];
@@ -1227,12 +1242,13 @@ if(modelContext?.registerTool) {
     updateProbe();paint();return state();
   }});
   register({name:'move_wind_tunnel_object',description:'Reposition the entire obstacle, keep it inside the tunnel, and restart the flow at its new position. Coordinates are simulation grid coordinates; returns the actual clamped position.',inputSchema:{type:'object',properties:{x:{type:'number',minimum:0,maximum:W-1},y:{type:'number',minimum:0,maximum:H-1}},required:['x','y'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:input=>{
+    if(derbyOpen)throw new Error('Return to the wind tunnel first.');
     if(comparison.active)throw new Error('Exit the matched comparison before moving the object.');
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['x','y'].includes(key))||typeof input.x!=='number'||typeof input.y!=='number'||!Number.isFinite(input.x)||!Number.isFinite(input.y)||input.x<0||input.x>=W||input.y<0||input.y>=H)throw new Error('Provide valid x and y grid coordinates.');
     if(!moveObjectBy(input.x-sim.centerX,input.y-sim.centerY))throw new Error('Choose or draw an object first.');
     toolSelected('move');return state();
   }});
-  register({name:'capture_wind_tunnel_view',description:'Capture the current rendered view for the visible two-view comparison. Fails when both slots are occupied or a matched comparison is active.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:()=>{if(comparison.active)throw new Error('Matched comparisons capture automatically.');if(captures.length>=2)throw new Error('Both comparison slots are full.');return capture();}});
+  register({name:'capture_wind_tunnel_view',description:'Capture the current rendered view for the visible two-view comparison. Fails when both slots are occupied or a matched comparison is active.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:()=>{if(derbyOpen)throw new Error('Return to the wind tunnel first.');if(comparison.active)throw new Error('Matched comparisons capture automatically.');if(captures.length>=2)throw new Error('Both comparison slots are full.');return capture();}});
   window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});
 }
 syncComparisonChoices();setLevel(researchPage?'advanced':'beginner');resetParticles();syncRunning();setView('curl');toolSelected('move');beginRustEngine();requestAnimationFrame(frame);
