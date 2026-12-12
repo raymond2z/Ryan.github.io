@@ -1,5 +1,6 @@
 (function(global){
 'use strict';
+const {Math,Number}=global;
 const M=global.DerbyMath||(typeof require==='function'?require('./model-math.js'):null);
 const P=global.DerbyPhysics||(typeof require==='function'?require('./physics.js'):null),F=global.DerbyFit||(typeof require==='function'?require('./fit.js'):null);
 const defaults={cg:50,height:10,gyration:40};
@@ -42,7 +43,12 @@ function bodyGap(profiles,x,z,angle,length,offset,hit){
  }
  return gap;
 }
-function simulate(data,raw,geometry,settings={},options={}){
+// In a worker we can run to completion. File viewers without a worker
+// can pause at step boundaries without rounding or rebuilding solver state.
+function simulate(data,raw,geometry,settings,options){
+ return integrate(data,raw,geometry,settings,options).next().value;
+}
+function* integrate(data,raw,geometry,settings={},options={},batchSize=0){
  const p=P.sanitize(raw),g=F.validate(geometry),d=sanitize(settings),dt=options.dt||.0002;
  if(!(dt>=.000025&&dt<=.001))throw Error('Unsupported dynamics timestep.');
  const profiles=transform(data,p.tilt),r=p.radius/1000,m=p.mass/1000,I=m*(d.gyration/1000)**2,mw=p.inertia*p.wheels/2000,wb=g.wheelbase/1000,h=d.height/1000,f=d.cg/100;
@@ -52,6 +58,7 @@ function simulate(data,raw,geometry,settings={},options={}){
  const tilt=p.tilt*Math.PI/180,c=M.cos(tilt),sn=M.sin(tilt),z0=data.points[0][1];
  let angle=pose.angle+tilt,x=(pose.x*c-(pose.z-z0)*sn)/1000,z=(pose.x*sn+(pose.z-z0)*c)/1000;
  let cx=x+(f-.5)*wb*M.cos(angle)-h*M.sin(angle),cz=z+(f-.5)*wb*M.sin(angle)+h*M.cos(angle),vx=p.v0*M.cos(angle),vz=p.v0*M.sin(angle),omega=0,t=0;
+ const phase=[0,0],normalX=[0,0],normalZ=[0,0];
  const spin=[p.v0,p.v0],local=[-f*wb,(1-f)*wb],samples=[],events=[];let dissipated=0,status='timeout',contacts=[true,true],loads=[0,0],maxPenetration=0,peak=0,airTime=0,singleTime=0,impactPeak=0;
  const datum=Math.min(...profiles.points.map(q=>q[1]))-r,kinetic=()=>.5*m*(vx*vx+vz*vz)+.5*I*omega*omega+.5*mw*(spin[0]**2+spin[1]**2),initialEnergy=m*9.81*(cz-datum)+kinetic();
  function axle(j){const a=local[j]*M.cos(angle)+h*M.sin(angle),b=local[j]*M.sin(angle)-h*M.cos(angle);return {x:cx+a,z:cz+b,a,b};}
@@ -60,7 +67,8 @@ function simulate(data,raw,geometry,settings={},options={}){
  let gap=measure(),minGap=gap,collision=null;
  const location=()=>({...hit,t,gap,part:hit.local>wb/2?'Front overhang':hit.local< -wb/2?'Rear overhang':'Between the axles'});
  let closestApproach=Number.isFinite(gap)?location():null;
- function snapshot(){x=cx+(.5-f)*wb*M.cos(angle)+h*M.sin(angle);z=cz+(.5-f)*wb*M.sin(angle)-h*M.cos(angle);const potential=m*9.81*(cz-datum),translation=.5*m*(vx*vx+vz*vz),pitch=.5*I*omega*omega,wheel=.5*mw*(spin[0]**2+spin[1]**2);return {t,x,z,cx,cz,vx,vz,v:M.norm(vx,vz),angle,omega,rear:+contacts[0],front:+contacts[1],rearLoad:loads[0],frontLoad:loads[1],potential,translation,pitch,wheel,kinetic:translation+pitch+wheel,dissipated,residual:initialEnergy-potential-translation-pitch-wheel-dissipated,gap};}
+ function snapshot(){x=cx+(.5-f)*wb*M.cos(angle)+h*M.sin(angle);z=cz+(.5-f)*wb*M.sin(angle)-h*M.cos(angle);const potential=m*9.81*(cz-datum),translation=.5*m*(vx*vx+vz*vz),pitch=.5*I*omega*omega,wheel=.5*mw*(spin[0]**2+spin[1]**2);return {t,x,z,cx,cz,vx,vz,v:M.norm(vx,vz),angle,omega,rear:+contacts[0],front:+contacts[1],rearLoad:loads[0],frontLoad:loads[1],
+  rearPhase:phase[0],frontPhase:phase[1],rearNx:normalX[0],rearNz:normalZ[0],frontNx:normalX[1],frontNz:normalZ[1],potential,translation,pitch,wheel,kinetic:translation+pitch+wheel,dissipated,residual:initialEnergy-potential-translation-pitch-wheel-dissipated,gap};}
  const capture=()=>samples.push(snapshot());
  let closestFrame=snapshot();
  // A design preview only needs the starting pose. No test or verdict yet.
@@ -70,6 +78,7 @@ function simulate(data,raw,geometry,settings={},options={}){
  // Sequential normal impulses and ideal rolling constraints. Wheel spin is an
  // independent rim-speed degree of freedom per axle (half the wheel inertia).
  for(let step=0;!collision&&step<Math.ceil((options.duration||6)/dt);step++){
+  if(batchSize&&step&&step%batchSize===0)yield;
   const oldK=kinetic(),speed=M.norm(vx,vz),drag=.5*1.225*p.cda*.0001*speed,dragScale=Math.max(0,1-drag*dt/m);vx*=dragScale;vz*=dragScale;dissipated+=Math.max(0,oldK-kinetic());
   vz-=9.81*dt;
   const cs=[0,1].map(j=>{const a=axle(j),q=surface(profiles.points,a.x,r);if(!q)return null;const gap=(a.z-q.z)*q.nz,vn=(vx-omega*a.b)*q.nx+(vz+omega*a.a)*q.nz;maxPenetration=Math.max(maxPenetration,-gap);if(gap>Math.max(0,-vn*dt)+.000002)return null;const bounce=!contacts[j]&&vn<-.05?-p.restitution*vn:0;if(bounce)impactPeak=Math.max(impactPeak,-vn);return {...a,...q,impact:!contacts[j]&&vn<-.05,gap,target:Math.max(-gap/dt,bounce),jn:0,jt:0,j};});
@@ -83,6 +92,13 @@ function simulate(data,raw,geometry,settings={},options={}){
   next.forEach((on,j)=>{if(on!==contacts[j])events.push({t,axle:j===0?'Rear':'Front',type:on?'contact':'lift'});});contacts=next;
   // Dissipative wheel torque is limited so it cannot reverse the wheel.
   const beforeResistance=kinetic();for(let j=0;j<2;j++)if(contacts[j]){const loss=(p.crr*loads[j]+p.axle*.001/(2*r))*dt;spin[j]=Math.sign(spin[j])*Math.max(0,Math.abs(spin[j])-loss/mw);}dissipated+=Math.max(0,beforeResistance-kinetic());
+  // Rendering uses the resolved axle speeds and contact directions. These
+  // measurements never feed back into the simulation.
+  if(!options.checkOnly)for(let j=0;j<2;j++){
+   phase[j]+=spin[j]*dt/r;
+   normalX[j]=cs[j]?.nx??0;
+   normalZ[j]=cs[j]?.nz??0;
+  }
   cx+=vx*dt;cz+=vz*dt;angle+=omega*dt;t+=dt;peak=Math.max(peak,M.norm(vx,vz));if(!contacts[0]&&!contacts[1])airTime+=dt;else if(contacts[0]!==contacts[1])singleTime+=dt;
   x=cx+(.5-f)*wb*M.cos(angle)+h*M.sin(angle);z=cz+(.5-f)*wb*M.sin(angle)-h*M.cos(angle);
   if(![cx,cz,omega].every(Number.isFinite)||maxPenetration>.001){status='invalid';break;}
@@ -114,5 +130,5 @@ function simulate(data,raw,geometry,settings={},options={}){
  }
  return {p,g,d,profiles,samples,events,time:t,status,peak,airTime,singleTime,impactPeak,initialEnergy,maxResidual,maxPenetration,minGap,collision,closestApproach,dt};
 }
-const api={defaults,specs,sanitize,surface,bodyGap,transform,simulate};global.DerbyDynamics=api;if(typeof module!=='undefined')module.exports=api;
+const api={defaults,specs,sanitize,surface,bodyGap,transform,simulate,integrate};global.DerbyDynamics=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

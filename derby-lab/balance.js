@@ -35,15 +35,25 @@ function classify(checks) {
 }
 
 function evaluate(setup) {
+  return batches(setup,0).next().value;
+}
+function* batches(setup,batchSize=256) {
   const {params, geometry, dynamics, profile} = setup;
   const track = root.DerbyTracks.fit(profile);
-  const run = D.simulate(track, params, geometry, dynamics, {dt: primaryStep});
+  const run = yield* D.integrate(track, params, geometry, dynamics, {dt: primaryStep}, batchSize);
   run.profile = profile;
   const primary = reading(run);
   const recheck = run.status === 'chassis-contact' ||
     (run.status === 'finished' && primary.minimumClearanceMm < recheckMm);
-  const checks = recheck ? checkSteps.map(dt => dt === primaryStep ? primary :
-    reading(D.simulate(track, params, geometry, dynamics, {dt, checkOnly: true}))) : [primary];
+  const checks = [];
+  for (const dt of recheck ? checkSteps : [primaryStep]) {
+    if (dt===primaryStep) checks.push(primary);
+    else {
+      const other=yield* D.integrate(track,params,geometry,dynamics,{dt,checkOnly:true},batchSize);
+      checks.push(reading(other));
+    }
+  }
+  if (batchSize) yield;
   const staticPose = root.DerbyFit.analyze(track, geometry, params.radius).worst;
   const result = {
     ...primary, ...classify(checks), checks,
@@ -57,10 +67,11 @@ function evaluate(setup) {
 function replayWindow(run) {
   const event = run.collision || run.closestApproach;
   if (!event) return null;
-  return {from: Math.max(0, event.t - .12), to: Math.min(run.time, event.t + .055), focus: event.t};
+  // End on the measured frame. A passing car can continue from here.
+  return {from: Math.max(0, event.t - .12), to: event.t, focus: event.t};
 }
 
-const api = {modelVersion, lesson, evaluate, classify, checkSteps, primaryStep, recheckMm, replayWindow};
+const api = {modelVersion, lesson, evaluate, batches, classify, checkSteps, primaryStep, recheckMm, replayWindow};
 root.DerbyBalance = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

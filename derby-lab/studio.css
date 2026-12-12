@@ -1,0 +1,301 @@
+/* A single classroom workspace in both languages. */
+:root {
+ --font:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+ --bg:#0d171f; --panel:#16252e; --edge:#30434e; --text:#edf5f5; --muted:#a5bbbf;
+ --lime:#cef779; --aqua:#8fdef9; --mint:#b3edbd;
+ --surface:#14232d; --raised:#1d303b;
+}
+
+#demo-try{display:block;width:100%;margin-top:12px;color:var(--lime)}
+body {background:var(--bg); font-variant-numeric:tabular-nums;}
+body:has(#duel[open]) {overflow:hidden}
+button,select,summary,input[type=range] {touch-action:manipulation}
+input[type=range] {accent-color:var(--lime);}
+.topbar {padding:0 max(3vw,calc((100vw - 1350px)/2));background:#111e27;gap:18px;border-color:#243640}
+.brand {font-size:17px;letter-spacing:1.2px}
+.brand-icon {background:var(--lime);color:#102017;border-radius:8px;width:31px;height:31px;font:italic 900 22px var(--font);border:0}
+.brand-icon span {display:none}
+.topbar .top-caption,.topbar .version,.heading {display:none}
+.topbar a.button {padding:9px 5px;border:0;background:none;font-weight:600;font-size:14px;color:#c0d4da}
+.topbar .brand {margin-right:auto}
+.topbar a.button:hover {color:var(--aqua)}
+.language-switch,.studio-btn,#mission button,.stepper button,.view-switch button {
+ border:1px solid #435968;background:#1e3440;color:#e3f1f6;font-weight:600;font-size:14px;border-radius:8px;min-height:37px;padding:7px 13px;
+}
+.language-switch {color:var(--aqua);background:transparent;margin-left:2px}
+main {max-width:1440px;padding:18px 3vw 0}
+.studio-nav {display:flex;align-items:stretch;gap:18px}
+.activity-picker {margin:0;gap:10px;flex:1}
+.activity-picker button {display:flex;align-items:center;gap:10px;background:#14222b;border-color:#314552;padding:13px 18px}
+.activity-picker b {margin:0;font-size:17px}
+.activity-picker span {color:#a9bcc6;font-size:14px}
+.activity-picker [aria-pressed=true] {background:#253629;box-shadow:none;border-color:#9cbd61}
+.activity-picker [aria-pressed=true] span {color:#c9dbb4}
+#track-picker {margin:0;min-width:0;padding:0;border:none;background:transparent;flex-wrap:nowrap}
+#track-picker label {font-size:13px;color:var(--muted);font-weight:600;gap:10px}
+#track-picker select,#mission-select,#duel-rate {border:1px solid #405764;border-radius:7px;padding:9px;color:#eef6fa;background:#172833;font-size:14px;max-width:100%;min-width:0}
+#track-picker p {display:none}
+#mission {display:flex;gap:16px;align-items:center;margin:14px 0 20px}
+#mission-line,#mission-progress {display:flex;align-items:center;gap:10px;min-width:0}
+#mission-line label {color:var(--muted);font-weight:600;font-size:13px}
+#mission-progress {flex:1;padding:6px 8px 6px 16px;border-left:2px solid var(--aqua);background:#152936;border-radius:0 9px 9px 0}
+#mission-progress>div:first-child {flex:1;display:flex;align-items:center;gap:12px}
+#mission-step {font-weight:700;color:var(--aqua);white-space:nowrap;font-size:14px}
+#mission-task {font-size:15px;line-height:1.45;font-weight:500}
+#mission-dots {display:flex;gap:4px}
+#mission-dots i {width:16px;height:4px;border-radius:2px;background:#415762}
+#mission-dots .done {background:var(--lime)}
+#mission-dots .active {background:var(--aqua)}
+#mission button {white-space:nowrap}
+#mission #mission-start {background:none;color:#bcced7;border:none;text-decoration:underline;text-underline-offset:4px;padding:5px}
+#mission #mission-action,.studio-btn {background:#264450;border-color:#416574;color:#b5efff}
+#balance-activity {border:none;background:none;margin:16px 0;padding:0}
+#balance-activity .section-head {margin-bottom:12px}
+#pitch-heading {font-weight:700;letter-spacing:0;scroll-margin-top:230px;font-size:clamp(22px,2vw,29px)}
+#pitch-track {display:none}
+#pitch-lesson {color:var(--aqua)}
+.balance-board {gap:18px;grid-template-columns:minmax(0,1fr) minmax(310px,34%)}
+.balance-view {position:static}
+.car-design,.test-stage,#pair,.scene-card,.tuning-panel,.energy-panel,.learning-drawer {border-color:#314650;background:var(--surface);border-radius:15px}
+.car-design {padding:18px 20px}
+.car-design p,#drag-readout {color:#b2c9d1;font-size:13px}
+.car-design p {margin-bottom:0}
+.car-design svg {max-height:204px;margin:auto;background:radial-gradient(ellipse at center,#233d47 0%,transparent 70%)}
+#drag-body {fill:#8db64a;stroke:#dffa97;stroke-width:2px}
+.car-design [data-h]:not([data-h=cg]) {fill:#0f1d25;stroke:#86a4b5;stroke-width:5px}
+.car-design [data-h]:hover {stroke:var(--aqua)}
+.balance-settings .pitch-controls {grid-template-columns:1fr 1.3fr 1fr;gap:10px}
+.balance-settings .pitch-field {justify-content:flex-start;font-size:13px;display:grid;grid-template-rows:1fr auto 32px;gap:7px;line-height:1.3}
+.balance-settings .pitch-field input[type=number] {align-self:end;font-size:16px;padding:8px 10px}
+.balance-settings .pitch-field input[type=range] {margin:0}
+#balance-activity .pitch-layout {background:#10212b}
+.scene-line {padding:10px 14px;font-size:13px;background:#10212b;color:#a3bdc9}
+.prediction {padding:12px 16px}
+.test-feedback {display:flex;align-items:center;gap:8px;justify-content:space-between}
+#cancel-test {flex-shrink:0;font-size:13px;white-space:nowrap}
+.prediction input,#pair input {background:#0f1b24;border-color:#415768}
+.view-switch {display:flex;align-items:center;justify-content:space-between;padding:0 12px 6px;gap:6px}
+.view-switch>div,.stepper {display:flex;gap:4px}
+.view-switch button,.stepper button {font-size:13px;min-height:35px;border-color:transparent;color:#a9c4d0;background:#1a313e}
+.view-switch [aria-pressed=true] {background:#305363;color:#bcedff;border-color:#46768a}
+.stepper button {min-width:38px;padding:7px}
+#balance-activity .pitch-layout #pitch-scene {height:clamp(192px,28vh,300px);border-radius:0}
+@media(min-width:851px) and (max-height:790px) {
+ main {padding-top:10px}
+ .topbar {height:52px}
+ .activity-picker button {padding:9px 15px}
+ #mission {margin:9px 0 12px}
+ #balance-activity {margin:10px 0}
+ #balance-activity .section-head {margin-bottom:6px}
+ .prediction {padding:8px 14px}
+ .scene-line {padding:6px 14px}
+ #balance-activity .pitch-layout #pitch-scene {height:clamp(149px,25vh,193px)}
+ #pitch-map {height:34px}
+ #balance-activity .playback {padding:7px 12px 9px}
+}
+#pitch-scene {scroll-margin-top:100px}
+#physics-live,#lens-note {padding:10px 14px;line-height:1.5;border-bottom:1px solid var(--edge);font-size:13px;color:#bdd8e4}
+.force-key,.energy-live {display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+#force-w {color:#ffcf62}
+#force-v {color:#aafa84}
+#force-n {color:#84caff}
+.energy-live {margin:9px 0 4px}
+.energy-live span {flex:1;min-width:0}
+.energy-live b {font-size:13px;font-weight:600}
+.energy-live i,.energy-live em {display:block;height:6px;border-radius:3px;background:#2c4251}
+.energy-live i {margin:5px 0}
+#up-bar {background:#81bcf9}
+#move-bar {background:#b8e36c}
+#loss-bar {background:#ffad76}
+#force-tip {font-size:12px;color:#aac1cd}
+#balance-activity .route {background:#12202a;border:none}
+#map-label {max-width:54%;font-size:12px;text-align:right}
+#pitch-map {height:41px}
+#pitch-clock {font-size:13px;white-space:nowrap}
+#clearance-row output {color:var(--lime)}
+#drag-clearance {accent-color:var(--lime)}
+.quick-heights button {min-height:37px;font-weight:600;background:#203541}
+.quick-heights [aria-pressed=true] {color:#1a2615;background:var(--lime)}
+#balance-activity .playback {gap:12px}
+.button.primary,#balance-activity .button.primary {color:#182715;background:var(--lime);font-weight:700;border-color:transparent}
+.test-card,.test-card[aria-pressed=true],button.test-card {background:#182c37;border-color:#3a5464}
+.test-card[aria-pressed=true] {border-color:var(--aqua);background:#1d3745}
+.test-card:first-child small {color:var(--aqua)}
+.test-card:last-child small {color:var(--lime)}
+#duel-open {display:block;width:100%;background:#2c4956;color:#bbf0ff;border:1px solid #4e7c8d;padding:11px 15px;font-size:16px;font-weight:650;border-radius:9px;margin-top:10px}
+#race-activity {scroll-margin-top:215px}
+.scene-wrap {background:linear-gradient(#152833,#12202a)}
+.scene-badge {top:auto;right:auto;bottom:16px;left:16px;font-size:12px;z-index:1}
+.scene-scale {display:none}
+.scene-help {font-size:11px;color:#b1c9d2}
+.scene-name {color:#bad8df}
+.race-lanes {background:#14242e;padding:10px 16px}
+#pin-race {width:100%}
+#race-score {display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:14px}
+#race-score>div {display:flex;align-items:center;gap:8px}
+#race-score strong {font-size:14px;color:#d3f2fc;font-weight:550}
+#race-score .text-button {margin-left:auto;font-size:13px;min-height:35px}
+.lane-a {--paint:var(--aqua)}
+.lane-b {--paint:var(--lime)}
+:is(.lane-a,.lane-b) b {display:inline-grid;place-items:center;color:#10202b;background:var(--paint);width:24px;height:24px;border-radius:7px;font-weight:800;flex-shrink:0}
+#duel {width:min(960px,96vw);max-width:96vw;max-height:96dvh;background:#10202b;color:var(--text);border:1px solid #446171;padding:clamp(12px,2vw,24px);border-radius:20px;box-shadow:0 32px 96px #0008;overscroll-behavior:contain}
+#duel::backdrop {background:#08121ad4;backdrop-filter:blur(4px)}
+#duel header,#duel h3,.duel-controls {display:flex;align-items:center;gap:12px}
+#duel header {justify-content:space-between}
+#duel h2 {font-size:clamp(20px,2.4vw,28px);margin:0;line-height:1.25}
+#duel p {margin:10px 0;color:#b7cfd9;line-height:1.5;font-size:14px}
+#duel #duel-note {color:var(--aqua)}
+#duel p.eyebrow {font-size:12px;color:var(--lime);margin:0 0 4px}
+#duel-map {display:block;width:100%;height:clamp(88px,16vh,138px);background:#0c1921;border-radius:10px}
+.duel-cars {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.duel-cars section {border:1px solid #34505f;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0;background:#192e3a}
+#duel h3 {color:var(--paint);font-size:15px;margin:0;line-height:1.5}
+.duel-cars canvas {display:block;width:100%;height:clamp(97px,18vh,210px);border-radius:9px}
+.duel-cars strong {font-size:clamp(16px,2vw,21px)}
+.duel-cars h3 span {text-wrap:balance}
+#duel-tools {display:flex;gap:6px;align-items:center;flex-shrink:0}
+#duel-tools button {white-space:nowrap}
+#duel-tools [aria-pressed=true] {background:var(--aqua);color:#14242e}
+@media(max-width:650px){#duel-tools button {padding:6px;font-size:12px} #duel h2 {font-size:18px}}
+.duel-cars section>span {color:#bed1da;font-size:14px}
+.duel-cars button {margin-top:auto;text-wrap:balance}
+.duel-cars button span {white-space:nowrap}
+@media(min-width:651px) and (max-height:750px) {
+ #duel {padding:14px 20px}
+ #duel-map {height:92px}
+ .duel-cars {margin:10px 0}
+ .duel-cars canvas {height:116px}
+}
+.duel-controls {flex-wrap:wrap}
+.duel-controls input {flex:1;min-width:45px;height:30px}
+.duel-controls output {font-weight:600;font-size:15px;white-space:nowrap}
+#duel .primary {min-height:42px;min-width:115px;font-size:15px}
+#duel #duel-result {margin-bottom:0;font-size:13px}
+#experiment-notebook.journal {background:#142931;border:1px solid #35555f}
+#experiment-notebook.journal .button {min-height:39px;font-size:14px}
+#experiment-notebook.journal :is(input,textarea,select) {min-width:0}
+#experiment-notebook.journal th {text-align:left}
+#experiment-notebook.journal td button {white-space:normal}
+#experiment-notebook .journal-cloud {margin:16px 0}
+#experiment-notebook .journal-cloud summary {color:var(--aqua);cursor:pointer}
+#experiment-notebook #j-status {color:var(--lime)}
+#experiment-notebook #j-download {color:#122115;background:var(--lime);font-weight:700}
+@media(max-width:1140px) {
+ .activity-picker button {display:block}
+ .activity-picker span {display:block;margin-top:3px;font-size:13px}
+ #mission-dots {display:none}
+ .balance-settings .pitch-controls {grid-template-columns:1fr 1fr}
+ #race-score {font-size:13px}
+}
+@media(max-width:980px){
+ #mission {align-items:stretch;flex-direction:column;gap:8px;margin-bottom:14px}
+ #mission-progress {padding:5px 8px 5px 12px}
+ #mission-task {font-size:14px}
+ #mission-start {margin-left:auto}
+ .studio-nav {gap:10px}
+ #track-picker label {display:grid;gap:5px}
+ #balance-activity .playback {gap:8px}
+ #pitch-clock {font-size:12px}
+ #balance-activity .playback button {padding:9px;font-size:14px}
+}
+@media(max-width:850px) {
+ .balance-board {grid-template-columns:minmax(0,1fr)}
+ .balance-settings {align-items:start}
+ .balance-settings .pitch-controls {grid-template-columns:1fr 1fr}
+ #pitch-heading,#race-activity {scroll-margin-top:265px}
+ .car-design {padding:14px}
+}
+@media(max-width:650px){
+ .topbar {padding:0 13px;gap:11px}
+ .topbar a.button {font-size:13px;padding:8px 1px}
+ .topbar .brand {gap:7px;font-size:13px;letter-spacing:0}
+ .topbar .brand-icon {width:26px;height:27px;font-size:19px}
+ .language-switch {font-size:13px;padding:7px;min-height:35px}
+ main {padding:12px 12px 0}
+ .studio-nav {display:contents}
+ .activity-picker {gap:7px;margin:0 0 10px}
+ .activity-picker button {padding:10px 9px;min-width:0}
+ .activity-picker b {font-size:15px}
+ .activity-picker span {display:none}
+ #track-picker {margin:0 0 8px;display:block}
+ #track-picker label {display:flex;justify-content:space-between;gap:8px}
+ #track-picker select {flex:1;max-width:none;padding:7px}
+ #mission {margin:8px 0 12px}
+ #mission-line {gap:7px}
+ #mission-select {flex:1;max-width:none;padding:7px}
+ #mission #mission-start {font-size:13px;padding:4px 0}
+ #mission-progress>div:first-child {display:block}
+ #mission-progress {gap:7px}
+ #mission-step {font-size:12px;margin-right:6px}
+ #mission-task {font-size:13px}
+ #mission #mission-action {font-size:13px;padding:7px 8px}
+ #balance-activity {margin:10px 0}
+ #pitch-heading {font-size:19px}
+ #balance-activity #pitch-lesson {font-size:12px;max-width:105px}
+ #balance-activity .section-head {margin-bottom:6px}
+ .prediction {padding:9px 10px;font-size:13px}
+ .scene-line {padding-top:8px;padding-bottom:8px}
+ .view-switch {padding:0 8px 6px}
+ .view-switch button,.stepper button {font-size:13px;padding:6px 9px;min-height:37px}
+ .view-switch .stepper button {min-width:36px}
+ #balance-activity .pitch-layout #pitch-scene {height:clamp(170px,23vh,223px)}
+ #pitch-map {height:35px}
+ #pitch-clock {display:block;font-size:11px}
+ #balance-activity .playback {gap:7px;display:grid;grid-template-columns:auto minmax(32px,1fr) auto auto}
+ #pitch-timeline {width:100%;margin:0}
+ #balance-activity .playback button {min-width:86px;font-size:13px;padding:8px}
+ #balance-activity .playback select {padding:6px 2px;font-size:12px}
+ #physics-live,#lens-note {padding:8px 10px;font-size:12px}
+ .energy-live {gap:6px}
+ .energy-live b {font-size:11px}
+ .balance-settings .pitch-controls {grid-template-columns:1fr 1fr}
+ #race-activity .playback {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:10px 14px}
+ #race-activity #timeline {grid-column:1/-1;grid-row:1;width:100%;min-width:0;margin:0;height:28px}
+ #race-activity #clock {justify-self:center;white-space:nowrap;margin:0}
+ #race-activity #play {font-size:15px;min-height:42px;min-width:100px;padding:8px 10px}
+ #race-activity #rate {min-width:64px;font-size:13px;min-height:37px}
+ .race-lanes {padding:10px}
+ #race-score {display:grid;grid-template-columns:1fr 1fr;gap:7px 4px}
+ #race-score>div {font-size:12px;gap:4px;line-height:1.4}
+ #race-score strong {font-size:13px}
+ .scene-wrap {height:255px}
+ .scene-badge {font-size:11px;left:9px;bottom:5px}
+ #duel {padding:12px;border-radius:14px}
+ #duel h3 {font-size:12px;gap:6px}
+ #duel-map {height:100px}
+ .duel-cars {gap:7px;margin:10px 0}
+ .duel-cars section {padding:8px}
+ .duel-cars canvas {height:clamp(78px,12vh,124px)}
+ .duel-cars section>span {font-size:12px}
+ .duel-cars button {font-size:12px;white-space:normal;padding:8px 4px}
+ .duel-controls {gap:7px;justify-content:space-between}
+ .duel-controls output {font-size:13px}
+ .duel-controls input {order:-1;flex-basis:100%;margin:0}
+ #duel-rate {font-size:12px;padding:6px 1px}
+ #duel .primary {padding:8px;min-width:74px;font-size:13px}
+ #duel-close {padding:8px;white-space:nowrap}
+ #duel .stepper button {min-width:34px}
+ #duel p {font-size:13px}
+}
+@media(max-width:389px) {
+ .topbar {gap:9px}
+ .topbar .brand-light {display:none}
+ #balance-activity .playback {grid-template-columns:auto 1fr auto}
+ #pitch-timeline {grid-column:1/-1;grid-row:1}
+ #pitch-clock {justify-self:center}
+ .duel-cars button {min-height:49px}
+ .duel-controls {gap:4px}
+ .duel-controls output {font-size:12px}
+ #duel {padding:9px}
+ .view-switch button {padding:5px 7px;font-size:12px}
+ .view-switch .stepper button {min-width:30px}
+ .activity-picker b {font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.quick-start {display:flex;gap:15px;align-items:center}
+#demo-watch {padding:7px 13px;font-weight:650}
+@media(max-width:650px){
+  .quick-start #pitch-lesson {display:none}
+  #demo-watch {font-size:12px;white-space:nowrap;padding:6px 9px}
+}

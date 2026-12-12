@@ -12,6 +12,8 @@
  */
 (function(root){
 'use strict';
+// Reuse the same Math object throughout the contact loop, including in embedded viewers.
+const {Math}=root;
 // Different JS engines can round the same angle one bit apart. After repeated
 // wheel impulses this changes the trajectory. Use the same binary64 operations
 // everywhere. These functions are only for the finite, bounded inputs below.

@@ -1,11 +1,19 @@
 (()=>{
 'use strict';
 const C=ExperimentRecords,$=id=>document.getElementById(id),key='derby-experiments-v1';let doc=null,blocked=false,memoryOnly=false;
+const {word,pick,bind}=DerbyLocale;
+function trialText(run){
+ if(!run.trials?.length)return word('Not recorded');
+ const n=run.trials.filter(t=>t.outcome==='contact').length;
+ return pick(C.trialsText(run),run.trials.length+' 次實測，碰軌 '+n+' 次 · '+
+   run.trials.map((t,i)=>(i+1)+'. '+(t.outcome==='contact'?'碰軌':'通過')+(t.location?'（'+t.location+'）':'')).join(' · '));
+}
+const place=e=>e.where.split(' · ').map(word).join(' · ');
 let saved=null;
 try{saved=localStorage.getItem(key);}catch{memoryOnly=true;}
 if(saved)try{doc=readNotebook(saved);}catch{blocked=true;}
 const storageWarning='This notebook is temporary. Download your record before closing the page.';
-const panel=document.createElement('section');panel.className='journal';panel.id='experiment-notebook';panel.innerHTML=`<div class="journal-heading"><div><small>MY EXPERIMENT NOTEBOOK</small><h2>Predict. Test. Improve.</h2></div><a href="../experiment-review/index.html" target="_blank" rel="noopener">Teacher review ↗</a></div>
+const panel=document.createElement('section');panel.className='journal';panel.id='experiment-notebook';panel.innerHTML=`<div class="journal-heading"><div><small>MY EXPERIMENT NOTEBOOK</small><h2>Predict. Test. Improve.</h2></div><a href="../experiment-review/index.html" data-lab-link target="_blank" rel="noopener">Teacher review ↗</a></div>
 <p>Record a test when you are ready. Slider changes and replays do not count. Each test keeps a complete copy of your design.</p>
 <p id="j-storage" role="alert" hidden></p><div class="journal-grid"><label>Class code<input id="j-class" maxlength="40" placeholder="P4A"></label><label>Student / group code<input id="j-student" maxlength="40" placeholder="07 or Group 3"></label><label>Activity<select id="j-mode"><option value="race">Race Lab</option><option value="balance">Balance Lab</option></select></label></div>
 <p id="j-caption"></p><div class="journal-grid" id="j-draft"><label>My prediction<textarea id="j-prediction" maxlength="500" placeholder="I think…"></textarea></label><label>What am I changing?<input id="j-changed" maxlength="500" placeholder="e.g. wheel weight"></label></div>
@@ -43,9 +51,9 @@ function syncActivity(){
  const balance=DerbyActivity.get()==='balance',showing=balance&&DerbyTests.viewing();
  $('j-draft').hidden=balance;
  $('j-caption').hidden=!balance;
- $('j-caption').textContent=showing?
-  'Test '+showing.letter+' · '+showing.entry.setup.geometry.clearance+' mm · '+C.evidence(showing.entry.result).label+'. This saves the test you are viewing.':
-  'Write your prediction beside the car. This runs and saves your current design.';
+ bind($('j-caption'),()=>showing?
+  word('Test '+showing.letter)+' · '+showing.entry.setup.geometry.clearance+' mm · '+word(C.evidence(showing.entry.result).label)+pick('. This saves the test you are viewing.','。會儲存你正在查看的測試。'):
+  word('Write your prediction beside the car. This runs and saves your current design.'));
  $('j-run').textContent=balance?(showing?'Record test '+showing.letter:'Run & record current design'):'Run & record experiment';
 }
 $('j-mode').onchange=()=>DerbyActivity.select($('j-mode').value);
@@ -87,13 +95,14 @@ function drawPairs(){
   details.append(summary);
   for(const i of [a,b]){
    const r=doc.runs[i],e=C.evidence(r.result),row=document.createElement('p');
-   row.textContent=(i===a?'A':'B')+' · '+e.label+' · Minimum gap '+e.gap+' · '+e.where;
-   const idea=document.createElement('span');
-   idea.textContent='Prediction — '+(r.prediction||'Not recorded')+' · Real car — '+C.trialsText(r);
-   row.append(idea);
+   const reading=document.createElement('span'),idea=document.createElement('span');
+   bind(reading,()=>(i===a?'A':'B')+' · '+word(e.label)+' · '+word('Minimum gap')+' '+word(e.gap)+' · '+place(e));
+   bind(idea,()=>pick('Prediction — ','預測 — ')+(r.prediction||word('Not recorded'))+pick(' · Real car — ',' · 實車 — ')+trialText(r));
+   row.append(reading,idea);
    details.append(row);
   }
   const note=document.createElement('p');
+  if(explanation)note.dataset.verbatim='';
   note.textContent=explanation||'Add an observation to test '+(b+1)+'.';
   details.append(note);
   $('j-pair-list').append(details);
@@ -103,18 +112,33 @@ function draw(){drawPairs();if(doc){$('j-class').value=doc.classCode;$('j-studen
  DerbyExperiment.restore(r.setup);
  message('Design restored in '+(r.mode==='race'?'Race':'Balance')+' Lab. Run a new test when ready.');
  $(r.mode==='race'?'race-activity':'balance-activity').scrollIntoView({block:'start'});}catch(e){message(e.message);}}]]){const b=document.createElement('button');b.className='button secondary';b.textContent=label;b.onclick=fn;td.append(b);}tr.append(td);$('j-rows').append(tr);});$('j-final-status').textContent=doc?.final?`Final design: Test ${doc.runs.findIndex(r=>r.id===doc.final.runId)+1}. Check delivery status or download to hand it in.`:'No final design chosen yet.';}
-function detail(id){selected=id;const r=doc.runs.find(r=>r.id===id);$('j-detail').hidden=false;$('j-title').textContent='Experiment '+(doc.runs.indexOf(r)+1);$('j-summary').textContent='Prediction: '+r.prediction+' · Changed: '+r.changed;const p=r.setup.params,g=r.setup.geometry,d=r.setup.dynamics;$('j-setup').textContent=`Car weight: ${p.mass} g\nWheel weight: ${p.wheels} g\nWheel radius: ${p.radius} mm\nRolling resistance: ${p.crr}\nTrack profile: ${DerbyTracks.label(r.setup.profile)}\nTrack tilt: ${p.tilt}°\nStarting speed: ${p.v0} m/s\nWheelbase: ${g.wheelbase} mm\nBody length: ${g.length} mm\nGround clearance: ${g.clearance} mm\nBalance point: ${d.cg}% from rear axle\nBalance point height: ${d.height} mm\nResult: ${r.result.status}`;$('real-check').hidden=r.mode!=='balance';
+function detail(id){selected=id;const r=doc.runs.find(r=>r.id===id);$('j-detail').hidden=false;$('j-title').textContent='Experiment '+(doc.runs.indexOf(r)+1);const p=r.setup.params,g=r.setup.geometry,d=r.setup.dynamics;
+ bind($('j-summary'),()=>{
+  const e=C.evidence(r.result);
+  const change=r.mode==='balance'?pick(r.changed,(r.changed||'').split(', ').map(DerbyLocale.changes).join('、')):r.changed;
+  const main=pick('Prediction: ','預測 — ')+r.prediction+pick(' · Changed: ',' · 改動 — ')+change;
+  return r.mode!=='balance'?main:main+' · '+word(e.label)+' · '+word('Minimum gap')+' — '+word(e.gap)+pick(' · Location — ',' · 位置 — ')+place(e);
+ });
+ bind($('j-setup'),()=>{
+  const rows=[
+   ['Car weight',p.mass+' g'],['Wheel weight',p.wheels+' g'],['Wheel radius',p.radius+' mm'],
+   ['Rolling resistance',p.crr],['Track profile',word(DerbyTracks.label(r.setup.profile))],
+   ['Track tilt',p.tilt+'°'],['Starting speed',p.v0+' m/s'],['Wheelbase',g.wheelbase+' mm'],
+   ['Body length',g.length+' mm'],['Ground clearance',g.clearance+' mm'],
+   ['Balance point',d.cg+pick('% from rear axle','%（自後軸起）')],['Balance height',d.height+' mm'],['Result',word(r.result.status)]
+  ];
+  if(r.mode==='balance')rows.push(['Pitch radius',d.gyration+' mm'],[pick('Model','模型'),r.modelVersion]);
+  return rows.map(([k,v])=>word(k)+' · '+v).join('\n')+(r.mode==='balance'?'\n'+JSON.stringify(r.result,null,2):'');
+ });
+ $('real-check').hidden=r.mode!=='balance';
  $('real-check').open=false;
  if(r.mode==='balance'){
-  const info=C.evidence(r.result);
-  $('j-summary').textContent+=' · '+info.label+' · Minimum gap — '+info.gap+' · Location — '+info.where;
-  $('j-setup').textContent+='\nPitch radius: '+d.gyration+' mm\nModel: '+r.modelVersion+'\n'+JSON.stringify(r.result,null,2);
   trialInputs.forEach(({outcome,location},i)=>{
    outcome.value=r.trials?.[i]?.outcome||'';
    location.value=r.trials?.[i]?.location||'';
    outcome.onchange();
   });
-  $('trial-count').textContent='Real car — '+C.trialsText(r);
+  bind($('trial-count'),()=>pick('Real car — ','實車 — ')+trialText(r));
  }
  $('j-observation').value=r.observation;$('j-measured').value=r.measured??'';$('j-reason').value=doc.final?.runId===id?doc.final.reason:'';}
 function note(next){const r=next.runs.find(r=>r.id===selected),v=$('j-measured').value;const n=v===''?null:Number(v);if(n!==null&&(!Number.isFinite(n)||n<=0||n>3600))throw Error('Enter a real car time greater than 0 and at most 3600 seconds.');r.observation=$('j-observation').value.trim();r.measured=n;
@@ -183,7 +207,7 @@ $('j-note').onclick=()=>{
  try{
   if(save(C.validate(note(C.copy(doc))))){
    const r=doc.runs.find(r=>r.id===selected);
-   $('trial-count').textContent='Real car — '+C.trialsText(r);
+   bind($('trial-count'),()=>pick('Real car — ','實車 — ')+trialText(r));
    drawPairs();
    message(memoryOnly?storageWarning:'Observation saved on this browser.');
   }
@@ -192,9 +216,9 @@ $('j-note').onclick=()=>{
 $('j-final').onclick=()=>{try{const next=C.finalize(note(C.copy(doc)),selected,$('j-reason').value);if(save(next)){draw();message('Final design selected. Download your record and hand it in to your teacher.');}}catch(e){message(e.message);}};
 function download(){if(!doc)throw Error('Record an experiment first.');const url=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`derby-${doc.classCode}-${doc.student}.json`.replace(/[^\w.\-]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('j-download').onclick=()=>{try{download();message('Record downloaded. Hand this file in to your teacher.');}catch(e){message(e.message);}};
-$('j-new').onclick=()=>{if(!confirm('Start a new student session? Download the current record first. This clears only this notebook from this browser.'))return;try{if(!memoryOnly)localStorage.removeItem(key);doc=null;window.dispatchEvent(new Event('derby-notebook-cleared'));blocked=false;selected=null;$('j-detail').hidden=true;for(const field of ['class','student','prediction','changed','observation','reason','measured'])$('j-'+field).value='';
+$('j-new').onclick=()=>{if(!confirm(DerbyLocale.pick('Start a new student session? Download the current record first. This clears only this notebook from this browser.','要開始新的實驗嗎？這會清除此瀏覽器的實驗筆記，請先下載備份。')))return;try{if(!memoryOnly)localStorage.removeItem(key);doc=null;window.dispatchEvent(new Event('derby-notebook-cleared'));blocked=false;selected=null;$('j-detail').hidden=true;for(const field of ['class','student','prediction','changed','observation','reason','measured'])$('j-'+field).value='';
  draw();message('Ready for a new student.');}catch(e){message(e.message);}};
-$('j-import').onclick=()=>$('j-file').click();$('j-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>5e6)throw Error('File is too large.');const next=readNotebook(await f.text());if(doc&&!confirm('Replace this browser notebook? Download the current record first.'))return;if(save(next)){
+$('j-import').onclick=()=>$('j-file').click();$('j-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>5e6)throw Error('File is too large.');const next=readNotebook(await f.text());if(doc&&!confirm(DerbyLocale.pick('Replace this browser notebook? Download the current record first.','要取代此瀏覽器的筆記嗎？請先下載目前的記錄。')))return;if(save(next)){
  blocked=false;
  selected=null;
  $('j-detail').hidden=true;

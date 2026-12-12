@@ -4,6 +4,12 @@ Derby Lab's notebook records deliberate tests independently of animation replay,
 
 `/experiment-review/` accepts multiple downloaded JSON files locally, deduplicates sessions, skips older copies, displays histories and final choices, and exports a spreadsheet-safe CSV summary. It does not upload or persist imported files. Student codes are self-entered rather than verified identities. Different sessions are shown separately.
 
+## Local classroom use
+
+Keep `experiment-review` and `derby-lab` beside each other. The review page loads its language controls from `../derby-lab/locale.js` and `../derby-lab/zh-Hant.js`. Opening `index.html?lang=zh-Hant` selects Traditional Chinese. The language button switches to English without discarding the loaded files or filtering state. CSV field names and the underlying record format stay the same. Student writing is displayed verbatim.
+
+The [classroom verification guide](../derby-lab/TESTING.md) covers the local file workflow and the optional DOM tests. The included demonstration in the lab plays a recording. It creates no notebook entries.
+
 ## Automatic Google Sheets delivery
 
 Deploy `collector.gs` in the teacher's Google account, following `setup.html`. `initializeTeacher_` can create a private spreadsheet and class submission code. Setup generates a student link; students explicitly connect before sending. Settings remain in their browser. No endpoint or class code is published in this repository.
@@ -27,4 +33,4 @@ Browser QA completed: student record, final selection, download, teacher file im
 
 **Not yet verified:** real Google Apps Script deployment, school login/iframe behavior, and live writes to the teacher's Google Sheet. No Google backend is deployed or configured by the repository commit alone.
 
-The original Race and Balance physics is unchanged. Their timing intervals differ. Use the full notebook export to retain balance settings and experimental history.
+Race and Balance use different timing intervals. Compare times within the same activity and track. Use the full notebook export to retain balance settings and experimental history.

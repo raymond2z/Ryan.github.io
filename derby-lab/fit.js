@@ -1,5 +1,6 @@
 (function(global){
 'use strict';
+const {Math,Number}=global;
 const M=global.DerbyMath||(typeof require==='function'?require('./model-math.js'):null);
 const defaults={wheelbase:90,length:150,clearance:10,bodyWidth:32,inner:38,wheelWidth:9};
 const specs=[

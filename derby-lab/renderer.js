@@ -33,26 +33,71 @@ class DerbyRenderer{
  // End marker painted onto both lanes.
  for(let n=0;n<8;n++){const e=road.at(-1),a=road[road.length-13],y=-.07525+n*.0188125;poly([[a.x,y,a.z+.0005],[e.x,y,e.z+.0005],[e.x,y+.0188125,e.z+.0005],[a.x,y+.0188125,a.z+.0005]],n%2?'#384440':'#e2dfcc');}
  const car=(sp,p,lane,color,alpha,geometry)=>{
+ const trim=lane>0?'#1595bd':'#7ab439',sidePaint=lane>0?'#2caacc':'#a7d343';
  const ca=Math.cos(sp.angle),sa=Math.sin(sp.angle),r=p.radius/1000;const point=(x,y,z)=>[sp.x+x*ca-z*sa,lane+y,sp.z+x*sa+z*ca];
  const g=geometry||global.DerbyFit.defaults,length=g.length/1000,width=g.bodyWidth/1000,bodyBottom=g.clearance/1000-r,bodyTop=bodyBottom+.014,halfAxle=g.wheelbase/2000,wheelY=(g.inner+g.wheelWidth)/2000;
- const corners=[[-length/2,-width/2,bodyBottom],[length/2,-width/2,bodyBottom],[length/2,width/2,bodyBottom],[-length/2,width/2,bodyBottom],[-length/2,-width/2,bodyTop],[length/2,-width/2,bodyTop],[length/2,width/2,bodyTop],[-length/2,width/2,bodyTop]].map(a=>point(...a));
- for(const face of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])poly(face.map(i=>corners[i]),color,alpha);
- poly([point(-halfAxle,-.009,bodyTop+.0005),point(-.01,-.009,bodyTop+.0005),point(-.01,.009,bodyTop+.0005),point(-halfAxle,.009,bodyTop+.0005)],'#263734',alpha);
+ const outline=[[-length/2,bodyBottom],[length/2,bodyBottom],[length/2,bodyTop-.006],[length/2-.016,bodyTop],[-length/2,bodyTop]];
+ const deckPoint=(x,y)=>point(x,y,bodyTop+.0002);
+ const plane=(x0,x1,y0,y1,paint)=>poly([deckPoint(x0,y0),deckPoint(x1,y0),deckPoint(x1,y1),deckPoint(x0,y1)],paint,alpha);
+ const contact=global.DerbyPhysics.lookup(run.track.road,sp.x,'x');
+ const shadow=[[-.49,-.66],[.46,-.66],[.5,-.43],[.48,.67],[-.5,.65]].map(([x,y])=>{
+  const xx=sp.x+x*length;
+  return [xx,lane+y*width,global.DerbyPhysics.lookup(run.track.road,xx,'x').z+.0045];
+ });
+ poly(shadow,'#192027',Math.max(.07,.4-(sp.z-contact.z-r)*3));
+ for(const sign of [-1,1]){
+  const side=sign*width/2;
+  poly(outline.map(([x,z])=>point(x,side,z)),sign===1?sidePaint:trim,alpha);
+  const band=(a,b,z0,z1,paint)=>poly([point(a,side,z0),point(b,side,z0),point(b,side,z1),point(a,side,z1)],paint,alpha);
+  band(-length/2,length/2,bodyBottom,bodyBottom+.003,'#19343b');
+  band(-.011,-.003,bodyBottom+.003,bodyTop,'#19343b');
+  band(.002,.006,bodyBottom+.003,bodyTop,'#19343b');
+ }
+ for(let i=0;i<outline.length;i++){
+  const [x,z]=outline[i],[nx,nz]=outline[(i+1)%outline.length];
+  poly([point(x,-width/2,z),point(nx,-width/2,nz),point(nx,width/2,nz),point(x,width/2,z)],
+    ['#172b32',trim,color,color,'#364855'][i],alpha);
+ }
+ plane(-length/2,length/2-.016,-.004,.004,'#19343b');
+ for(const sign of [-1,1])plane(-length/2,length/2-.016,sign*.006,sign*.008,'#f5f5d8');
  for(const wx of [-halfAxle,halfAxle])for(const wy of [-wheelY,wheelY]){
- const side=wy<0?-1:1,outer=wy+side*g.wheelWidth/2000;const ring=[];for(let j=0;j<14;j++){let a=2*Math.PI*j/14;ring.push(point(wx+r*Math.cos(a),outer,r*Math.sin(a)));}
- poly(ring,'#1b2223',alpha);const hub=[];for(let j=0;j<12;j++){let a=2*Math.PI*j/12;hub.push(point(wx+r*.27*Math.cos(a),outer+side*.0002,r*.27*Math.sin(a)));}poly(hub,'#a2aeab',alpha);
- const spin=sp.s/r;poly([point(wx+r*.3*Math.cos(spin),outer+side*.0004,r*.3*Math.sin(spin)),point(wx+r*.9*Math.cos(spin),outer+side*.0004,r*.9*Math.sin(spin)),point(wx+r*.9*Math.cos(spin+.09),outer+side*.0004,r*.9*Math.sin(spin+.09))],'#bac6c0',alpha);
+  const side=wy<0?-1:1,outer=wy+side*g.wheelWidth/2000,inner=wy-side*g.wheelWidth/2000;
+  const radial=(angle,ratio,dy)=>point(wx+ratio*r*Math.cos(angle),dy,ratio*r*Math.sin(angle));
+  const ring=(ratio,dy)=>Array.from({length:18},(_,i)=>radial(i*Math.PI/9,ratio,dy));
+  const rim=ring(1,outer),inside=ring(1,inner);
+  for(let i=0;i<18;i++){
+   const j=(i+1)%18;
+   poly([rim[i],rim[j],inside[j],inside[i]],i<9?'#34414a':'#172027',alpha);
+  }
+  poly(inside,'#1b2223',alpha);
+  poly(rim,'#111b20',alpha);
+  poly(ring(.72,outer+side*.0002),'#687b83',alpha);
+  poly(ring(.58,outer+side*.0003),'#18242b',alpha);
+  for(let i=0;i<4;i++){
+   const angle=i*Math.PI/2-sp.phase-sp.angle,dy=outer+side*.0004;
+   poly([radial(angle-.25,.2,dy),radial(angle-.15,.66,dy),radial(angle+.18,.66,dy),radial(angle+.25,.2,dy)],i?'#91a2aa':color,alpha);
+  }
+  poly(ring(.22,outer+side*.0005),'#e9f1e7',alpha);
  }
  };
- if(ghost)car(ghost.sample,ghost.p,.037625,'#8ebec9',.7,ghost.geometry);
- car(sample,run.p,-.037625,'#d4ec8e',1,run.geometry);
+ if(ghost)car(ghost.sample,ghost.p,.037625,'#85dfff',1,ghost.geometry);
+ car(sample,run.p,-.037625,'#d4f585',1,run.geometry);
  polygons.sort((a,b)=>a.depth-b.depth);
  for(const face of polygons){ctx.beginPath();face.ps.forEach((p,i)=>{const a=project(p);i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y);});ctx.closePath();ctx.globalAlpha=face.alpha;ctx.fillStyle=face.color;ctx.fill();}ctx.globalAlpha=1;
  for(const cut of run.track.cuts){const q=global.DerbyPhysics.lookup(run.track.path,cut),a=global.DerbyPhysics.lookup(road,q.rawX,'rawX');line([[a.x,-.07525,a.z+.001],[a.x,.07525,a.z+.001]],'#4c594e',.65);}
  // The current trajectory appears only above the track, making jumps legible.
  const flight=run.samples.filter(s=>!s.ground&&s.t<=sample.t);let segment=[];for(const s of flight){if(segment.length&&s.t-segment.at(-1).t>.015){if(segment.length>1)line(segment.map(q=>[q.x,-.037625,q.z]),'#e1ab7b',1,[3,4]);segment=[];}segment.push(s);}if(segment.length>1)line(segment.map(q=>[q.x,-.037625,q.z]),'#e1ab7b',1,[3,4]);
  const label=(text,point,align)=>{const a=project(point);ctx.font='10px system-ui';ctx.fillStyle='#b6c5bd';ctx.textAlign=align;ctx.fillText(text,a.x,a.y);};
- label('START',[road[0].x,-.1,road[0].z+.03],'left');label('FINISH',[road.at(-1).x,-.1,road.at(-1).z+.04],'right');
+ if(ghost){
+  for(const [letter,sp,lane,color] of [['A',ghost.sample,.037625,'#85dfff'],['B',sample,-.037625,'#d4f585']]){
+   const a=project([sp.x,lane,sp.z]),sign=letter==='A'?-1:1;
+   const x=Math.max(12,Math.min(w-12,a.x+sign*16)),y=Math.max(13,Math.min(h-14,a.y+sign*33));
+   ctx.strokeStyle=color;ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(x,y);ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+   ctx.fillStyle='#112025';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(letter,x,y+4);
+  }
+ }
+ label(global.DerbyLocale.pick('START','起點'),[road[0].x,-.1,road[0].z+.03],'left');label(global.DerbyLocale.pick('FINISH','終點'),[road.at(-1).x,-.1,road.at(-1).z+.04],'right');
  }
 }
 global.DerbyRenderer=DerbyRenderer;

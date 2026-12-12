@@ -2,6 +2,16 @@
 
 Add a dated entry for each update. Record what changed, why, and how it was checked.
 
+## 2026-12-13 · Guided challenges and two-car playback
+
+- Added three classroom challenges for rolling resistance, ground clearance and body length. The prompts compare the actual designs. Reloading a challenge through a shortcut protects the current predictions and comparison.
+- Added Traditional Chinese and English controls to the lab, student guide and teacher review. Switching languages preserves the current playback position, student writing and imported records. The new guide includes an 80-minute investigation.
+- Added a two-lane race with a saved reference, a shared clock and a finish margin. The slower car finishes its own run. Changing track clears the reference and different track tilts suppress the head-to-head comparison.
+- Added independent axle rotation, live force and energy readings, frame controls and a close-up with a 5 mm scale. Slow playback ends on the measured frame. The A/B view uses the original recorded samples and keeps a stopped car in its last pose.
+- Added **Cancel test** for both background and local calculations. Local files run the same solver in batches to keep the controls available. Cancelling drops the partial result and leaves earlier cards and the student's prediction intact.
+- Included an offline demonstration of the 14 mm and 18 mm cars. It opens without running a new test or inserting an experiment into the notebook. The model tests compare all recorded frames with a fresh simulation.
+- Checked the three challenges in a browser and verified the layout at widths from 320 to 1280 pixels. The [test instructions](TESTING.md) cover the offline example, notebook and teacher view. The numerical results still need physical calibration.
+
 ## 2026-12-13 · Checked clearances and paired experiments
 
 - Unified the active lab across the guide, in-page buttons, notebook selector and restored designs. The guide opens a repeatable bend example with 40 mm wheels, 100 mm wheelbase, 140 mm body and 14 mm ground clearance. Named reference setups stay available.

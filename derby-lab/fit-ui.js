@@ -25,7 +25,7 @@ function draw(){const p=result?.samples[index];if(!p)return;const canvas=$('fit-
  path(road.map(q=>[q[0],q[1]]),'#b0a181');path(road.map(q=>[q[0],q[2]]),'#86bec9',3);
  const ct=Math.cos(p.angle),st=Math.sin(p.angle),offset=g.clearance-radius,point=(u,n)=>[p.x+u*ct-n*st,p.z+u*st+n*ct];const hull=[point(-g.length/2,offset),point(g.length/2,offset),point(g.length/2,offset+14),point(-g.length/2,offset+14)];ctx.beginPath();hull.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();ctx.fillStyle='#d8f59122';ctx.fill();ctx.strokeStyle='#d8f591';ctx.lineWidth=1.5;ctx.stroke();path(p.body,p.gap<0?'#ff8a7e':'#d8f591',3);
  for(const axle of [p.rear,p.front]){ctx.beginPath();ctx.arc(X(axle[0]),Y(axle[1]),radius*scale,0,Math.PI*2);ctx.fillStyle='#172124';ctx.fill();ctx.strokeStyle='#e1e9e4';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(X(axle[0]),Y(axle[1]),2.5,0,Math.PI*2);ctx.fillStyle='#e1e9e4';ctx.fill();}
- const contact=[p.hit.x,p.hit.z],bottom=point(p.hit.local,offset);path([contact,bottom],'#ff8a7e',2);ctx.beginPath();ctx.arc(X(contact[0]),Y(contact[1]),4,0,Math.PI*2);ctx.fillStyle='#ff8a7e';ctx.fill();ctx.font='11px system-ui';ctx.fillStyle='#bdcecb';ctx.fillText('REAR',X(p.rear[0])-15,Y(p.rear[1])-radius*scale-10);ctx.fillText('FRONT →',X(p.front[0])-18,Y(p.front[1])-radius*scale-10);
+ const contact=[p.hit.x,p.hit.z],bottom=point(p.hit.local,offset);path([contact,bottom],'#ff8a7e',2);ctx.beginPath();ctx.arc(X(contact[0]),Y(contact[1]),4,0,Math.PI*2);ctx.fillStyle='#ff8a7e';ctx.fill();ctx.font='11px system-ui';ctx.fillStyle='#bdcecb';ctx.fillText(DerbyLocale.pick('REAR','車尾'),X(p.rear[0])-15,Y(p.rear[1])-radius*scale-10);ctx.fillText(DerbyLocale.pick('FRONT →','車頭 →'),X(p.front[0])-18,Y(p.front[1])-radius*scale-10);
  $('fit-readout').textContent=`Rear axle x ${(p.rearX/1000).toFixed(3)} m · Pitch ${(p.angle*180/Math.PI).toFixed(1)}° · Clearance ${p.gap.toFixed(2)} mm · ${p.hit.part}. ${p.gap<0?'Negative clearance means geometric overlap; this pose is not physically traversable with both wheels supported.':''}`;
 }
 $('fit-position').oninput=e=>{index=Number(e.target.value);draw();};$('fit-worst').onclick=()=>{index=result.samples.indexOf(result.worst);$('fit-position').value=index;draw();};$('fit-reset').onclick=()=>{g={...F.defaults};refresh();changed();};
@@ -33,5 +33,6 @@ window.DerbyFitUI={setProfile(id){const next=DerbyTracks.fit(id);if(next!==D){D=
 document.addEventListener('toggle',e=>{
  if(e.target.id==='learning-fit'&&e.target.open&&dirty)refresh();
 },true);
+window.addEventListener('derby-language',()=>{if(!dirty)draw();});
 refresh();new ResizeObserver(()=>{if(dirty)refresh();else draw();}).observe($('fit-canvas'));
 })();

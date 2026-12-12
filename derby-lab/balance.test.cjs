@@ -44,7 +44,8 @@ for(const [height,verdict,gaps] of cases) {
     assert.equal(point.surface,'Center guide');
     assert.ok(Math.abs(point.x-1.614)<.004);
     const clip=B.replayWindow(run);
-    assert.ok(clip.from<clip.focus&&clip.to<=run.time&&clip.to>=clip.focus);
+    assert.ok(clip.from<clip.focus&&clip.to<=run.time);
+    assert.equal(clip.to,clip.focus,'Slow playback must never overshoot and rewind');
     if(height===14)assert.equal(result.staticGapMm.toFixed(2),'3.23');
     if(height===16.5)assert.equal(result.reason,'disagreement');
     if(height===17)assert.equal(result.reason,'overlap');

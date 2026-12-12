@@ -26,21 +26,23 @@ function buttons() {
   $('viewed-idea').hidden=$('viewed-design').hidden=!reviewing;
   if(reviewing) {
     const {setup,prediction}=focused.entry;
-    $('viewed-idea').textContent='Test '+letter(focused)+' prediction · '+(prediction||'Not recorded');
+    const id=letter(focused);
+    DerbyLocale.bind($('viewed-idea'),()=>DerbyLocale.pick('Test '+id+' prediction · ','測試 '+id+' 的預測 · ')+(prediction||DerbyLocale.word('Not recorded')));
     $('viewed-setting').textContent='Ground clearance · '+setup.geometry.clearance+'\u00a0mm';
     $('return-design').textContent='Back to design · '+capture().geometry.clearance+'\u00a0mm';
   }
   $('pitch-play').disabled = !!job;
+  $('cancel-test').hidden = !job;
   for(const card of $('test-cards').querySelectorAll('button'))card.disabled=!!job;
   $('pitch-play').textContent = job ? 'Checking…' : view.playing() ? 'Ⅱ Pause' :
     focused ? '▶ Replay ' + letter(focused) : same ? '▶ Replay ' + letter(latest()) : tests.length ? '▶ Run test B' : '▶ Run test A';
   $('test-idea').readOnly = !!(job || same);
   $('test-idea').placeholder = same ? 'No prediction recorded' : 'I think the front will…';
   $('new-pair').hidden = !tests.length;
-  $('pair-save').hidden = tests.length < 2;
+  $('pair-save').hidden = $('duel-open').hidden = tests.length < 2;
+  $('duel-open').disabled=$('demo-watch').disabled=!!job;
   $('save-pair').disabled = !!job;
   window.dispatchEvent(new Event('derby-test-view'));
-
 }
 
 function showCards() {
@@ -122,8 +124,9 @@ function explain(test) {
   $('pitch-end').disabled = false;
   $('pitch-end').textContent = x.collision ? 'Inspect chassis contact' : 'Inspect final state';
   const checks = $('test-checks');
-  checks.replaceChildren(textNode('p','Test '+letter(test)+' · '+DerbyTracks.label(test.entry.setup.profile)+
-    ' · Prediction — '+(prediction || 'Not recorded')));
+  const idea=textNode('p',''),id=letter(test);
+  DerbyLocale.bind(idea,()=>DerbyLocale.word('Test '+id)+' · '+DerbyLocale.word(DerbyTracks.label(test.entry.setup.profile))+DerbyLocale.pick(' · Prediction — ',' · 預測 — ')+(prediction||DerbyLocale.word('Not recorded')));
+  checks.replaceChildren(idea);
   const values = x.checks.filter(c=>c.status==='finished').map(c=>c.minimumClearanceMm);
   if (values.length>1) checks.append(textNode('p','Gap in finished runs · '+
     Math.min(...values).toFixed(3)+' to '+Math.max(...values).toFixed(3)+' mm.'));
@@ -143,7 +146,7 @@ function explain(test) {
 
 function show(test) {
   focused = test;
-  view.present(test.run);
+  view.present(test.run,letter(test));
   const x=test.entry.result;
   $('pitch-stage').textContent = 'Test '+letter(test)+' · '+test.entry.setup.geometry.clearance+' mm · '+labelOf(x);
   const current=isCurrent(test);
@@ -192,7 +195,7 @@ function refresh() {
   message(tests.length ? 'Run the new design to compare. Earlier results stay unchanged.' :
     'What will happen at the front of the car?');
   try {
-    view.present(DerbyDynamics.simulate(DerbyTracks.fit(s.profile),s.params,s.geometry,s.dynamics,{preview:true}));
+    view.present(DerbyDynamics.simulate(DerbyTracks.fit(s.profile),s.params,s.geometry,s.dynamics,{preview:true}),tests.length?'B':'A');
   } catch(error) { message(error.message); }
 }
 
@@ -201,6 +204,7 @@ function refresh() {
 function cancel() {
   if (!job) return;
   job.worker?.terminate();
+  clearTimeout(job.timer);
   job.resolve(null);
   job=null;
   buttons();
@@ -217,15 +221,25 @@ function compute(setup) {
     }
     function local() {
       current.worker?.terminate();
-      setTimeout(()=>{
+      // Local files cannot reliably create a worker. Return control to the
+      // browser between batches so editing or cancelling stays responsive.
+      const work=B.batches(setup);
+      function advance(){
         if(job!==current)return;
-        try { finish(B.evaluate(setup)); }
-        catch(error) { finish({error:error.message}); }
-      },0);
+        try {
+          const until=performance.now()+12;
+          do {
+            const step=work.next();
+            if(step.done){finish(step.value);return;}
+          } while(performance.now()<until);
+          current.timer=setTimeout(advance,0);
+        } catch(error){finish({error:error.message});}
+      }
+      current.timer=setTimeout(advance,0);
     }
     if(location.protocol==='file:' || !window.Worker) return local();
     try {
-      const worker=current.worker=new Worker('balance-worker.js?v=20261213');
+      const worker=current.worker=new Worker('balance-worker.js?v=20261213b');
       worker.onmessage=event=>finish(event.data);
       worker.onerror=event=>{event.preventDefault();local();};
       worker.postMessage(setup);
@@ -256,6 +270,12 @@ async function runTest(prediction) {
   } finally { buttons(); }
 }
 
+$('cancel-test').onclick=()=>{
+  if(!job)return;
+  cancel();
+  refresh();
+  message('Test cancelled. Your earlier results are unchanged.');
+};
 $('pitch-play').onclick=async()=>{
   if(view.playing()){view.stop();return;}
   try {
@@ -263,7 +283,8 @@ $('pitch-play').onclick=async()=>{
     if(!test)return;
     if(focused!==test)show(test);
     revealCar();
-    view.play();
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)inspect();
+    else view.play();
     buttons();
   } catch(error){message('Test unavailable. '+error.message);}
 };
@@ -295,15 +316,10 @@ function clear() {
 }
 $('return-design').onclick=()=>{refresh();revealCar();};
 $('new-pair').onclick=clear;
-$('pitch-lesson').onclick=()=>{
-  const s=B.lesson();
-  s.options=capture().options;
-  DerbyExperiment.restore(s);
-  clear();
-};
 $('save-pair').onclick=()=>{
   try {
     DerbyJournal.saveBalance(tests.map(t=>t.entry),$('pair-observation').value);
+    window.dispatchEvent(new Event('derby-pair-saved'));
     $('pair-status').textContent=DerbyJournal.temporary()?
       'Both tests are in a temporary notebook. Download your record before leaving.' :
       'Both tests are in your notebook. Add real-car results or download your record there.';
@@ -324,6 +340,8 @@ window.addEventListener('derby-activity-change',()=>{cancel();refresh();});
 window.addEventListener('derby-notebook-cleared',clear);
 window.DerbyTests={
   runTest,clear,
+  // The stage reads the original timelines. Never rerun an earlier car.
+  pair:()=>tests.map(({run,entry})=>({run,entry:C.copy(entry)})),
   viewing:()=>focused ? {entry:C.copy(focused.entry),letter:letter(focused)} : null
 };
 refresh();

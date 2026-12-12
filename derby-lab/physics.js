@@ -48,12 +48,12 @@ function simulate(data,raw,options={}){
  const beginFlight=(at,cause)=>{activeFlight={start:at,s,x,z,speed:Math.hypot(vx,vz),maxHeight:0,cause};flightCount++;events.push({type:'takeoff',t:at,x,z,s,cause});};
  const endFlight=(at,impact=null)=>{if(activeFlight){flights.push({...activeFlight,end:at,duration:Math.max(0,at-activeFlight.start),impact,landed:impact!==null});activeFlight=null;}};
  // Wheel rim speed is held in flight; landing synchronizes it to tangential speed.
- let spin=v,dissipated=0;
+ let spin=v,dissipated=0,phase=0;
  const rotationalMass=me-m;
- const capture=()=>samples.push({t,x,z,s,v:ground?v:Math.hypot(vx,vz),angle,ground,normal,spin,dissipated});
+ const capture=()=>samples.push({t,x,z,s,v:ground?v:Math.hypot(vx,vz),angle,ground,normal,spin,phase,dissipated});
  capture();
  for(let step=0;step<Math.ceil(20/dt);step++){
-   const oldX=x,oldZ=z,oldS=s;
+   const oldX=x,oldZ=z,oldS=s,oldSpin=spin;
    if(ground){
      q=lookup(track.path,s);normal=Math.cos(q.theta)+v*v*q.k/G;
      if(normal<0&&v>.05){ground=false;vx=v*Math.cos(q.theta);vz=v*Math.sin(q.theta);airStart=t;beginFlight(t,'takeoff');}
@@ -94,13 +94,16 @@ function simulate(data,raw,options={}){
      if(x<track.path[0].x-.05||vx<0||z<Math.min(...[track.path[0].z,track.path.at(-1).z])-1){status='offtrack';break;}
    }
    t+=dt;peak=Math.max(peak,v);
-   if(step%5===0)capture();
+   const turning=(ground?(oldSpin+spin)/2:oldSpin)*dt/(p.radius/1000);
+   phase+=turning;
    if(s>=track.length-1e-7||x>=track.path.at(-1).x){
      // Resolve last-step time to the end plane instead of retaining dt overshoot.
      const dx=x-oldX,remaining=track.path.at(-1).x-oldX;
-     if(dx>0&&remaining>=0&&remaining<dx){const f=remaining/dx;t-=dt*(1-f);x=oldX+f*dx;z=oldZ+f*(z-oldZ);}
+     if(dx>0&&remaining>=0&&remaining<dx){const f=remaining/dx;t-=dt*(1-f);phase-=turning*(1-f);x=oldX+f*dx;z=oldZ+f*(z-oldZ);}
      s=track.length;status=ground?'finished':'airborne-finish';break;
    }
+   // Capture only after the end-plane correction so time is monotonic.
+   if(step%5===0)capture();
  }
  endFlight(t);capture();
  const energyDatum=Math.min(...track.path.map(q=>q.z),...samples.map(q=>q.z));

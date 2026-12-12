@@ -1,6 +1,6 @@
 # Derby Lab verification
 
-Open [the student guide](student-guide.html) and choose **Try Balance Lab**. For the full worker path, serve the parent directory (the one containing both `derby-lab` and `experiment-review`) with a static HTTP server. For example, run `python -m http.server 8831 --bind 127.0.0.1` from that directory and open [the local guide](http://127.0.0.1:8831/derby-lab/student-guide.html). Local files fall back to a foreground calculation. Keep both folders together.
+Open [the student guide](student-guide.html) and choose **Try Balance Lab**. For the full worker path, serve the parent directory (the one containing both `derby-lab` and `experiment-review`) with a static HTTP server. For example, run `python -m http.server 8831 --bind 127.0.0.1` from that directory and open [the local guide](http://127.0.0.1:8831/derby-lab/student-guide.html). Local files run the solver in small batches on the main thread. Keep both folders together.
 
 ## Repeatable numerical tests
 
@@ -30,7 +30,7 @@ The live website needs no packages. The additional classroom tests load the HTML
 
 ```sh
 npm install --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
-node --test derby-lab/tests/classroom.cjs
+node --test derby-lab/*.test.cjs experiment-review/*.test.cjs derby-lab/tests/classroom.cjs
 ```
 
 For visual checks use the browser itself. Test a 390 × 844 portrait viewport and a 1024 × 768 landscape viewport.
@@ -42,6 +42,18 @@ For visual checks use the browser itself. Test a 390 × 844 portrait viewport an
 5. Add an observation and up to three real releases to a test. Export the notebook, load it in a fresh session and check the saved comparison, values and locations. The last saved design should load without re-running physics.
 6. Open [Teacher review](../experiment-review/index.html), import a pair with no explanation, and enable the missing-explanation filter. A later file containing the explanation should replace the earlier version. A record without gap fields should read **Not recorded**.
 7. Switch labs, restore a saved race, then restore a saved balance design. Check that the notebook mode and the displayed controls match. Check that the original track and straight slope both work.
+
+## Classroom challenges and playback
+
+- Open the [offline demo](index.html?demo=1&lang=zh-Hant#pitch-heading). Choose the B marker. The shared clock reads 0.8844 s. A stays at its contact frame at 0.8836 s, and B shows 0.93 mm. Step back and forward to return to the same reading. Close the demo and confirm the working prediction and notebook are unchanged.
+- Choose [Clear the bend](index.html?lesson=bend&lang=en#pitch-heading). Run A at 14 mm, then use the prompt to change only clearance to 18 mm. Run B. Watch both cars together, inspect the front overhang and switch to the force view in the single-car player. Slow playback must stop directly at the mark. The 5 mm scale follows the zoom. Arrows show directions and cap long vectors. Read the numerical values for comparisons.
+- Choose [Shorter nose](index.html?lesson=nose&lang=en#pitch-heading). Keep 18 mm ground clearance and 100 mm wheelbase. At 155 mm body length, A touches the guide near horizontal position 1.603 m. At 140 mm, B passes with the same result as the 18 mm clearance challenge. Try changing a second setting. The task should withhold completion.
+- Choose [Wheel resistance](index.html?lesson=race&lang=en#race-activity). Set A at 0.012 and B at 0.040. On the straight slope the reference finishes at 1.103 s and B at 1.147 s. Match the tilt for both cars, then vary it for B. The head-to-head margin should disappear. Record A and B separately in the notebook if you need both race results.
+- Switch languages with a prediction in progress. Student-entered words such as “Clear” must remain unchanged. Check the demo and race player at 320, 390, 1024 and 1280 pixels. With reduced motion enabled the demonstration waits for a manual start.
+- While a second test is calculating, choose **Cancel test**. The A card and the B prediction should remain. Re-run B to complete the comparison. Try this from a local file and over HTTP. The batch test compares every sample and the full set of five checks against a single uninterrupted run.
+- In a local file viewer with storage blocked, export the notebook before navigating away. Re-import it in the teacher page and verify that the values and comparison history survive. Keep the two project folders together when copying the site.
+
+The demo generator records 886 frames for A and 950 for B. Run `node derby-lab/make-demo.cjs` after changing the model or lesson. Compare the generated changes and repeat the test commands above. The replay tests check each stored value within the precision declared by the generator. The recording contains no student identifiers.
 
 ## Data model
 
