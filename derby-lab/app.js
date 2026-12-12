@@ -9,6 +9,16 @@ const persist=()=>{try{localStorage.setItem('derby-lab-v1',JSON.stringify({profi
 
 let startupMessage='';
 try{const encoded=new URLSearchParams(location.hash.slice(1)).get('setup');if(encoded){const shared=L.parseDocument(encoded);profile=shared.profile;params=shared.params;setupName=shared.name;searchOptions=shared.options;FUI.set(shared.geometry);startupMessage='Shared setup loaded. Your saved setups have been kept.';}}catch(error){startupMessage='Shared link rejected: '+error.message;}
+// A guided lesson is a fresh working design. Keep all named cars and the notebook.
+const lesson=new URLSearchParams(location.search).get('lesson');
+if(!location.hash.startsWith('#setup=') && ['bend','race'].includes(lesson)){
+ const start=DerbyBalance.lesson();
+ profile=lesson==='bend'?start.profile:'straight';
+ params=lesson==='bend'?start.params:{...P.defaults};
+ if(lesson==='bend'){FUI.set(start.geometry);DerbyDynamicsUI.set(start.dynamics);}
+ setupName=lesson==='bend'?'Bend challenge':'Straight slope challenge';
+ try{history.replaceState(null,'',location.pathname+(lesson==='bend'?'#pitch-heading':'#race-activity'));}catch{/* Preserve the lesson hash in local file viewers. */}
+}
 $('setup-name').value=setupName;
 function changeProfile(id){
  stop();
@@ -94,6 +104,7 @@ $('share').onclick=async()=>{try{const doc=L.documentFor(params,$('setup-name').
 window.addEventListener('derby-fit-change',()=>{if(!run)return;run.geometry=FUI.get();window.dispatchEvent(new CustomEvent('derby-setup-change',{detail:{profile,params:{...params},geometry:FUI.get()}}));$('share-box').hidden=true;draw();persist();});
 new ResizeObserver(()=>drawChart(P.sampleAt(run,time))).observe($('chart'));window.addEventListener('derby-activity-change',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 window.DerbyExperiment = {
+ raceResult(){return {status:run.status,time:run.time,peak:run.peak,airTime:run.airTime??null,maxResidual:run.maxResidual??null};},
  capture(){return {profile,params:{...params},geometry:FUI.get(),dynamics:window.DerbyDynamicsUI.get(),options:{...searchOptions}};},
  restore(s){changeProfile(s.profile); params=L.validParams(s.params);FUI.set(F.validate(s.geometry));window.DerbyDynamicsUI.set(s.dynamics);searchOptions=L.settings(s.options);syncSearch();time=0;update();renderTable();persist();}
 };

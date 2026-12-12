@@ -2,6 +2,15 @@
 
 Add a dated entry for each update. Record what changed, why, and how it was checked.
 
+## 2026-12-13 · Checked clearances and paired experiments
+
+- Unified the active lab across the guide, in-page buttons, notebook selector and restored designs. The guide opens a repeatable bend example with 40 mm wheels, 100 mm wheelbase, 140 mm body and 14 mm ground clearance. Named reference setups stay available.
+- Separated the starting preview from a tested result. Added prediction, explicit Run test, A/B cards, single-setting undo, whole-track position, slow replay at the critical point and an optional measurement table. Opening energy or static details leaves the comparison visible.
+- Retained the original 0.2 ms trajectory and 0.20 mm stop tolerance. Contact or a finish below 1 mm triggers a five-step check. Conflicting outcomes and overlap at a finish now read **Too close**. Invalid or incomplete simulations cannot earn a clear result.
+- Standardised the bounded-angle arithmetic after finding that a tiny difference in the initial angle changed later wheel impulses between operating environments. The browser and Node now reproduce the reference readings. Added a worker for full calculations and deferred the static wheelbase sweep until its drawer opens.
+- Saved test inputs, predictions, contact or closest locations, raw measurements and observations together. Added optional observations from up to three physical releases per design. The teacher view can filter explicit pairs with missing explanations and export summary counts. Old entries without a gap show **Not recorded**.
+- Checked the original 25 combinations, both challenge designs, straight slope, record round trips, teacher import/filter/CSV, and 390 × 844 and 1024 × 768 layouts. See [verification steps](TESTING.md). Physical calibration and in-class outcomes still need real tests.
+
 ## 2026-11-27 · Controls beside the simulation and student guide
 
 - Placed Balance Lab playback and inspection results beside the car design controls on wide screens. Narrow screens place the view above the controls, and Race Lab puts tuning before the detailed results.

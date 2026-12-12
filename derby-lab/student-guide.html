@@ -1,6 +1,87 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to use Derby Lab</title><link rel="stylesheet" href="style.css?v=classroom-layout1"><style>main{max-width:760px;margin:auto;padding:24px}section{margin:32px 0}li,p{font-size:1rem;line-height:1.65}li{margin:.7em 0}h1{font-size:clamp(2rem,7vw,3.6rem)}a{color:#d8f591}</style></head>
-<body><main><a href="./">← Derby Lab</a><h1>How to use Derby Lab</h1><p>You have one car and two tracks. Can you change one thing and explain what happens?</p>
-<section><h2>1. Try a race</h2><ol><li>Open <b>Race Lab</b>. Under <b>Track profile</b>, pick <b>Straight slope</b>.</li><li>Start the race. Read the <b>Estimated finish time</b>.</li><li>Predict what will happen if the wheels meet more resistance. Move only <b>Rolling resistance</b> towards <b>Rough</b>. Run the race again. Which time is longer?</li></ol><a class="button primary" href="./">Try Race Lab</a></section>
-<section><h2>2. Help the car clear a bend</h2><ol><li>Open <b>Balance Lab</b> and choose <b>Original track</b>. Play the model. Watch the front of the car as the track bends.</li><li>If the car stops on the track, choose <b>Inspect chassis contact</b> when it appears. The red dot shows where the car touched.</li><li>In <b>Direct car design</b>, move <b>Ground clearance</b>. The blue arrow shows the space between flat ground and the bottom of your car. Keep the other sliders still and try again.</li><li>After a finish, choose <b>Inspect tightest gap</b>. The blue mark shows where the car came closest to the track. How much space was left?</li></ol><a class="button primary" href="./#pitch-heading">Try Balance Lab</a></section>
-<section><h2>3. Tell the story of your test</h2><p>Open <b>My experiment notebook</b>. Enter your class and group code, choose the lab you used, and write your prediction. Choose <b>Run &amp; record experiment</b>, then add what you noticed.</p><p>Try this sentence: “I changed ___ from ___ to ___. I kept ___ the same. My result was ___.”</p></section></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Derby Lab</title>
+<link rel="stylesheet" href="style.css?v=20261213">
+<style>
+main{max-width:890px;margin:auto;padding:24px}
+header{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center;margin:32px 0}
+h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em;font-weight:650;line-height:1.07}
+h2{font-size:clamp(20px,4vw,26px);font-weight:650;letter-spacing:-.025em}
+section,details{border:1px solid #405054;background:#192527;border-radius:16px;padding:clamp(16px,3vw,28px);margin:20px 0}
+summary{font-size:18px;cursor:pointer;font-weight:650}
+li,p,blockquote{font-size:1rem;line-height:1.6;color:#d1e0dc}
+li{margin:.65em 0;padding-left:4px}li::marker{color:var(--lime);font-weight:700}ol,ul{padding-left:21px}
+a,.eyebrow{color:var(--lime)}.eyebrow{font-size:12px}b{color:#fff}svg{width:100%;display:block}
+.button{display:inline-block;font-size:16px;padding:14px 24px;border-radius:9px;white-space:normal}
+blockquote{margin:0;padding:16px 20px;border-left:3px solid #91d3da;background:#122023;color:#caf4f8}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.verdicts p{background:#121e20;margin:0;padding:14px;border-radius:10px;font-size:15px}
+.verdicts b{display:block;margin-bottom:5px}
+@media(max-width:620px){header,.verdicts{grid-template-columns:1fr}main{padding:16px}header{gap:0;margin:20px 0}svg{max-width:340px}}
+@media print{*{color:#111!important;background:white!important}section{break-inside:avoid}a.button,header svg{display:none}header{display:block}}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Derby Lab</a>
+<header>
+ <div><p class="eyebrow">STUDENT GUIDE</p><h1>How to use Derby Lab</h1>
+ <p>Your car fits when it stands still. Will it fit when it moves? Change one thing and look for evidence.</p></div>
+ <svg role="img" aria-label="Side view of the car. The blue arrow measures ground clearance from flat ground to the bottom of the body." viewBox="0 0 354 170">
+  <path d="M9 137H345" stroke="#d4b68a" stroke-width="3"/>
+  <path d="M28 64H280L293 81V93H28Z" fill="#d8f591"/>
+  <g fill="#142124" stroke="#f1a877" stroke-width="4"><circle cx="80" cy="96" r="40"/><circle cx="237" cy="96" r="40"/></g>
+  <g fill="#f1a877"><circle cx="80" cy="96" r="6"/><circle cx="237" cy="96" r="6"/></g>
+  <path d="M294 93H336 M324 94V136m-5 -6 5 6 5 -6 M319 100l5 -6 5 6 M324 86V36H275" stroke="#9ce3ff" fill="none" stroke-width="2"/>
+  <text x="267" y="41" text-anchor="end" fill="#9ce3ff" font-size="17" font-weight="600">Ground clearance</text>
+  <text x="17" y="158" fill="#d4b68a" font-size="13">Flat ground</text>
+ </svg>
+</header>
+<section>
+ <p class="eyebrow">01 / RACE LAB</p><h2>Which run is faster?</h2>
+ <ol>
+  <li>Use the straight slope below. Choose <b>Start race</b>. Write down the finish time.</li>
+  <li>What if the wheels meet more resistance? Move only <b>Rolling resistance</b> towards <b>Rough</b>.</li>
+  <li>Run again. A smaller time means a faster run. Which time is smaller?</li>
+ </ol>
+ <a class="button primary" href="index.html?lesson=race#race-activity">Try Race Lab</a>
+</section>
+<section>
+ <p class="eyebrow">02 / BALANCE LAB</p><h2>Will your car clear the bend?</h2>
+ <p>Start with the original track, 40 mm wheels, 100 mm between the axles and a 140 mm body. The button below sets them for you.</p>
+ <ol>
+  <li>Look at the front of the car. Type your idea in <b>My prediction</b>. Keep <b>Ground clearance</b> at <b>14 mm</b> and choose <b>Run test A</b>.</li>
+  <li>Choose <b>Replay bend</b>. Where is the dot? Red marks body contact. Blue marks the closest gap. An orange wheel means the wheel lifted.</li>
+  <li>Choose <b>18 mm</b>. Leave everything else alone. Predict again and choose <b>Run test B</b>.</li>
+  <li>Look at <b>Last run → This run</b>. Tap A or B to see the marked spot again. What changed as the nose dipped?</li>
+ </ol>
+ <div class="verdicts">
+  <p><b style="color:#ff9b81">Contact</b>The body touched. Look for the red dot.</p>
+  <p><b style="color:#ffd383">Too close</b>The answer is uncertain. Try more space or test a real car.</p>
+  <p><b style="color:#a5ebc6">Clear</b>The model finished with space left. How big was the gap?</p>
+ </div>
+ <a class="button primary" href="index.html?lesson=bend#pitch-heading">Try Balance Lab</a>
+</section>
+<section>
+ <p class="eyebrow">03 / MY EXPERIMENT NOTEBOOK</p><h2>Show your evidence</h2>
+ <p>Write one sentence under the results. Enter your class and group codes. Choose <b>Save both tests</b> before starting a new comparison.</p>
+ <blockquote>I changed ___ from ___ to ___. I kept ___ the same. I chose ___ because ___.</blockquote>
+ <p>Open your notebook and choose <b>Notes / select</b> for a test. Add real-car results if you have them. Pick a final design and explain why. Choose <b>Download record for teacher</b> to keep your work.</p>
+</section>
+<details>
+ <summary>For teachers · 80-minute investigation</summary>
+ <ol>
+  <li><b>0–10 min</b> · Open the static fit check. Ask which part might touch first if the wheels lift.</li>
+  <li><b>10–30 min</b> · Compare 14 and 18 mm. Ask for the part, surface and position. Save both tests.</li>
+  <li><b>30–50 min</b> · Select <b>New comparison</b>. Keep 18 mm clearance and 100 mm wheelbase. Test 155 mm then 140 mm body length. How does shortening the overhang help?</li>
+  <li><b>50–70 min</b> · Use the same lane, start and release for three real runs per design. Without a car, draw the axle holes on a paper template. With 40 mm wheels and 18 mm clearance the axle centre is only 2 mm above the underside. Check the hole radius and wall before printing.</li>
+  <li><b>70–80 min</b> · Ask each student for a sentence or labelled drawing. Import the group files in <a href="../experiment-review/index.html">Teacher review</a> and look for pairs missing an explanation.</li>
+ </ol>
+ <p>For discussion, try 16.5 mm and 17 mm. Open <b>See the measurements</b>. Changing the calculation step tests numerical stability. Playback speed only changes how quickly the scene plays. Five checks do not estimate the success rate of a printed car.</p>
+</details>
+</main>
+</body>
+</html>

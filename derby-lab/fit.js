@@ -1,5 +1,6 @@
 (function(global){
 'use strict';
+const M=global.DerbyMath||(typeof require==='function'?require('./model-math.js'):null);
 const defaults={wheelbase:90,length:150,clearance:10,bodyWidth:32,inner:38,wheelWidth:9};
 const specs=[
  {key:'wheelbase',label:'Wheelbase',min:85,max:100,step:1},
@@ -14,10 +15,10 @@ function validate(raw){if(raw===undefined)return {...defaults};if(!raw||typeof r
 function lower(points,x){let lo=0,hi=points.length-1;while(lo<hi){let m=(lo+hi)>>1;if(points[m][0]<x)lo=m+1;else hi=m;}return lo;}
 function at(points,x,col=1){if(x<points[0][0]||x>points.at(-1)[0])return null;let i=lower(points,x);if(i===0)return points[0][col];const a=points[i-1],b=points[i],f=(x-a[0])/(b[0]-a[0]);return a[col]+f*(b[col]-a[col]);}
 // Exact circular support over each segment of the extracted road polyline.
-function wheelHeight(points,x,r){let z=-Infinity;const start=Math.max(0,lower(points,x-r)-1),end=lower(points,x+r);for(let i=start;i<Math.min(end+1,points.length-1);i++){const a=points[i],b=points[i+1],lo=Math.max(a[0],x-r),hi=Math.min(b[0],x+r);if(hi<lo)continue;const slope=(b[1]-a[1])/(b[0]-a[0]);const contact=Math.max(lo,Math.min(hi,x+r*slope/Math.hypot(1,slope)));const value=a[1]+slope*(contact-a[0])+Math.sqrt(Math.max(0,r*r-(contact-x)**2));z=Math.max(z,value);}return z;}
+function wheelHeight(points,x,r){let z=-Infinity;const start=Math.max(0,lower(points,x-r)-1),end=lower(points,x+r);for(let i=start;i<Math.min(end+1,points.length-1);i++){const a=points[i],b=points[i+1],lo=Math.max(a[0],x-r),hi=Math.min(b[0],x+r);if(hi<lo)continue;const slope=(b[1]-a[1])/(b[0]-a[0]);const contact=Math.max(lo,Math.min(hi,x+r*slope/M.norm(1,slope)));const value=a[1]+slope*(contact-a[0])+Math.sqrt(Math.max(0,r*r-(contact-x)**2));z=Math.max(z,value);}return z;}
 const cache=new WeakMap();
 function envelope(data,r){let entry=cache.get(data);if(!entry){entry=new Map();cache.set(data,entry);}if(entry.has(r))return entry.get(r);const points=data.points,a=[];for(let x=points[0][0]+r;x<=points.at(-1)[0]-r;x+=.5)a.push([x,wheelHeight(points,x,r)]);entry.set(r,a);return a;}
-function pose(data,centers,g,r,rearX){const rz=at(centers,rearX);if(rz===null||rearX+g.wheelbase>centers.at(-1)[0])return null;let lo=rearX,hi=rearX+g.wheelbase;for(let i=0;i<30;i++){const x=(lo+hi)/2,z=at(centers,x);if(Math.hypot(x-rearX,z-rz)<g.wheelbase)lo=x;else hi=x;}const fx=(lo+hi)/2,fz=at(centers,fx),x=(rearX+fx)/2,z=(rz+fz)/2,angle=Math.atan2(fz-rz,fx-rearX),ct=Math.cos(angle),st=Math.sin(angle),offset=g.clearance-r;
+function pose(data,centers,g,r,rearX){const rz=at(centers,rearX);if(rz===null||rearX+g.wheelbase>centers.at(-1)[0])return null;let lo=rearX,hi=rearX+g.wheelbase;for(let i=0;i<30;i++){const x=(lo+hi)/2,z=at(centers,x);if(M.norm(x-rearX,z-rz)<g.wheelbase)lo=x;else hi=x;}const fx=(lo+hi)/2,fz=at(centers,fx),x=(rearX+fx)/2,z=(rz+fz)/2,angle=M.pitch(fz-rz,fx-rearX),ct=M.cos(angle),st=M.sin(angle),offset=g.clearance-r;
  const body=[[-g.length/2,offset],[g.length/2,offset]].map(([u,n])=>[x+u*ct-n*st,z+u*st+n*ct]);
  if(body.some(p=>p[0]<data.points[0][0]||p[0]>data.points.at(-1)[0]))return null;
  let gap=Infinity,hit=null;const points=data.points,start=Math.max(0,lower(points,Math.min(body[0][0],rearX)-r-20)-1),end=lower(points,Math.max(body[1][0],fx)+r+20);
