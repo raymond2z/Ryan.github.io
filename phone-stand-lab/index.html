@@ -115,37 +115,6 @@ section { min-width: 0; }
   border-radius: 16px;
   background: #f1faf7;
 }
-#brief .layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
-#story { margin: 8px 0; }
-#ask { color: #17584d; }
-#conditions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 12px 0 0;
-}
-#conditions > div { background: #fff; border: 1px solid #d6e6e1; border-radius: 9px; padding: 7px 9px; }
-#conditions dt { color: var(--muted); font-size: .8rem; }
-#conditions dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.brief-links { margin: 8px 0 0; gap: 6px 18px; }
-.checklist { min-width: 0; border-radius: 13px; background: #fff; border: 1px solid #d6e6e1; padding: 14px; }
-.checklist h3 { margin-bottom: 6px; }
-#score { display: block; color: #13574c; font-size: .9rem; margin-bottom: 10px; }
-#targets { display: grid; gap: 6px; }
-#targets > div {
-  display: grid;
-  grid-template-columns: 1.3em 1fr;
-  align-items: baseline;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--soft);
-  font-size: .9rem;
-}
-#targets > .met { color: #075346; background: #e0f4ec; }
-.model-note { margin-top: 12px; }
-
-.explore-nav { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
-.explore-nav a { margin-left: auto; }
 #explore svg { display: block; width: 100%; background: #122b42; border-radius: 12px; touch-action: pan-y; }
 #reading, .result {
   padding: 12px 14px;
@@ -187,16 +156,6 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; flex: 0 0 18px; a
 .result { min-height: 3em; margin: 12px 0 0; border-color: #668599; background: #eef4f7; }
 .result[data-status="motion"], .result[data-status="setup"] { border-color: #b07923; background: #fff4db; color: #663e0c; }
 .result[data-status="steady"] { border-color: #187569; background: #e7f5ef; color: #075346; }
-.settings h3 { margin-bottom: 10px; }
-#kit { background: #e7f5ef; padding: 11px 12px; border-radius: 10px; font-size: .9rem; margin: 8px 0 12px; }
-#kit label { justify-content: start; align-items: center; gap: 8px; min-height: 32px; margin: 2px 0; }
-#sliders > div { padding: 3px 0; border-bottom: 1px solid #e9eff0; }
-#sliders + small { margin: 8px 0; }
-.prediction { margin-top: 14px; padding-top: 9px; border-top: 1px solid var(--line); }
-#prediction { width: 100%; margin-top: 4px; }
-.settings > .toolbar:last-child { margin-bottom: 0; }
-.result-link { display: none !important; }
-
 .notes h2 { margin-bottom: 6px; }
 .notes p { color: var(--muted); }
 .scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -253,85 +212,265 @@ details p { margin-top: 8px; }
 #motionTag:empty {display:none;}
 #scene {scroll-margin-top:10px;}
 
+main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
+.lab-header{padding:9px 18px;align-items:center;gap:6px;border-radius:15px}
+.lab-header h1{font-size:1.6rem;letter-spacing:-.035em}
+.lab-nav{align-items:center;gap:8px}
+.lab-nav button,.lab-nav a{min-height:35px;font-size:.88rem;padding:5px 12px}
+.lab-nav button{background:transparent;color:#fff;border-color:#ffffff6e}
+.lab-nav button[aria-pressed=true],.lab-nav button:hover:not(:disabled){color:#064d44;background:#dbfaf1;border-color:#dbfaf1}
+#deck{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+#deck .mission-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 10px;align-items:center;padding:8px 12px;min-height:0;border-radius:12px;text-align:left;line-height:1.3}
+.mission-icon{grid-row:1/3;align-self:center}
+#deck .mission-card small{font-size:.8rem;line-height:1.25;margin-top:2px}
+#brief{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 10px;padding:10px 16px;font-size:.91rem;line-height:1.4;scroll-margin-top:6px}
+#story{margin:0}
+#ask{font-size:.9rem;margin:3px 0 0}
+.fixedData{display:flex;gap:20px;flex-shrink:0;font-size:.8rem;color:var(--muted);border-left:1px solid #b9dcd3;padding-left:18px}
+.fixedData b{display:block;font-size:1rem;color:var(--ink)}
+#bench{padding:0 18px 12px;scroll-margin-top:6px;border-radius:16px}
+#labbar,#kit,#targets,.grip,.records,.views,.runner,.numbers,.actions,.tabs{display:flex;align-items:center;gap:10px}
+#labbar{justify-content:space-between;min-height:48px;line-height:1.3}
+#kit{margin:0;background:none;padding:0;gap:14px}
+#activeTitle{font-size:1.07rem}
+#score{margin:0;color:#075849;font-weight:700}
+#targets{gap:8px;font-size:.86rem;color:#40576a}
+#targets span{padding:4px 10px;background:var(--soft);border-radius:7px}
+#targets .met{background:#ddf5ed;color:#066451;font-weight:650}
+#intro{font-weight:600}
+#change{font-size:.85rem}
+.station{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:12px 22px;align-items:start}
+#explore,.settings,.runner,.actions,.numbers>*{min-width:0}
+.tabs{gap:4px;padding:3px;background:#e9f1f2;border-radius:11px;margin-bottom:7px}
+.tabs button,.views button,#hands button,.records button,#examples button{font-size:.91rem;min-height:36px;padding:5px 12px;line-height:1.25}
+.tabs button{flex:1;white-space:nowrap;border-radius:8px;border:none}
+.tabs button[aria-pressed=false]:not(:hover){background:none}
+.scene,#explore svg{height:clamp(212px,33vh,360px)}
+.scene canvas{touch-action:pan-y}
+.views{margin-top:7px;gap:6px}
+.views label{margin-left:auto;font-size:.88rem}
+#reading{margin:5px 0;padding:5px 9px;font-size:.88rem;line-height:1.35}
+#eyes,#hands{font-size:.86rem}
+#eyeControls{margin:2px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#hands .toolbar{margin:4px 0}
+#sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px}
+#sliders .slider{min-width:0;border-bottom:1px solid #e1ebeb;padding:4px 0 7px;line-height:1.32}
+#sliders label{margin:0;line-height:1.3;font-size:clamp(.86rem,1.25vw,1rem)}
+#sliders input,#massControls input,#eyeControls input{display:block;margin:2px 0;height:26px}
+#sliders small{font-weight:600;line-height:1.4}
+#sliders .met{color:#056251}
+#sliders .pending{color:#884106}
+#sliders .pending::before{content:'○ '}
+.grip{justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:5px 0}
+.grip label span{font-size:.82rem;color:var(--muted)}
+#extras{margin:0;font-size:.9rem}
+.actions{grid-column:1/-1;gap:14px;border-top:1px solid var(--line);padding-top:10px;align-items:stretch}
+.runner{flex:0 1 440px}
+#prediction{width:0;flex:1;margin:0;font-size:.93rem}
+#run{min-width:130px}
+#result{display:flex;align-items:center;flex:1;font-size:.94rem;margin:0;line-height:1.35;min-height:56px;padding:6px 12px}
+.numbers{margin-top:12px;align-items:stretch}
+.numbers .forcePanel{flex:1;margin:0;padding:7px 12px}
+.stats{flex:1.1}
+.stats>div{display:flex;flex-direction:column;justify-content:center}
+.records{justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.records .toolbar,.records .legend{margin:0}
+.records .toolbar,.records .toolbar button,.records a{font-size:.85rem;min-height:34px}
+.records .toolbar a{min-height:34px}
+#examples{margin:6px 0 0}
+@media(min-width:761px) and (max-width:1080px){
+ #deck .mission-card{padding:7px 8px;gap:4px 6px}
+ #deck .mission-card small{grid-column:1/3;font-size:.77rem}
+ #deck .mission-card strong{font-size:.91rem}
+ .mission-icon{grid-row:1;width:28px;height:28px;font-size:1rem}
+ .station{grid-template-columns:1fr 1.1fr;gap:10px 16px}
+ .tabs button{padding:4px 5px;font-size:.83rem}
+ #sliders{gap:6px 12px}
+ #sliders label{font-size:.84rem}
+ #sliders small,.grip small{font-size:.8rem}
+ .runner{flex-basis:345px}
+ #run{min-width:104px}
+ .stats>div{padding:5px 6px;font-size:.76rem}
+ .fixedData{gap:8px;padding-left:10px}
+ #bench{padding:0 12px 12px}
+}
+@media(max-width:760px){
+ main{padding:8px 8px 40px}
+ .lab-header{padding:9px 10px}
+ .lab-header h1{font-size:1.24rem}
+ .lab-nav{gap:4px}
+ .lab-nav button,.lab-nav a{font-size:.79rem;padding:6px 8px}
+ #deck{display:flex;overflow-x:auto;gap:6px;margin:7px 0}
+ #deck .mission-card{flex:none;display:flex;align-items:center;gap:5px;padding:6px 9px}
+ #deck .mission-card strong{font-size:.88rem}
+ #deck small{display:none}
+ .mission-icon{width:24px;height:24px;font-size:.96rem;border-radius:6px}
+ #brief{display:block;padding:9px 11px;font-size:.86rem;margin-bottom:6px}
+ #ask{font-size:.81rem}
+ .fixedData{border:0;padding:4px 0 0;gap:5px 14px;flex-wrap:wrap}
+ .fixedData b{font-size:inherit;display:inline}
+ #bench{padding:0 10px 12px}
+ #labbar{min-height:40px;font-size:.83rem}
+ #kit{flex-wrap:wrap;gap:2px 10px;padding:5px 0}
+ #activeTitle,#score{font-size:.86rem}
+ #targets{font-size:.76rem;gap:8px}
+ #targets span{padding:2px 4px}
+ #change{font-size:.76rem;white-space:nowrap}
+ .station{display:block}
+ .tabs{margin-bottom:5px}
+ .tabs button,.views button,#hands button{font-size:.82rem;padding:4px 5px;min-height:34px}
+ .scene,#explore svg{height:clamp(148px,24svh,250px)}
+ .views{margin-top:4px}
+ .views button{padding:4px 11px}
+ .views label{font-size:.8rem}
+ #sliders{gap:3px 14px}
+ #sliders .slider{padding:4px 0}
+ #sliders label{font-size:.84rem;gap:2px}
+ #sliders small,.grip small,.grip label,#extras,#reading{font-size:.79rem}
+ #sliders input{margin:0;height:25px}
+ .grip{padding:2px 0}
+ .actions{display:block;position:sticky;bottom:0;z-index:3;background:white;padding:6px 0;box-shadow:0 3px white}
+ #run{min-width:104px}
+ #prediction,#run{font-size:.88rem;min-height:41px;padding:6px 8px}
+ #result{margin-top:5px;min-height:49px;font-size:.84rem;padding:5px 8px}
+ .numbers{display:block;margin-top:5px}
+ .stats{margin-top:6px}
+ .stats>div{font-size:.74rem}
+ .records .toolbar{gap:6px}
+ .records button{padding:5px 9px}
+ #eyes,#hands,#hands small{font-size:.78rem}
+}
+@media(max-width:360px){
+ #sliders label,.tabs button{font-size:.76rem}
+ #sliders{column-gap:9px}
+ #sliders small{font-size:.74rem}
+ .grip label span{display:none}
+}
+/* Keep the test button beside the result without covering the bottom sliders. */
+#explore .views label{display:flex;align-items:center;gap:7px}
+#labbar #targets span{white-space:nowrap}
+#bench .actions{position:static}
+#experiment #explore svg{height:clamp(162px,calc(33vh - 50px),310px)}
+#diagram #eyeControls{font-size:.85rem}
+#sliders .slider output{font-weight:750}
+#bench .station{overflow-anchor:none}
+@media(min-width:761px){
+ #explore:has(#diagram:not([hidden])){min-height:calc(clamp(212px,33vh,360px) + 92px)}
+ #diagram:has(#eyeControls:not([hidden])) svg{height:clamp(150px,calc(33vh - 102px),258px)!important}
+ #diagram:has(#hands:not([hidden])) svg{height:clamp(154px,calc(33vh - 75px),285px)!important}
+}
+@media(max-width:760px){
+ #experiment #explore svg{height:clamp(121px,calc(24svh - 43px),207px)}
+ #sliders .slider label{font-size:clamp(.75rem,3.55vw,.89rem)}
+ #labbar{min-height:41px}
+ #sliders .slider{padding:3px 0}
+ #bench #sliders .slider small{line-height:1.35}
+ .grip{min-height:36px}
+ #bench .station{overflow-anchor:auto}
+}
+@media(max-width:760px) and (max-height:680px){
+ #bench #sliders .slider{padding:2px 0}
+ #sliders input{height:22px}
+ .scene{height:clamp(116px,21svh,143px)}
+ #labbar #kit{gap:1px 8px}
+ #bench .views button,.tabs button{min-height:30px}
+ #bench .views{margin-top:1px}
+ #bench #result{min-height:43px}
+ #experiment #explore svg{height:108px}
+}
+#bench{--screenH:clamp(212px,33vh,360px);--toolsH:43px}
+#scene{height:var(--screenH)}
+#diagram{display:flex;flex-direction:column;height:calc(var(--screenH) + var(--toolsH))}
+#bench #diagram #board{flex:1 1 0;min-height:100px;height:auto!important}
+#diagram>*:not(svg){flex-shrink:0}
+#hands .toolbar{display:flex;gap:6px;align-items:center;margin:3px 0}
+#hands small{font-size:.8rem}
+#hands .toolbar button{flex-shrink:0}
+#reading{margin:4px 0}
+#bench #diagram:has(#eyeControls:not([hidden])){min-height:252px}
+#bench .runner{align-self:flex-start;padding-top:6px}
+@media(max-width:1080px){
+ #hands small{display:none}
+ #hands .toolbar button{flex:1}
+}
+@media(max-width:760px){
+ #bench{--screenH:clamp(148px,24svh,250px);--toolsH:38px}
+ #bench .runner{padding-top:0}
+ #hands .toolbar button{min-height:31px}
+ #reading{font-size:.78rem;line-height:1.25;padding:3px 6px}
+ #bench #diagram #board{min-height:80px}
+ #bench #diagram:has(#eyeControls:not([hidden])){min-height:225px}
+ #eyeControls label{margin:0;font-size:.79rem}
+}
+@media(max-width:760px) and (max-height:680px){
+ #bench{--screenH:clamp(116px,21svh,143px);--toolsH:35px}
+ #hands .toolbar{margin:1px 0}
+ #reading{font-size:.74rem;margin:2px 0}
+ #fixedHint{font-size:.75rem}
+ #bench #diagram #board{min-height:70px}
+}
+
 </style>
 <main>
 <header class="lab-header">
-<div><h1>Phone Stand Lab</h1><p>Design and test a stand for someone.</p></div>
-<nav class="lab-nav" aria-label="Lab sections">
-<a href="#missions">Missions</a><a href="#explore">Explore</a><a href="#experiment">3D test</a><a href="#comparison">Compare trials</a>
-</nav>
-</header><section id="missions" class="panel lab-section" aria-labelledby="missionHeading">
-<div class="section-heading"><h2 id="missionHeading">Design for someone</h2><div class="toolbar"><button id="free" aria-pressed="true">Free exploration</button><button id="randomUser">Surprise me</button></div></div>
-<p>Choose a person. Read the card and set the push force and touch height yourself.</p>
-<div id="deck"></div>
-<div id="brief" hidden><div class="layout"><div><h3 id="who"></h3><p id="story"></p><p id="ask"></p>
-<dl id="conditions" aria-label="Mission reference settings">
-<div><dt>Eye height</dt><dd id="refEye"></dd></div>
-<div><dt>Viewing distance</dt><dd id="refDistance"></dd></div>
-<div><dt>Desk friction</dt><dd id="refFriction"></dd></div>
-<div><dt>Push force</dt><dd id="refForce"></dd></div>
-<div><dt>Touch height</dt><dd id="refHeight"></dd></div>
-</dl>
-<div class="toolbar brief-links"><a href="#explore">Try the viewing angle</a><a href="#experiment">Test the base</a></div></div>
-<div class="checklist"><h3>Design checklist</h3><b id="score" role="status"></b><div id="targets"></div></div></div>
-<small class="model-note">Classroom targets. Tilt affects both viewing angle and balance. Each mission uses a slow horizontal push. Test camera framing, packing and repeated taps with a prototype.</small></div>
-</section>
-<section class="panel lab-section" id="explore" aria-labelledby="exploreHeading">
-<div class="section-heading"><h2 id="exploreHeading">Explore the stand</h2></div>
-<div class="toolbar explore-nav" aria-label="Exploration mode"><button id="look">Viewing angle</button><button id="touchMode">Tap &amp; swipe</button><a href="#experiment">Go to 3D test ↓</a></div>
-<div class="layout"><div><svg id="board" viewBox="0 0 600 310" aria-label="Interactive side view"></svg><div id="reading"></div></div>
-<div><div id="eyes"><h3>Can two people use the same angle?</h3><span id="eyeHint">Drag the eye up or down to change height, or sideways to change distance. Then tilt the phone until the two lines overlap.</span><span hidden id="fixedHint">The user stays in place. Adjust the tilt and check the gap above.</span>
-<div id="eyeControls"></div>
-<small>Gold shows where you look. Mint points straight out from the screen. A smaller gap means a more direct view. Which feels comfortable on a real desk?</small></div>
-<div id="hands" hidden><h3>Where is it easiest to tip?</h3>Tap the blue screen or slide your finger up and down. Try both sliders.
-<small id="practice"></small><div id="handControls"></div>
-<div class="toolbar"><button id="lowTap">Tap low</button><button id="highTap">Tap high</button><button id="sweep">Swipe ↑</button></div>
-<small>A swipe checks a series of push heights. Run the 3D test to see the first movement at your chosen height.</small>
-<button id="transfer">View synced 3D test ↓</button></div>
-</div></div></section>
-
-<section class="lab-section" id="experiment" aria-labelledby="testHeading">
-<div class="section-heading"><h2 id="testHeading">Predict and test in 3D</h2></div>
-
-<p>Predict what happens as you push the phone. Change one setting, then test again.</p>
-<div class="layout">
-<section class="panel simulation" aria-label="Simulation">
+<h1>Phone Stand Lab</h1><nav class="lab-nav"><button id="free" aria-pressed="true">Free exploration</button><button id="randomUser">Surprise me</button><a href="#comparison">Compare</a></nav>
+</header>
+<section id="missions" aria-label="Choose a person"><div id="deck"></div></section>
+<section id="experiment" aria-label="Test your design">
+<div id="brief" hidden>
+<div class="storyText"><strong id="who"></strong> <span id="story"></span><p id="ask"></p></div>
+<div class="fixedData"><span>Eye height <b id="refEye"></b></span><span>Distance <b id="refDistance"></b></span><span>Friction <b id="refFriction"></b></span></div>
+</div>
+<div id="bench" class="panel">
+<div id="labbar"><div id="kit" hidden><b id="activeTitle"></b><span id="score" role="status"></span><div id="targets"></div></div>
+<div id="intro">Choose a person above or try your own design.</div>
+<a href="#missions" id="change">Missions ↑</a></div>
+<div class="station">
+<div id="explore">
+<div class="tabs"><button id="modelTab" aria-pressed="true">3D test</button><button id="look" aria-pressed="false">Viewing angle</button><button id="touchMode" aria-pressed="false">Tap &amp; swipe</button></div>
+<div id="modelPane">
 <div id="scene" class="scene"><div class="sceneTag" id="motionTag"></div>
 <div class="sceneTag" id="phase">Preview</div><div class="sceneTag angleTag" id="tiltLabel"></div><p class="fallback" id="viewMessage">Loading 3D view…</p></div>
-<div class="toolbar"><button id="side" aria-pressed="false">Side view</button><button id="iso" aria-pressed="true">3D view</button>
-<label class="check"><input id="guides" type="checkbox" checked> Balance guides</label></div>
-<div class="legend"><span class="gravity">● Centre of mass</span><span class="push">● Finger</span><span class="edge">● Tipping edge</span><span class="balance">● Desk support</span></div>
-<div class="forcePanel">
-<div class="forceHeader"><strong id="fingerForce"></strong><span id="targetForce"></span></div>
-<div id="track"><div id="forceFill"></div><div id="limitMark"></div></div>
-<small id="limitNote"></small>
+
+<div class="views"><button id="iso" aria-pressed="true">3D</button><button id="side" aria-pressed="false">Side</button><label class="check"><input id="guides" type="checkbox" checked> Balance guides</label></div>
 </div>
-<div class="stats"><div>Slide threshold<strong id="slide"></strong></div><div>Tip threshold<strong id="tip"></strong></div><div>Balance margin<strong id="margin"></strong></div></div>
-<p class="result" id="result" role="status">Choose a prediction and run the test.</p>
-</section>
-<section class="panel settings" aria-labelledby="settingsHeading">
-<h3 id="settingsHeading">Test settings</h3>
-<div hidden id="kit"><b id="progress3"></b><small id="missionValues"></small><a href="#brief">Review checklist ↑</a></div>
+<div id="diagram" hidden><svg id="board" viewBox="0 0 600 310" aria-label="Interactive side view"></svg>
+<div id="reading"></div>
+<div id="eyes"><span id="eyeHint">Drag the eye or use the sliders. Try to line up the gold and mint lines.</span><span hidden id="fixedHint"></span><div id="eyeControls"></div></div>
+<div id="hands" hidden><div class="toolbar"><button id="lowTap">Tap low</button><button id="highTap">Tap high</button><button id="sweep">Swipe ↑</button><small>Drag on the phone to set the height. A swipe tests each height separately.</small></div></div></div>
+</div>
+<section class="settings" aria-label="Test settings">
 <div id="sliders"></div>
-<label class="check padChoice"><input type="checkbox" id="pad"> Add grip pad (+0.15 friction)</label>
-<small id="gripReadout"></small>
-<details id="extras"><summary>Phone, ballast &amp; push direction</summary>
+<div class="grip"><label class="check"><input type="checkbox" id="pad"> Grip pad <span>+0.15</span></label><small id="gripReadout"></small></div>
+<details id="extras"><summary>Phone, friction &amp; push direction</summary>
 <div id="massControls"></div>
 <label for="direction">Press direction</label>
 <select id="direction"><option value="horizontal">Horizontal</option><option value="normal">Straight into the screen</option></select>
 <small id="forceParts"></small>
 </details>
-<div class="prediction"><label for="prediction">Your prediction</label>
-<select id="prediction"><option value="">Choose an outcome</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select></div>
-<div class="toolbar"><button class="primary" id="run">Run test</button><button id="reset">Reset settings</button><a class="result-link" href="#result">View result ↑</a></div>
-<div class="toolbar" id="examples" aria-label="Example settings"><button id="slideExample">Try a sliding setup</button><button id="tipExample">Try a tipping setup</button></div>
+
 </section>
+<div class="actions">
+<div class="runner"><select aria-label="Your prediction" id="prediction"><option value="">Predict the result</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select><button class="primary" id="run">Run test</button></div>
+<p class="result" id="result" role="status"></p>
+</div>
+</div>
+<div class="numbers"><div class="forcePanel">
+<div class="forceHeader"><strong id="fingerForce"></strong><span id="targetForce"></span></div>
+<div id="track"><div id="forceFill"></div><div id="limitMark"></div></div>
+<small id="limitNote"></small>
+</div>
+<div class="stats"><div>Slide threshold<strong id="slide"></strong></div><div>Tip threshold<strong id="tip"></strong></div><div>Balance margin<strong id="margin"></strong></div></div>
+</div>
+<div class="records"><div class="legend"><span class="gravity">● Centre of mass</span><span class="push">● Finger</span><span class="edge">● Tipping edge</span><span class="balance">● Desk support</span></div>
+<div class="toolbar"><button id="saveA">Record A</button><button id="saveB">Record B</button><a href="#comparison">Compare ↓</a><button id="reset">Reset settings</button></div>
+</div>
+<div class="toolbar" id="examples" aria-label="Example settings"><button id="slideExample">Try a sliding setup</button><button id="tipExample">Try a tipping setup</button></div>
 </div>
 </section>
 <section class="panel notes lab-section" id="comparison">
 <h2>Compare two trials</h2>
 <p>Record Trial A. Change one setting and record Trial B. Which threshold changed, and why?</p>
-<div class="toolbar"><button id="saveA">Record A</button><button id="saveB">Record B</button></div>
 <div class="scroll"><table><thead><tr><th>Trial</th><th>Settings</th><th>Slide threshold</th><th>Tip threshold</th><th>Observed result</th></tr></thead><tbody id="trials"><tr id="trialA"><th>A</th><td colspan="4">Run a test to record a result.</td></tr><tr id="trialB"><th>B</th><td colspan="4">Run a test to record a result.</td></tr></tbody></table></div>
 <details><summary>How the model works</summary>
 <p>The phone sits in a cradle on a level desk. Tilting it shifts its centre of mass. The base and arm weigh 140 g together. The yellow block represents adjustable ballast inside the base. Negative positions move it towards the finger.</p>
@@ -345,21 +484,16 @@ details p { margin-top: 8px; }
 const el=id=>document.getElementById(id),s=el('board'),v={}
 let hand=false,anim,drag=null
 const scale=3.5,controls={}
-for(const [key,title,min,max,start,step,u] of [['eye','Eyes above desk',15,65,35,1,'cm'],['dist','Distance to screen centre (horizontal)',25,75,45,1,'cm'],['lean','Tilt back from upright',0,45,12,1,'°'],['force','Push force',.1,5,1.6,.1,'N'],['height','Touch above desk',35,135,65,5,'mm']]){
+for(const [key,title,min,max,start,step,u] of [['eye','Eyes above desk',15,65,35,1,'cm'],['dist','Distance',25,75,45,1,'cm']]){
 v[key]=start
 const row=document.createElement('label')
 row.innerHTML=title+' <output></output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">'
-el(['force','height'].includes(key)?'handControls':'eyeControls').append(row)
+el('eyeControls').append(row)
 controls[key]=row.lastChild
 row.lastChild.oninput = event => {
   cancelAnimationFrame(anim)
   v[key] = Number(event.target.value)
-  if (key==='lean') {
-    values.lean = v.lean
-    el('lean').value = v.lean
-    update()
-  } else if (hand) syncPush()
-  else paint()
+  paint()
 }
 row.refresh=()=>{row.lastChild.value=v[key];row.firstElementChild.textContent=v[key]+' '+u}
 }
@@ -368,7 +502,7 @@ function line(x,y,a,b,c,w=3,d=''){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'"
 function label(x,y,t,c='white'){return '<text x="'+x+'" y="'+y+'" font-size="17" fill="'+c+'">'+t+'</text>'}
 function paint(){
 checklist()
-el('explore').querySelectorAll('label').forEach(r=>r.refresh())
+el('eyeControls').querySelectorAll('label').forEach(r=>r.refresh())
 let g=line(20,270,580,270,'#7894a5'),msg
 if(!hand){
 const geo=geometry(v.lean,v.height)
@@ -379,7 +513,7 @@ g+=line(baseX-values.depth*k/20,268,baseX+values.depth*k/20,268,'#42b8bb',4)
 g+=line(baseX+geo.seatX*k/10,267,x+3,y+6,'#42b8bb',5)
 g+='<g transform="translate(425 '+y+') rotate('+v.lean+')"><rect x="-5" y="'+(-7.25*k)+'" width="10" height="'+14.5*k+'" rx="4" fill="'+blue+'"/></g>'
 g+=line(x,y,X,Y,gold,4)+line(x,y,x-225*Math.cos(a),y-225*Math.sin(a),mint,3,'8 5')+'<ellipse cx="'+X+'" cy="'+Y+'" rx="17" ry="10" fill="white"/><circle cx="'+(X+5)+'" cy="'+Y+'" r="7" fill="#183553"/>'+label(X-31,Y-19,'↕ Eye ↔',gold)+'<circle data-eye="1" cx="'+X+'" cy="'+Y+'" r="32" fill="transparent" stroke="#ffbd6980" stroke-dasharray="3 5" style="cursor:grab;touch-action:none"/>'+label(25,297,'Sight line',gold)+label(170,297,'Perpendicular to screen',mint)
-msg='Looking down '+(b*180/Math.PI).toFixed(1)+'° · Angle between lines '+Math.abs(b*180/Math.PI-v.lean).toFixed(1)+'°'
+msg='Looking down '+(b*180/Math.PI).toFixed(1)+'° · View gap '+Math.abs(b*180/Math.PI-v.lean).toFixed(1)+'°'
 }else{
 const r = calculate(values)
 const mapX = mm => 282+mm*1.42
@@ -401,18 +535,35 @@ g+=line(edge,270,edge,y,'#c5aaff',2,'5 5')
 g+='<g transform="translate('+x+' '+y+') rotate('+(values.normal?v.lean:0)+')">'
 g+=line(-length,0,-10,0,gold,6)+'<path fill="'+gold+'" d="M0 0l-18 -11v22Z"/></g>'
 g+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="white"/><circle cx="'+edge+'" cy="270" r="6" fill="#c5aaff"/>'
-g+=label(18,34,'Side view')+label(18,68,v.force.toFixed(2)+' N',gold)
+g+=label(18,34,r.outcome)+label(18,68,v.force.toFixed(2)+' N',gold)
 g+=label(485,y+5,v.height+' mm','#c5aaff')+line(Math.max(edge,x)+8,y,473,y,'#c5aaff',1,'4 5')
 g+=label(edge-18,297,'Edge','#c5aaff')+label(20,297,'Base '+values.depth+' mm')
-msg=r.outcome+' · Push torque '+(v.force*r.lever).toFixed(0)+' N·mm · Restoring torque '+(r.weight*r.margin).toFixed(0)+' N·mm'
+msg='Push torque '+(v.force*r.lever).toFixed(0)+' · Restoring torque '+(r.weight*r.margin).toFixed(0)+' N·mm'
 
 }
 
 if(mission)g=g.replace('cursor:grab','cursor:default').replace('↕ Eye ↔','Fixed')
-get('practice').textContent=mission?'Set the sliders to '+mission.force+' N at '+mission.height+' mm.':'';s.innerHTML=g;el('reading').textContent=msg
+s.innerHTML=g;el('reading').textContent=msg
 }
-function mode(h){drag=null;cancelAnimationFrame(anim);hand=h;el('eyes').hidden=h;el('hands').hidden=!h;s.style.touchAction=h?'none':'pan-y';el('look').setAttribute('aria-pressed',!h);el('touchMode').setAttribute('aria-pressed',h);paint()}
-el('look').onclick=()=>mode(false);el('touchMode').onclick=()=>mode(true)
+function mode(h){
+ drag=null;cancelAnimationFrame(anim)
+ const isModel=h===null
+ hand=h===true
+ el('diagram').hidden=isModel
+ el('modelPane').hidden=!isModel
+ el('eyes').hidden=hand
+ el('hands').hidden=!hand
+ s.style.touchAction=hand?'none':'pan-y'
+ el('modelTab').setAttribute('aria-pressed',isModel)
+ el('look').setAttribute('aria-pressed',h===false)
+ el('touchMode').setAttribute('aria-pressed',hand)
+ paint()
+ if(isModel)redraw()
+}
+window.openModel=()=>mode(null)
+el('modelTab').onclick=window.openModel
+el('look').onclick=()=>mode(false)
+el('touchMode').onclick=()=>mode(true)
 function setH(n){v.height=Math.max(35,Math.min(135,5*Math.round(n/5)));syncPush()}
 function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());setH((270-p.y)/1.42)}
 function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse())}
@@ -435,7 +586,6 @@ s.onpointermove=e=>{if(!s.hasPointerCapture(e.pointerId))return
 el('lowTap').onclick=()=>{cancelAnimationFrame(anim);setH(35)}
 el('highTap').onclick=()=>{cancelAnimationFrame(anim);setH(135)}
 el('sweep').onclick=()=>{cancelAnimationFrame(anim);let start=performance.now();function frame(t){setH(35+(t-start)/24);if(t-start<2400)anim=requestAnimationFrame(frame)}anim=requestAnimationFrame(frame)}
-el('transfer').onclick=()=>{cancelAnimationFrame(anim);el('experiment').scrollIntoView()}
 function syncPush(){
  if(values.height===v.height && values.force===v.force)return
  for(const key of ['height','force']) el(key).value=values[key]=v[key]
@@ -457,12 +607,20 @@ const tiles=people.map((m,i)=>{
  t.style.setProperty('--t',m.color)
  t.innerHTML='<span class="mission-icon" aria-hidden="true">'+m.icon+'</span><strong>'+m.title+'</strong><small>'+m.name+' · '+m.goal+'</small>'
  t.setAttribute('aria-pressed','false')
- t.onclick=()=>choose(m)
+ t.onclick=()=>{
+   choose(m)
+   const bench=get('bench'), brief=get('brief'), limit=get('result').getBoundingClientRect().bottom+8
+   if(limit>innerHeight-5 || brief.getBoundingClientRect().top<0){
+     const start=limit-brief.getBoundingClientRect().top<innerHeight-12?brief:bench
+     start.scrollIntoView({block:'start'})
+   }
+ }
  get('deck').append(t)
  return t
 })
 function choose(m){
  if(m===mission)return
+ previousRun=null
  if(!mission)freeState={...values,eye:v.eye,dist:v.dist}
  mission=m;drag=null;passed=false
  get('free').setAttribute('aria-pressed',!m)
@@ -475,65 +633,86 @@ function choose(m){
  get('massControls').querySelector('input').disabled=!!m
  get('eyeHint').hidden=!!m
  get('fixedHint').hidden=!m
- get('run').textContent=m?'Run mission test':'Run test'
+ get('intro').hidden=!!m
+ get('extras').hidden=!!m
+ get('extras').open=false
+ get('eyeControls').hidden=!!m
+ for(const key of ['force','height','depth'])get(key+'Hint').hidden=!m
  get('reset').textContent=m?'Reset design':'Reset settings'
  const user=m||freeState
  v.eye=user.eye;v.dist=user.dist
- if(!m){v.lean=user.lean;mode(false);loadSettings(user);return}
- get('who').textContent=m.title+' · Meet '+m.name
+ if(!m){v.lean=user.lean;loadSettings(user);mode(null);return}
+ get('who').textContent=m.name+' says'
+ get('activeTitle').textContent=m.title+' · '+m.name
  get('refEye').textContent=m.eye+' cm'
  get('refDistance').textContent=m.dist+' cm'
  get('refFriction').textContent=m.friction.toFixed(2)
- get('refForce').textContent=m.force+' N'
- get('refHeight').textContent=m.height+' mm'
+
+
  get('story').textContent='“'+m.story+'”'
  get('ask').innerHTML='<strong>Think first</strong> · '+m.ask
 
- mode(false)
  loadSettings({...values,friction:m.friction,normal:false,phoneMass:200})
+ mode(null)
 }
 
 function checklist(){
+ const angle=Math.abs(Math.atan2(v.eye-geometry(v.lean,v.height).screenY/10,v.dist)*180/Math.PI-v.lean)
+ const gap=(Math.ceil(angle*10)/10).toFixed(1)+'°'
+ function hint(k,t,ok){
+   const box=get(k+'Hint')
+   box.textContent=(ok===true?'✓ ':'')+t
+   box.className=ok==null?'':ok?'met':'pending'
+ }
+ hint('lean','Gap '+gap+(mission?' / ≤ '+mission.gap+'°':''),mission?angle<=mission.gap:null)
  if(!mission)return
- const m=mission,angle=Math.abs(Math.atan2(v.eye-geometry(v.lean,v.height).screenY/10,v.dist)*180/Math.PI-v.lean)
- const tests=[[v.eye===m.eye&&v.dist===m.dist&&angle<=m.gap,'View gap '+(Math.ceil(angle*10)/10).toFixed(1)+'° · target ≤ '+m.gap+'°'],[values.depth<=m.max,'Base '+values.depth+' mm · target ≤ '+m.max+' mm'],[passed&&!missing().length,'Stay still at '+m.force+' N / '+m.height+' mm'+(passed?'':lastTrial?' · Try again':' · Run test')]]
+ const m=mission
+ hint('force','Target '+m.force+' N',values.force===m.force)
+ hint('height','Target '+m.height+' mm',values.height===m.height)
+ hint('depth','Limit ≤ '+m.max+' mm',values.depth<=m.max)
+ const tests=[[angle<=m.gap,'View'],[values.depth<=m.max,'Base'],[passed&&!missing().length,'Stable']]
  const n=tests.filter(t=>t[0]).length
- get('score').textContent=n+' / 3 met'+(n===3?' · Who else could use this design?':'')
- get('targets').innerHTML=tests.map(([ok,t])=>'<div class="'+(ok?'met':'')+'">'+'<span aria-hidden="true">'+(ok?'✓':'○')+'</span><span>'+t+'</span></div>').join('')
- const status=missing().length?'Check '+missing().join(', '):'Setup ready'
- get('progress3').textContent=m.name+' · '+n+'/3 met · '+status
- get('missionValues').textContent='Test at '+m.force+' N and '+m.height+' mm. Base limit '+m.max+' mm.'
- get('fixedHint').textContent=' Adjust the tilt. Eyes fixed at '+m.eye+' cm high, '+m.dist+' cm away.'
-
+ get('score').textContent=n+' / 3 met'
+ get('targets').innerHTML=tests.map(([ok,t])=>'<span class="'+(ok?'met':'')+'">'+(ok?'✓ ':'○ ')+t+'</span>').join('')
+ get('fixedHint').textContent='Adjust tilt to line up the gold and mint lines.'
 }
 get('free').onclick=()=>choose(null)
-get('randomUser').onclick=()=>{const list=people.filter(m=>m!==mission);choose(list[Math.floor(Math.random()*list.length)])}
+get('randomUser').onclick=()=>{const list=tiles.filter((_,i)=>people[i]!==mission);list[Math.floor(Math.random()*list.length)].click()}
 get('pad').onchange=()=>{ values.pad=get('pad').checked; update() }
 window.missionRun=()=>{
- if(mission&&missing().length){get('result').dataset.status='setup';get('result').textContent='Check these settings first · '+missing().join(', ')+'. See the mission card above.';return false}
+ if(mission&&missing().length){get('result').dataset.status='setup';get('result').textContent='Check '+[values.force!==mission.force?'push ('+mission.force+' N)':'',values.height!==mission.height?'height ('+mission.height+' mm)':''].filter(Boolean).join(' and ')+'.';return false}
  passed=false;checklist();return true
 }
 function missing(){
  const m=mission
  return [[values.force,m.force,'force'],[values.height,m.height,'touch height']].filter(([a,b])=>a!==b).map(x=>x[2])
 }
+window.setupCue=()=>{
+ if(mission&&missing().length)return 'Match '+missing().join(' and ')+' to the targets in orange.'
+ if(previousRun){
+   const last=previousRun
+   const limit=last.outcome==='Stays still'?last.state.force:last.threshold
+   return 'Last test · '+last.outcome+' at '+newtons(limit)+'. Run again to compare.'
+ }
+ return mission?'Push and height match. Predict the result and run the test.':'Predict what will happen, then run the test.'
+}
 window.missionUpdate=()=>{passed=false;checklist()}
 window.missionDone=r=>{passed=r.outcome==='Stays still';checklist()}
 window.missionReset=()=>{if(!mission)return false;get('pad').checked=false;v.lean=12;loadSettings({...values,lean:12,depth:100,ballast:0,ballastMass:120,pad:false});return true}
 window.trialName=()=>mission?mission.title:'Free exploration'
 window.refreshExplore=()=>{v.lean=values.lean;v.height=values.height;v.force=values.force;paint()}
-window.addEventListener('DOMContentLoaded',()=>mode(false))
+window.addEventListener('DOMContentLoaded',()=>mode(null))
 })()
 </script>
 <script>
 const byId = id => document.getElementById(id);
 const fields = {
+  force: [ 'Push force', .1, 5, .1, 1.6, 'N' ],
+  height: [ 'Touch height', 35, 135, 5, 65, 'mm' ],
   lean: [ 'Tilt back', 0, 45, 1, 12, '°' ],
   depth: [ 'Base depth', 70, 160, 5, 100, 'mm' ],
   friction: [ 'Desk friction coefficient', .05, .9, .05, .35, '' ],
-  ballast: [ 'Ballast position', -20, 20, 5, 0, 'mm' ],
-  height: [ 'Push height', 35, 135, 5, 65, 'mm' ],
-  force: [ 'Maximum push', .1, 5, .1, 1.6, 'N' ],
+  ballast: [ 'Ballast offset', -20, 20, 5, 0, 'mm' ],
   phoneMass: [ 'Phone with case', 140, 300, 5, 200, 'g' ],
   ballastMass: [ 'Ballast mass', 0, 200, 10, 120, 'g' ]
 };
@@ -541,7 +720,14 @@ const values = {normal:false, pad:false};
 for (const [key,[label,min,max,step,start,unit]] of Object.entries(fields)) {
   const row = document.createElement('div');
   row.innerHTML = '<label for="'+key+'">'+label+' <output id="'+key+'Value"></output></label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+start+'">';
-  byId(key.endsWith('Mass') ? 'massControls' : 'sliders').append(row);
+  row.className='slider '+key;
+  if(['lean','depth','height','force'].includes(key)){
+    const hint=document.createElement('small');
+    hint.id=key+'Hint';hint.hidden=key!=='lean';
+    row.append(hint);
+    byId('sliders').append(row);
+    row.querySelector('input').setAttribute('aria-describedby',hint.id)
+  }else byId(['friction','phoneMass'].includes(key) ? 'massControls' : 'sliders').append(row);
   values[key] = start;
   byId(key).addEventListener('input', () => {
     values[key] = Number(byId(key).value);
@@ -642,6 +828,7 @@ const newtons = n => Number.isFinite(n) ? n.toFixed(2)+' N' : '—';
 let draw = () => {};
 let animationToken = 0;
 let lastTrial = null;
+let previousRun = null;
 let currentView;
 function redraw() {
   if (currentView) draw(currentView.result, currentView.motion);
@@ -666,6 +853,7 @@ function update(fromSwipe=false) {
   if (!fromSwipe) window.stopSwipe();
   ++animationToken;
   lastTrial = null;
+  for (const l of ['A','B']) byId('save'+l).textContent='Record '+l;
   window.missionUpdate();
   window.refreshExplore();
   for (const [key,field] of Object.entries(fields)) {
@@ -675,16 +863,16 @@ function update(fromSwipe=false) {
   byId('slide').textContent = newtons(result.slide);
   byId('tip').textContent = newtons(result.tip);
   byId('margin').textContent = result.margin.toFixed(1)+' mm';
-  byId('gripReadout').textContent='Effective friction '+result.mu.toFixed(2)+' · Total mass '+Math.round(result.mass*1000)+' g';
+  byId('gripReadout').textContent='Friction '+result.mu.toFixed(2)+' · '+Math.round(result.mass*1000)+' g';
   byId('forceParts').textContent = 'At the target, '+newtons(result.horizontal*values.force)+' pushes back and '+newtons(result.downward*values.force)+' presses down.';
-  byId('targetForce').textContent = 'Target '+newtons(values.force);
+  byId('targetForce').textContent = 'Your setting '+newtons(values.force);
   byId('tiltLabel').textContent = values.lean+'° tilt';
   const ratio = result.threshold / values.force;
   byId('limitMark').hidden = ratio>1;
   byId('limitMark').style.left = Math.min(100,100*ratio)+'%';
   byId('limitNote').textContent = 'First movement limit '+newtons(result.threshold)+' · '+values.height+' mm above the desk';
   delete byId('result').dataset.status;
-  byId('result').textContent = 'Watch the finger and the back edge. What will move first?';
+  byId('result').textContent = window.setupCue();
   for (const id of ['saveA','saveB']) byId(id).disabled = true;
   showFrame(result,{x:0,angle:0,force:0,gap:4},'Preview');
 }
@@ -698,17 +886,15 @@ function explain(result) {
   const why = result.outcome==='Slides first' ? 'The base loses grip' :
     result.outcome==='Tips first' ? 'The front edge lifts' : 'Both limits are reached';
   if (target===onset) return result.outcome+'. '+why+' just below '+target+'. The displayed limits are rounded.';
-  return result.outcome+'. '+why+' near '+onset+', before the '+target+' target.';
+  return result.outcome+'. '+why+' near '+onset+'.';
 }
 
 byId('run').onclick = () => {
   window.stopSwipe();
-  const small = matchMedia('(max-width: 900px), (max-height: 780px)').matches;
-  if (!window.missionRun()) {
-    if (small) byId('result').scrollIntoView({block:'center',behavior:'instant'});
-    return;
-  }
-  if (small) byId('scene').scrollIntoView({block:'start',behavior:'instant'});
+
+  if (!window.missionRun()) return;
+  for (const l of ['A','B']) byId('save'+l).textContent='Record '+l;
+  window.openModel();
   const state = {...values};
   const result = calculate(state);
   const token = ++animationToken;
@@ -733,10 +919,11 @@ byId('run').onclick = () => {
       return;
     }
     lastTrial = {state,result,trialName};
+    previousRun=result;
     for (const id of ['saveA','saveB']) byId(id).disabled = false;
     window.missionDone(result);
     byId('result').dataset.status = result.outcome==='Stays still'?'steady':'motion';
-    const verdict = prediction===result.outcome ? ' Your prediction matched.' : ' Compare the two thresholds with your prediction.';
+    const verdict = prediction===result.outcome ? ' Prediction matched.' : ' Check your prediction.';
     byId('result').textContent = explain(result)+(prediction?verdict:'');
   }
   requestAnimationFrame(frame);
@@ -750,11 +937,12 @@ function loadSettings(overrides = {}) {
   byId('prediction').value = '';
   update();
 }
-byId('reset').onclick = () => window.missionReset() || loadSettings();
-byId('slideExample').onclick = () => loadSettings({height:100,force:2.5,friction:.35});
-byId('tipExample').onclick = () => loadSettings({height:120,force:2.8,friction:.65});
+byId('reset').onclick = () => {previousRun=null; window.missionReset() || loadSettings()};
+byId('slideExample').onclick = () => {loadSettings({height:100,force:2.5,friction:.35});window.openModel()};
+byId('tipExample').onclick = () => {loadSettings({height:120,force:2.8,friction:.65});window.openModel()};
 for (const letter of ['A','B']) byId('save'+letter).onclick = () => {
   if (!lastTrial) return;
+  byId('save'+letter).textContent='✓ Saved '+letter;
   const {state,result,trialName} = lastTrial;
   const row = byId('trial'+letter);
   row.replaceChildren();
