@@ -410,6 +410,42 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
  #bench #diagram #board{min-height:70px}
 }
 
+#examples{margin:0;flex-wrap:nowrap;gap:6px}
+#examples button{color:#07594f;background:#eef9f6;border-color:#a5ccbf}
+#examples button:hover{color:white;background:#07594f}
+#examples button:last-child{background:#fff3df;color:#773b06;border-color:#e6c092}
+#examples button:last-child:hover{background:#874207;color:white}
+#labbar:has(#examples:not([hidden])){padding:6px 0}
+#timing{border-top:1px solid var(--line);padding-top:4px}
+#timing label{font-size:.88rem;margin:0}
+#timing input{display:block;margin:0 0 4px}
+#extras summary{font-size:.86rem}
+#motionTag{line-height:1.25}
+@media(max-width:900px){
+ #labbar:has(#examples:not([hidden])){flex-wrap:wrap;gap:4px}
+ #labbar:has(#examples:not([hidden])) #change{display:none}
+ #examples button{font-size:.8rem;padding:5px 9px}
+}
+@media(max-width:760px){
+ #intro{display:none}
+ #examples{width:100%}
+ #examples button{flex:1;min-height:34px;white-space:nowrap;padding:4px;font-size:clamp(.74rem,3.35vw,.9rem)}
+ #timing label{font-size:.81rem}
+ #motionTag{bottom:4px;font-size:.73rem;left:4px}
+ #timing input{height:22px}
+ #bench:has(#timing:not([hidden])) #extras{padding:4px 6px}
+}
+@media(max-width:760px) and (max-height:640px){
+ #bench:has(#timing:not([hidden])) .station{display:flex;flex-direction:column;gap:0;align-items:stretch}
+ #bench:has(#timing:not([hidden])) .settings{display:contents}
+ #bench:has(#timing:not([hidden])) #extras{order:5;margin-top:5px}
+ #bench:has(#timing:not([hidden])) #sliders .slider{padding:1px 0}
+ #bench:has(#timing:not([hidden])) #sliders{row-gap:0}
+ #bench:has(#timing:not([hidden])) .grip{min-height:29px;padding:0}
+ #bench:has(#timing:not([hidden])) .grip label{min-height:29px}
+ #bench:has(#timing:not([hidden])) #timing{padding:0}
+ #bench:has(#timing:not([hidden])) #timing input{margin:0}
+}
 </style>
 <main>
 <header class="lab-header">
@@ -423,7 +459,9 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 </div>
 <div id="bench" class="panel">
 <div id="labbar"><div id="kit" hidden><b id="activeTitle"></b><span id="score" role="status"></span><div id="targets"></div></div>
-<div id="intro">Choose a person above or try your own design.</div>
+<div id="intro">Choose a person or try a demo</div>
+<div class="toolbar" id="examples" aria-label="Run a demo">
+<button id="slideExample">Long slide</button><button id="rockExample">Rock back</button><button id="tipExample">Fall over</button></div>
 <a href="#missions" id="change">Missions ↑</a></div>
 <div class="station">
 <div id="explore">
@@ -442,6 +480,7 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 <section class="settings" aria-label="Test settings">
 <div id="sliders"></div>
 <div class="grip"><label class="check"><input type="checkbox" id="pad"> Grip pad <span>+0.15</span></label><small id="gripReadout"></small></div>
+<div id="timing"></div>
 <details id="extras"><summary>Phone, friction &amp; push direction</summary>
 <div id="massControls"></div>
 <label for="direction">Press direction</label>
@@ -451,7 +490,7 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 
 </section>
 <div class="actions">
-<div class="runner"><select aria-label="Your prediction" id="prediction"><option value="">Predict the result</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select><button class="primary" id="run">Run test</button></div>
+<div class="runner"><select aria-label="Your prediction" id="prediction"><option value="">Predict first motion</option><option>Stays still</option><option>Slides first</option><option>Tips first</option><option>Both thresholds coincide</option></select><button class="primary" id="run">Run test</button></div>
 <p class="result" id="result" role="status"></p>
 </div>
 </div>
@@ -465,7 +504,7 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 <div class="records"><div class="legend"><span class="gravity">● Centre of mass</span><span class="push">● Finger</span><span class="edge">● Tipping edge</span><span class="balance">● Desk support</span></div>
 <div class="toolbar"><button id="saveA">Record A</button><button id="saveB">Record B</button><a href="#comparison">Compare ↓</a><button id="reset">Reset settings</button></div>
 </div>
-<div class="toolbar" id="examples" aria-label="Example settings"><button id="slideExample">Try a sliding setup</button><button id="tipExample">Try a tipping setup</button></div>
+
 </div>
 </section>
 <section class="panel notes lab-section" id="comparison">
@@ -476,7 +515,9 @@ main{max-width:1320px;padding:12px clamp(12px,2vw,28px) 60px}
 <p>The phone sits in a cradle on a level desk. Tilting it shifts its centre of mass. The base and arm weigh 140 g together. The yellow block represents adjustable ballast inside the base. Negative positions move it towards the finger.</p>
 <p>As a push grows, the desk’s support point moves towards the rear edge. The front edge starts to lift when the turning effect of the push exceeds the restoring effect of the weight. The base slides when the horizontal push exceeds the available friction. Whichever happens first determines the result.</p>
 <p>In Free exploration, try pressing straight into the screen. The downward part of this push increases the available grip. A dash means that the corresponding limit cannot be reached in this direction in the model.</p>
-<p>The white line marks the starting position of the front edge. We replay the start of motion in slow motion, up to 0.12 s, 12 mm of sliding or 6° of lift. The model assumes a fixed pivot for lift and sliding friction equal to 80% of static friction. The phone and stand move together. Real surfaces, impacts, loose phones and flexible parts can change the outcome. Check with a prototype.</p></details>
+<p>The white line marks the start. The yellow trail shows how far the base slides. The push builds up over 0.76 s. After motion begins, the finger keeps pushing for up to the time you set. It lets go sooner if the contact point travels 60 mm or the screen tilts about 71°. Missions use 180 ms. The peak force can be below your setting.</p>
+<p>If the base slides first, it coasts to a stop after release. We use 80% of the static friction for sliding. If the stand tips first, it pivots on the rear edge. It can rock back or fall until the stand or phone hits the desk. We replay the motion more slowly so you can see it.</p>
+<p>Each mission checks for any movement, even if the stand rocks back. The model keeps the phone attached and treats sliding and tipping separately. It leaves out bouncing, flexing and combined motion. Test your design with a prototype.</p></details>
 </section>
 </main>
 <script>
@@ -626,9 +667,9 @@ function choose(m){
  get('free').setAttribute('aria-pressed',!m)
  tiles.forEach((t,i)=>t.setAttribute('aria-pressed',people[i]===m))
  for(const key of ['eye','dist'])controls[key].disabled=!!m
- for(const key of ['friction','slideExample','tipExample'])get(key).disabled=!!m
+ for(const key of ['friction','slideExample','rockExample','tipExample','follow'])get(key).disabled=!!m
  get('brief').hidden=get('kit').hidden=!m
- get('examples').hidden=!!m
+ get('examples').hidden=get('timing').hidden=!!m
  get('direction').disabled=!!m
  get('massControls').querySelector('input').disabled=!!m
  get('eyeHint').hidden=!!m
@@ -652,7 +693,7 @@ function choose(m){
  get('story').textContent='“'+m.story+'”'
  get('ask').innerHTML='<strong>Think first</strong> · '+m.ask
 
- loadSettings({...values,friction:m.friction,normal:false,phoneMass:200})
+ loadSettings({...values,friction:m.friction,normal:false,phoneMass:200,follow:180})
  mode(null)
 }
 
@@ -691,10 +732,9 @@ window.setupCue=()=>{
  if(mission&&missing().length)return 'Match '+missing().join(' and ')+' to the targets in orange.'
  if(previousRun){
    const last=previousRun
-   const limit=last.outcome==='Stays still'?last.state.force:last.threshold
-   return 'Last test · '+last.outcome+' at '+newtons(limit)+'. Run again to compare.'
+   return 'Last test · '+motionSummary(last)+'. Run again to compare.'
  }
- return mission?'Push and height match. Predict the result and run the test.':'Predict what will happen, then run the test.'
+ return mission?'Push and height match. Predict first motion and run the test.':'Predict what will happen, then run the test.'
 }
 window.missionUpdate=()=>{passed=false;checklist()}
 window.missionDone=r=>{passed=r.outcome==='Stays still';checklist()}
@@ -714,7 +754,8 @@ const fields = {
   friction: [ 'Desk friction coefficient', .05, .9, .05, .35, '' ],
   ballast: [ 'Ballast offset', -20, 20, 5, 0, 'mm' ],
   phoneMass: [ 'Phone with case', 140, 300, 5, 200, 'g' ],
-  ballastMass: [ 'Ballast mass', 0, 200, 10, 120, 'g' ]
+  ballastMass: [ 'Ballast mass', 0, 200, 10, 120, 'g' ],
+  follow: [ 'Push after motion starts', 50, 350, 10, 180, 'ms' ]
 };
 const values = {normal:false, pad:false};
 for (const [key,[label,min,max,step,start,unit]] of Object.entries(fields)) {
@@ -727,7 +768,8 @@ for (const [key,[label,min,max,step,start,unit]] of Object.entries(fields)) {
     row.append(hint);
     byId('sliders').append(row);
     row.querySelector('input').setAttribute('aria-describedby',hint.id)
-  }else byId(['friction','phoneMass'].includes(key) ? 'massControls' : 'sliders').append(row);
+  }else if(key==='follow') byId('timing').append(row);
+  else byId(['friction','phoneMass'].includes(key) ? 'massControls' : 'sliders').append(row);
   values[key] = start;
   byId(key).addEventListener('input', () => {
     values[key] = Number(byId(key).value);
@@ -787,42 +829,81 @@ function calculate(state) {
     mass, mu, inertia, lever, horizontal, downward, edge, state };
 }
 
-// Slow-motion view of the start of movement only. Stop before a second contact event.
-function motionAt(result, elapsed) {
-  const {state, edge, horizontal, downward, mu, weight, mass, threshold, outcome} = result;
-  const approach = 0.18, ramp = 0.76;
-  const peak = state.force;
-  const onset = approach + ramp*Math.min(1,threshold/peak);
-  const motion = {x:0, angle:0, force:0, gap:Math.max(0,1-elapsed/approach)*14, done:false};
-  if (elapsed < approach) return motion;
-  motion.force = peak*Math.min(1,(elapsed-approach)/ramp);
-  if (elapsed < onset) return motion;
-  motion.done = true;
-  if (outcome === 'Stays still' || outcome === 'Both thresholds coincide') return motion;
-  // Replay the next 120 ms at one sixth speed. Continue the same force ramp.
-  const dt = 0.001;
-  const steps = Math.min(120, Math.floor((elapsed-onset)*1000/6));
-  let speed = 0;
-  motion.force = threshold;
-  for (let i=1; i<=steps; i++) {
-    const f = Math.min(peak,threshold + peak*i*dt/ramp);
-    motion.force = f;
-    if (outcome === 'Slides first') {
-      const drag = 0.8*mu*(weight+f*downward);
-      speed += Math.max(0,f*horizontal-drag)/mass*1000*dt;
-      motion.x += speed*dt;
-      if (motion.x >= 12) { motion.x=12; return motion; }
-    } else {
-      const c = Math.cos(motion.angle), s = Math.sin(motion.angle);
-      const arm = result.lever*c + (state.normal ? 0 : edge-result.contactX)*s;
-      const restoring = weight*(result.margin*c-result.centreHeight*s);
-      speed += (f*arm-restoring)*1000/result.inertia*dt;
-      motion.angle += speed*dt;
-      if (motion.angle >= Math.PI/30) { motion.angle=Math.PI/30; return motion; }
+// Clockwise rotation about the rear foot. Find the first part to touch the desk.
+function landingAngle(r) {
+  let stop=Math.PI/2;
+  for(const [along,back] of [[145,4.5],[110,11],[0,11],[-4,11]]){
+    const x=r.seatX+along*r.s+back*r.c;
+    const y=r.seatY+along*r.c-back*r.s;
+    stop=Math.min(stop,Math.atan2(y,x-r.edge));
+  }
+  return stop;
+}
+
+// The first instability chooses the mode. Integrate once per trial at 1 ms intervals.
+// Sliding and pivoting are separate approximations, with no bounce at impact.
+function simulate(r){
+  const {state,edge,weight,mass,mu,threshold,horizontal,downward}=r;
+  const dt=.001, ramp=.76, peak=state.force;
+  const onset=.18+ramp*Math.min(1,threshold/peak);
+  const frames=[];
+  const tipping=r.outcome==='Tips first', sliding=r.outcome==='Slides first';
+  const stop=landingAngle(r);
+  let x=0, angle=0, speed=0, maxAngle=0, maxForce=Math.min(peak,threshold);
+  let release=null, end=r.outcome==='Stays still'?'Steady':'Both limits';
+  if(tipping||sliding){
+    for(let i=0;i<=5000;i++){
+      const t=i*dt;
+      const travel=tipping ? Math.hypot(r.contactX-edge,state.height)*angle : x;
+      if(!release && (i>=state.follow || travel>=60 || (tipping && angle+r.a>=1.24))){
+        release={x,angle,t};
+      }
+      const f=release?0:Math.min(peak,threshold+peak*t/ramp);
+      maxForce=Math.max(maxForce,f);
+      frames.push({x,angle,force:f,release,gap:release?Math.min(72,(t-release.t)*600):0});
+      if(sliding){
+        if(release && speed<=0){end='Stopped';break}
+        const drag=.8*mu*(weight+f*downward);
+        const next=Math.max(0,speed+(f*horizontal-drag)*1000*dt/mass);
+        x+=(speed+next)*dt/2;
+        speed=next;
+      }else{
+        if(angle>=stop){end='Fell over';break}
+        if(release && angle<=0){end='Rocked back';break}
+        const c=Math.cos(angle),s=Math.sin(angle);
+        const arm=state.normal?r.lever:state.height*c+(edge-r.contactX)*s;
+        const restoring=weight*(r.margin*c-r.centreHeight*s);
+        speed+=(f*arm-restoring)*1000/r.inertia*dt;
+        angle=Math.min(stop,Math.max(0,angle+speed*dt));
+        maxAngle=Math.max(angle,maxAngle);
+      }
     }
   }
-  motion.done = steps===120;
-  return motion;
+  const duration=Math.min(2.65,Math.max(1.15,(frames.length-1)*dt*3.5));
+  return {frames,onset,duration,end,maxAngle,maxForce,x,angle};
+}
+function motionAt(r,elapsed){
+  const {frames,onset,duration,end}=r.replay;
+  const gap=Math.max(0,1-elapsed/.18)*14;
+  const force=Math.min(r.threshold,r.state.force*Math.max(0,Math.min(1,(elapsed-.18)/.76)));
+  if(elapsed<onset || !frames.length){
+    const done=elapsed>=onset;
+    return {x:0,angle:0,gap,force,done,phase:done?end:gap?'Approaching':'Pressing'};
+  }
+  const progress=Math.min(1,(elapsed-onset)/duration);
+  const sample=frames[Math.floor(progress*(frames.length-1))];
+  const done=progress>=1;
+  const phase=done?end:sample.x>0?(sample.release?'Coasting':'Sliding'):
+    sample.angle>Math.atan2(r.margin,r.centreHeight)?'Falling':sample.release?'Released':'Lifting';
+  return {...sample,done,phase,force:done?0:sample.force};
+}
+function motionSummary(r){
+  const a=r.replay;
+  if(!a)return r.outcome;
+  if(a.end==='Stopped')return 'Slid '+(a.x/10).toFixed(1)+' cm';
+  if(a.end==='Rocked back')return 'Rocked back after '+(a.maxAngle*180/Math.PI).toFixed(1)+'°';
+  if(a.end==='Fell over')return 'Fell over';
+  return r.outcome;
 }
 const newtons = n => Number.isFinite(n) ? n.toFixed(2)+' N' : '—';
 let draw = () => {};
@@ -838,10 +919,17 @@ function showFrame(result, motion, phase) {
   byId('phase').textContent = phase;
   const lift = result.state.depth*Math.sin(motion.angle);
   const distance = mm => mm<.05 ? '< 0.1 mm' : mm.toFixed(1)+' mm';
-  byId('motionTag').textContent = motion.x>0 ? 'Slide '+distance(motion.x) :
+  byId('motionTag').textContent = motion.done && phase==='Fell over' ? 'Rotated '+(motion.angle*180/Math.PI).toFixed(1)+'°' :
+    motion.done && result.replay?.frames.length ? motionSummary(result) :
+    motion.x>0 ? 'Slide '+distance(motion.x) :
     lift>0 ? 'Front edge up '+distance(lift) : '';
-  byId('fingerForce').textContent = 'Applied '+newtons(motion.force);
-  byId('forceFill').style.width = (100*motion.force/result.state.force)+'%';
+  const peak=motion.done && result.replay;
+  byId('fingerForce').textContent = peak?'Peak '+newtons(peak.maxForce):'Applied '+newtons(motion.force);
+  if(peak && motion.release){
+    const ms=Math.round(motion.release.t*1000);
+    byId('limitNote').textContent='Movement at '+newtons(result.threshold)+' · Released '+ms+' ms later';
+  }
+  byId('forceFill').style.width = (100*(peak?peak.maxForce:motion.force)/result.state.force)+'%';
   redraw();
 }
 
@@ -883,6 +971,10 @@ function explain(result) {
     return 'Stays still at '+target+'. The push stays within both limits.';
   }
   const onset = newtons(result.threshold);
+  if(result.replay?.frames.length){
+    const ending=motionSummary(result);
+    return result.outcome+' near '+onset+'. '+ending+'.';
+  }
   const why = result.outcome==='Slides first' ? 'The base loses grip' :
     result.outcome==='Tips first' ? 'The front edge lifts' : 'Both limits are reached';
   if (target===onset) return result.outcome+'. '+why+' just below '+target+'. The displayed limits are rounded.';
@@ -897,23 +989,23 @@ byId('run').onclick = () => {
   window.openModel();
   const state = {...values};
   const result = calculate(state);
+  result.replay=simulate(result);
   const token = ++animationToken;
   const prediction = byId('prediction').value;
   const trialName = window.trialName();
   lastTrial = null;
   for (const id of ['saveA','saveB']) byId(id).disabled = true;
   delete byId('result').dataset.status;
+  byId('limitNote').textContent='First movement limit '+newtons(result.threshold)+' · '+state.height+' mm above the desk';
   byId('result').textContent = 'Increasing the push…';
   const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   function frame(now) {
     if (token !== animationToken) return;
-    const t = instant ? 2 : Math.max(0,(now-start)/1000);
+    const t = instant ? Infinity : Math.max(0,(now-start)/1000);
     const motion = motionAt(result,t);
-    const moving = motion.x>0 || motion.angle>0;
-    const phase = motion.done ? (moving?'First motion · paused':'Test complete') :
-      moving?'Slow motion':motion.gap?'Approaching':'Pressing';
-    showFrame(result,motion,phase);
+    showFrame(result,motion,motion.phase);
+    if(motion.release && !motion.done)byId('result').textContent='Finger released. Watch what happens next.';
     if (!motion.done) {
       requestAnimationFrame(frame);
       return;
@@ -938,8 +1030,22 @@ function loadSettings(overrides = {}) {
   update();
 }
 byId('reset').onclick = () => {previousRun=null; window.missionReset() || loadSettings()};
-byId('slideExample').onclick = () => {loadSettings({height:100,force:2.5,friction:.35});window.openModel()};
-byId('tipExample').onclick = () => {loadSettings({height:120,force:2.8,friction:.65});window.openModel()};
+const rockingSetup={depth:80,height:130,force:3,lean:25,friction:.75,follow:180};
+for (const [name,preset] of Object.entries({
+  slideExample:{height:60,force:3.5,friction:.10,follow:300},
+  rockExample:rockingSetup,
+  tipExample:{...rockingSetup,follow:220}
+})){
+  byId(name).onclick=()=>{
+    previousRun=null;
+    byId('extras').open=false;
+    loadSettings(preset);
+    window.openModel();
+    if(byId('result').getBoundingClientRect().bottom>innerHeight)
+      byId('bench').scrollIntoView({block:'start'});
+    byId('run').click();
+  };
+}
 for (const letter of ['A','B']) byId('save'+letter).onclick = () => {
   if (!lastTrial) return;
   byId('save'+letter).textContent='✓ Saved '+letter;
@@ -950,7 +1056,7 @@ for (const letter of ['A','B']) byId('save'+letter).onclick = () => {
   for (const [key, [title,,,,,unit]] of Object.entries(fields)) {
     settings.push(title+' '+state[key]+' '+unit);
   }
-  const cells = [letter,settings.join(' · '),newtons(result.slide),newtons(result.tip),result.outcome];
+  const cells = [letter,settings.join(' · '),newtons(result.slide),newtons(result.tip),explain(result)];
   for (const [i,value] of cells.entries()) {
     const cell = document.createElement(i===0?'th':'td');
     cell.textContent = value;
@@ -980,7 +1086,7 @@ try {
   const rim = new THREE.DirectionalLight(0x90e9ff,1.5);
   rim.position.set(90,80,-90);
   scene.add(rim);
-  const grid = new THREE.GridHelper(800,40,0x668ba1,0x36546c);
+  const grid = new THREE.GridHelper(2400,120,0x668ba1,0x36546c);
   grid.position.y = -.6;
   scene.add(grid);
   const stand = new THREE.Group();
@@ -1098,16 +1204,23 @@ try {
   nail.scale.set(7,1.55,4.4);
   nail.position.set(-10,6,0);
   scene.add(push);
+  const trail=box(1,1.2,3,0xffc551,scene);
+  trail.material=new THREE.MeshBasicMaterial({color:0xffc551});
   const camera = new THREE.OrthographicCamera(-150,150,106,-106,1,1200);
   const viewTarget = new THREE.Vector3(0,86,0);
   let side = false;
   function render() {
     const w=container.clientWidth, h=container.clientHeight;
     if (!w || !h) return;
-    const half = Math.max(116,132*h/w);
+    const move=currentView?.motion;
+    const travel=move?.x||0, turn=move?.angle||0;
+    // Follow the midpoint and keep the starting mark and the whole stand visible.
+    const shift=travel/2+Math.sin(turn)*75;
+    const half=Math.max(116+travel*.065, (132+travel/2+Math.sin(turn)*36)*h/w);
+    viewTarget.set(shift,86-18*Math.sin(turn),0);
     camera.top=half;camera.bottom=-half;
     camera.left=-half*w/h;camera.right=half*w/h;
-    camera.position.set(side?0:-185,86+(side?0:68),side?360:285);
+    camera.position.set(shift+(side?0:-185),viewTarget.y+(side?0:68),side?360:285);
     camera.lookAt(viewTarget);
     camera.updateProjectionMatrix();
     if (canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio())) {
@@ -1131,8 +1244,11 @@ try {
     stand.rotation.z=-angle;
     stand.position.set(x+edge*(1-Math.cos(angle)),edge*Math.sin(angle),0);
     stand.updateMatrixWorld(true);
+    trail.visible=x>.1;
+    trail.scale.x=Math.max(.1,x);
+    trail.position.set(x/2-edge,1,45);
     shadow.scale.x=state.depth*1.65;
-    shadow.position.set(x+4,0,0);
+    shadow.position.set(x+4+Math.sin(angle)*(edge+64),0,0);
     const guides=byId('guides').checked;
     dot.visible=weight.visible=reaction.visible=pivot.visible=guides;
     dot.position.copy(stand.localToWorld(new THREE.Vector3(r.centre,r.centreHeight,0)));
@@ -1141,7 +1257,20 @@ try {
     const load=r.weight+force*r.downward;
     const accelerationForce=x>0 ? Math.max(0,force*r.horizontal-.8*r.mu*load) : 0;
     const support = angle>0 ? edge : (r.weight*r.centre+force*(r.horizontal*state.height+r.downward*r.contactX)-accelerationForce*r.centreHeight)/load;
-    reaction.position.set(x+Math.min(edge,support),1,44.5);
+    reaction.position.set(x+(motion.done&&angle>0?dot.position.x:Math.min(edge,support)),1,44.5);
+    push.visible=!motion.done && gap<70;
+    if(motion.release && push.visible){
+      const rel=motion.release;
+      const a=rel.angle, c=Math.cos(a), s=Math.sin(a), t=r.a+a;
+      const tx=rel.x+edge+(r.contactX-edge)*c+state.height*s;
+      const ty=state.height*c+(edge-r.contactX)*s;
+      const dir=state.normal?t:0;
+      push.rotation.z=-dir;
+      push.position.set(tx+7*Math.cos(dir)-7*Math.cos(t)-gap,
+        ty+7*Math.sin(t)-7*Math.sin(dir)+gap*.35,0);
+      render();
+      return;
+    }
     const tilt=r.a+angle;
     push.position.copy(stand.localToWorld(new THREE.Vector3(r.contactX,state.height,0)));
     const direction=state.normal?tilt:0;
