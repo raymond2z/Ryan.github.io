@@ -324,7 +324,7 @@ test('Teacher import, explanation filter, historical evidence, CSV and older sna
   const updated=C.finalize(empty,b.id,'I chose the gap.');
   updated.updatedAt='2030-01-01T00:00:00Z';
   await importFiles('files',file(updated),file(empty));
-  assert.match($('status').textContent,/1 older copies skipped/);
+  assert.match($('status').textContent,/1 older copy skipped/);
   assert.equal($('rows').children.length,0);
   $('needs-note').click();
   input('filter','group b');
@@ -485,4 +485,243 @@ test('Both 14 mm shortcuts respect a cancelled restart of the 155 mm challenge',
   assert.equal($('drag-clearance').value,'14');
   assert.equal($('fit-length').value,'140');
   assert.equal(win.DerbyTests.pair().length,0);
+});
+
+test('Every classroom entry point starts in English on a shared device and supports a reversible corner switch',async t=>{
+  for(const path of ['derby-lab/start.html','derby-lab/index.html','derby-lab/student-guide.html',
+    'derby-lab/lesson.html','experiment-review/index.html','experiment-review/setup.html']){
+    const {doc,$,frame}=page(t,path,{'derby-lang':'zh-Hant','derby-language':'zh-Hant','derby-lab-lang':'zh-Hant'});
+    assert.equal(doc.documentElement.lang,'en',path);assert.equal($('language').textContent,'繁中',path);
+    $('language').click();await frame();
+    assert.equal(doc.documentElement.lang,'zh-Hant',path);
+    assert.equal($('language').textContent,'English',path);
+    for(const link of doc.querySelectorAll('[data-lab-link]')){
+      assert.equal(new URL(link.href).searchParams.get('lang'),'zh-Hant',link.href);
+    }
+    $('language').click();await frame();
+    assert.equal(doc.documentElement.lang,'en',path);
+    assert.equal($('language').textContent,'繁中',path);
+  }
+});
+
+test('A homepage guess is reversible and does not create a notebook or lose challenge routes',async t=>{
+  const {doc,$,saved,frame}=page(t,'derby-lab/start.html');
+  const b=doc.querySelectorAll('#choices button');
+  b[0].click();assert.match($('guess-note').textContent,/A only/);
+  $('language').click();await frame();
+  assert.match($('guess-note').textContent,/只有 A 車/);
+  b[3].click();$('language').click();await frame();
+  assert.match($('guess-note').textContent,/Neither/);
+  assert.equal(b[0].getAttribute('aria-pressed'),'false');assert.equal(b[3].getAttribute('aria-pressed'),'true');
+  assert.equal(saved(),null);
+  const routes=[...doc.querySelectorAll('.tasks a')].map(a=>new URL(a.href));
+  assert.deepEqual(routes.map(u=>u.searchParams.get('lesson')),['race','bend','nose','margin']);
+  assert.equal(routes[3].hash,'#pitch-heading');
+  assert.ok([...doc.links].some(a=>new URL(a.href).searchParams.get('practice')==='1'));
+});
+test('The teaching kit keeps the third time, detects a worse fit and refuses invalid times',async t=>{
+  const {doc,$,input,saved,frame,win}=page(t,'derby-lab/lesson.html#practice');
+  assert.deepEqual([...doc.querySelectorAll('article:not([hidden])')].map(el=>el.id),['practice']);
+  assert.match($('answer').textContent,/0.047 s → 0.003 s/);
+  input('time-3','1.103');
+  assert.doesNotMatch($('answer').textContent,/0.047 s/);
+  $('check').click();
+  assert.match($('answer').textContent,/0.000 s → 0.044 s/);
+  assert.match($('answer').textContent,/original prediction is closer/);
+  $('language').click();await frame();
+  assert.equal($('time-3').value,'1.103');
+  assert.match($('answer').textContent,/較接近原本預測/);
+  $('language').click();input('time-3','');$('check').click();
+  assert.match($('answer').textContent,/Enter three times/);
+  $('reset').click();input('time-1','10');$('check').click();
+  assert.match($('answer').textContent,/model can fit/);
+  $('reset').click();assert.match($('answer').textContent,/new prediction is closer/);
+  win.location.hash='#sheet';await frame();
+  assert.equal($('sheet').hidden,false);assert.equal($('practice').hidden,true);
+  assert.equal($('sheet').querySelectorAll('table').length,2);
+  assert.equal($('rubric').querySelectorAll('section').length,4);
+  assert.equal(saved(),null);
+});
+
+test('Teacher setup preserves the form and class link while switching language',t=>{
+  const {$,input,win}=page(t,'experiment-review/setup.html');
+  const target='https://script.google.com/macros/s/example/exec';
+  input('endpoint',target);$('make-link').click();
+  assert.equal($('student-link').value,'');
+  input('code','Sample-04');$('make-link').click();
+  for(const lang of ['en','zh-Hant']){
+    const u=new URL($('student-link').value);
+    assert.equal(u.searchParams.get('lang'),lang);
+    assert.equal(new URLSearchParams(u.hash.slice(1)).get('collector'),target);
+    assert.equal(new URLSearchParams(u.hash.slice(1)).get('code'),'Sample-04');
+    assert.ok(!u.search.includes('Sample-04'));
+    assert.equal($('code').value,'Sample-04');
+    assert.equal(win.localStorage.length,0);
+    $('language').click();
+  }
+  input('endpoint','');assert.equal($('student-link').value,'');
+});
+
+test('Class filters and exports keep practice sessions separate from imported student work',async t=>{
+ const {$,doc,input,importFiles,downloads,win,frame}=page(t,'experiment-review/index.html?practice=1');
+ assert.equal($('metric-groups').textContent,'3');
+ assert.equal($('metric-tests').textContent,'5');
+ assert.equal($('metric-attention').textContent,'1');
+ assert.match($('dashboard').textContent,/5 \/ 6/);
+ assert.equal($('practice-note').hidden,false);
+ input('focus','review','change');
+ assert.equal($('rows').children.length,1);
+ assert.match($('rows').textContent,/Amber/);
+ $('rows').querySelector('button').click();
+ assert.match($('history').textContent,/2 \/ 3 agree/);
+ $('student-report').click();
+ assert.match($('report-view').textContent,/fictional/);$('report-close').click();
+ input('focus','fit','change');$('csv').click();
+ const csv=await downloads.at(-1).text();
+ assert.match(csv,/Teal/);assert.doesNotMatch(csv,/Blue|Amber/);assert.match(csv,/Practice/);
+ $('measurements').click();
+ const times=await downloads.at(-1).text();
+ assert.match(times,/Teal/);assert.doesNotMatch(times,/Blue|Amber/);
+ assert.match(times,/"0.047","0.003","yes"/);
+ assert.match(times,/Mean minus prediction/);
+ $('rows').querySelector('button').click();
+ $('student-report').click();
+ doc.querySelector('#report-actions [data-language-switch]').click();await frame();
+ assert.match($('report-view').textContent,/絕對誤差 0.047 s → 0.003 s/);
+ $('report-close').click();$('language').click();await frame();
+ const record=C.copy(win.DERBY_PRACTICE[0]);delete record.practice;
+ record.classCode='P4';record.student='Team 22';record.id='abc';
+ const file=d=>new File([JSON.stringify(d)],'record.json');
+ await importFiles('files',file(record),file(win.DERBY_PRACTICE[1]));
+ assert.equal($('practice-note').hidden,true);
+ assert.match($('status').textContent,/Choose a student/);
+ assert.equal($('metric-groups').textContent,'1');assert.match($('rows').textContent,/Team 22/);
+ $('demo-class').click();assert.doesNotMatch($('rows').textContent,/Team 22/);
+ $('demo-class').click();$('csv').click();
+ const mine=await downloads.at(-1).text();
+ assert.match(mine,/Team 22/);assert.doesNotMatch(mine,/PRACTICE/);
+ assert.equal(win.localStorage.length,0);
+});
+
+test('The 1 mm challenge preserves A through retries and awards the explained design',async t=>{
+ const {win,doc,$,input,run,frame,saved}=page(t,'derby-lab/index.html?lesson=margin#pitch-heading');
+ await frame();
+ assert.equal($('mission-select').value,'margin');
+ assert.equal($('drag-clearance').value,'14');
+ await run('The nose touches.');
+ const start=win.DerbyTests.pair()[0].entry.id;
+ input('drag-clearance','18');await run('Maybe a whole millimetre.');
+ assert.match($('mission-task').textContent,/0\.926 mm/);
+ assert.equal($('mission-step').textContent,'2 / 3');
+ input('drag-clearance','14');await run('This is the original.');
+ assert.equal(win.DerbyTests.pair()[0].entry.id,start);
+ assert.equal(win.DerbyTests.pair()[1].entry.setup.geometry.clearance,18);
+ input('drag-clearance','18.5');await run('More than one millimetre.');
+ assert.equal(win.DerbyTests.pair()[0].entry.id,start);
+ assert.equal($('mission-step').textContent,'3 / 3');
+ input('pair-class','P4');input('pair-student','13');
+ $('save-pair').click();await frame();
+ assert.equal($('mission-step').textContent,'3 / 3');
+ assert.equal(doc.querySelector('[data-badge="design"].earned'),null);
+ assert.equal(saved().runs[1].result.checks.length,5);
+ input('pair-observation','A touched. At 18.5 mm, B had 1.426 mm left.');$('save-pair').click();
+ await frame();
+ assert.deepEqual(saved().runs.map(r=>r.setup.geometry.clearance),[14,18.5]);
+ assert.equal($('mission-step').textContent,'Done');
+ assert.ok(doc.querySelector('[data-badge="design"].earned'));
+ assert.ok(doc.querySelector('[data-badge="fair"].earned'));
+ $('mission-action').click();
+ assert.equal($('report-view').open,true);assert.match($('report-view').textContent,/1 mm designer/);
+ assert.match($('report-view').textContent,/1\.426 mm/);
+ assert.match($('report-view').textContent,/5 of 5 step sizes reached the finish/);
+ assert.match($('report-view').textContent,/1\.426 to 2\.382 mm/);
+ $('report-close').click();
+ const checks=$('real-trials').querySelectorAll('select');
+ for(const [i,value] of ['clear','contact','clear'].entries()){
+  checks[i].value=value;checks[i].dispatchEvent(new win.Event('change',{bubbles:true}));
+ }
+ input('j-measured','0.950');$('j-matched').click();$('j-note').click();
+ assert.match($('field-feedback').textContent,/2 \/ 3 agree/);
+ assert.match($('field-feedback').textContent,/no reported contact/);
+ assert.ok(doc.querySelector('[data-badge="field"].earned'));
+ input('j-reason','Extra gap. I would check the second release.');$('j-final').click();
+ assert.ok(doc.querySelector('[data-badge="choice"].earned'));
+ $('j-new').click();
+ assert.equal($('j-report').disabled,true);assert.equal($('field-feedback').textContent,'');
+ assert.equal(doc.querySelectorAll('#badges .earned').length,0);
+});
+
+test('A race calibration compares working copies, keeps saved data and produces an inert report',async t=>{
+ const {$,win,doc,frame,input,saved,downloads}=page(t,'derby-lab/index.html?lesson=race#race-activity');
+ input('j-class','P4');input('j-student','Tests');
+ input('j-prediction','<script>demo()</script>');input('j-changed','Starting car');
+ await $('j-run').onclick();
+ assert.equal(saved().runs[0].setup.profile,'straight');
+ assert.equal($('j-report').disabled,false);
+ input('j-time2','1.152');$('j-note').click();
+ assert.match($('j-status').textContent,/in order/);assert.equal(saved().runs[0].measured,null);
+ input('j-measured','1.142');input('j-time3','1.150');$('j-note').click();
+ assert.equal(saved().runs[0].fit,undefined);
+ assert.match($('field-feedback').textContent,/matching conditions/);
+ $('j-matched').click();
+ input('j-observation','Clear & quick <b>check</b>');$('j-note').click();
+ const snapshot=saved();
+ assert.equal(snapshot.runs[0].fit.crr,.040);
+ assert.equal(snapshot.runs[0].setup.params.crr,.012);
+ assert.match($('field-feedback').textContent,/0.047 s → 0.003 s/);
+ $('try-fit').click();await frame();
+ assert.equal(win.DerbyExperiment.raceReference().crr,.012);
+ assert.equal(win.DerbyExperiment.capture().params.crr,.04);
+ assert.deepEqual(saved(),snapshot);
+ $('j-report').click();
+ const sheet=$('report-view');
+ assert.match(sheet.textContent,/1 saved test · 0 comparisons|1 saved test\s+·\s+0 comparisons/);
+ assert.match(sheet.textContent,/Clear & quick <b>check<\/b>/);
+ assert.equal(sheet.querySelector('script'),null);
+ assert.match(sheet.textContent,/0.012 → 0.040/);
+ let printed=0;
+ win.print=()=>{
+   printed++;assert.ok(doc.body.classList.contains('printing'));
+   assert.match($('print-copy').textContent,/My experiment report/);
+ };
+ $('report-print').click();assert.equal(printed,1);assert.equal($('print-copy'),null);
+ $('report-download').click();
+ const source=await downloads.at(-1).text();
+ assert.doesNotMatch(source,/<script\b|<iframe|https?:\/\//i);
+ assert.match(source,/&lt;script&gt;demo\(\)&lt;\/script&gt;/);
+ assert.match(source,/1.142 s \/ 1.152 s \/ 1.150 s/);
+ $('report-close').click();
+ input('j-time3','1.103');$('language').click();await frame();
+ assert.equal($('j-time3').value,'1.103');
+ assert.equal($('try-fit').hidden,true);
+ $('j-note').click();assert.match($('field-feedback').textContent,/原預測較接近/);
+ input('j-time3','');$('j-note').click();assert.equal(saved().runs[0].fit,undefined);
+ assert.equal($('try-fit').hidden,true);
+});
+test('A new student disconnects previous teacher delivery and clears private text without submitting it',async t=>{
+ const {$,win,doc,frame,input,saved}=page(t,'derby-lab/index.html?lesson=race#race-activity');
+ let submissions=0;
+ win.HTMLFormElement.prototype.submit=()=>{submissions++;};
+ input('cloud-url','https://script.google.com/macros/s/example/exec');
+ input('cloud-code','Class-A');$('cloud-connect').click();
+ assert.match($('cloud-visible').textContent,/Teacher connected/);
+ input('j-class','A');input('j-student','Group 1');input('j-prediction','First group idea');input('j-changed','Wheel');
+ await $('j-run').onclick();
+ input('j-measured','1.150');input('j-observation','First group text');$('j-note').click();
+ assert.match($('cloud-visible').textContent,/Waiting to send/);
+ assert.equal($('j-rows').rows[0].cells[1].dataset.heading,'Lab');
+ $('language').click();await frame();
+ assert.equal($('j-rows').rows[0].cells[1].dataset.heading,'實驗室');
+ $('j-new').click();
+ assert.equal(win.localStorage.getItem('derby-collector-v1'),null);
+ assert.equal(saved(),null);assert.equal($('cloud-url').value,'');assert.equal($('cloud-code').value,'');
+ assert.equal($('cloud-manual').hasAttribute('href'),false);
+ assert.equal($('j-setup').textContent,'');assert.equal($('j-summary').textContent,'');
+ $('language').click();await frame();
+ assert.doesNotMatch(doc.getElementById('experiment-notebook').textContent,/First group/);
+ input('j-class','B');input('j-student','Group 2');input('j-prediction','A different idea');input('j-changed','Body');
+ await $('j-run').onclick();
+ win.dispatchEvent(new win.Event('online'));
+ assert.equal(submissions,0);assert.equal(doc.querySelectorAll('iframe').length,0);
+ assert.match($('cloud-visible').textContent,/not configured/);
 });

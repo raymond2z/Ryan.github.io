@@ -13,13 +13,13 @@ try{const encoded=new URLSearchParams(location.hash.slice(1)).get('setup');if(en
 // A guided lesson is a fresh working design. Keep all named cars and the notebook.
 const lesson=new URLSearchParams(location.search).get('lesson');
 const lessonLang=new URLSearchParams(location.search).get('lang');
-if(!location.hash.startsWith('#setup=') && ['bend','race','nose'].includes(lesson)){
+if(!location.hash.startsWith('#setup=') && ['bend','race','nose','margin'].includes(lesson)){
  const start=DerbyBalance.lesson(),balance=lesson!=='race';
  if(lesson==='nose'){start.geometry.length=155;start.geometry.clearance=18;}
  profile=balance?start.profile:'straight';
  params=balance?start.params:{...P.defaults};
  if(balance){FUI.set(start.geometry);DerbyDynamicsUI.set(start.dynamics);}
- setupName=lesson==='nose'?'Shorter nose':balance?'Bend challenge':'Straight slope challenge';
+ setupName=lesson==='margin'?'The 1 mm challenge':lesson==='nose'?'Shorter nose':balance?'Bend challenge':'Straight slope challenge';
  try{history.replaceState(null,'',location.pathname+(lessonLang?'?lang='+encodeURIComponent(lessonLang):'')+(balance?'#pitch-heading':'#race-activity'));}catch{/* Preserve the lesson hash in local file viewers. */}
 }
 $('setup-name').value=setupName;

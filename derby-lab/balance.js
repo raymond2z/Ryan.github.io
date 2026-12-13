@@ -1,10 +1,11 @@
 (function (root) {
 'use strict';
 const D = root.DerbyDynamics;
-const modelVersion = 'derby-20261213-checked';
+const modelVersion = 'derby-20261213-margin';
 const primaryStep = 0.0002;
 const checkSteps = [0.0004, primaryStep, 0.0001, 0.00005, 0.000025];
-const recheckMm = 1;
+// Recheck close calls on both sides of the 1 mm design target.
+const recheckMm = 2;
 
 function lesson() {
   return {

@@ -92,7 +92,9 @@ function showChanges() {
     }
   }
   if (!pending.length) return;
-  box.append(textNode('p','Preview · '+pending.length+(pending.length === 1 ? ' change' : ' changes')+
+  if(tests.length===2&&window.DerbyChallenge?.keepA(tests[0].entry.setup)){
+    box.append(textNode('p',isCurrent(tests[0])?'This is A. Raise the clearance to try a different B.':'A stays at 14 mm. A new test replaces B.'));
+  }else box.append(textNode('p','Preview · '+pending.length+(pending.length === 1 ? ' change' : ' changes')+
     ' since '+letter(latest())+(tests.length === 2 ? '. A new test will move B to A.' : '.')));
   for (const d of pending) {
     const item = textNode('div',d.label+' '+d.from+' → '+d.to+' ');
@@ -140,7 +142,7 @@ function explain(test) {
       tr.insertCell().textContent=v;
     }
   }
-  checks.append(table,textNode('p','* Playback step. We check five steps for contact or a gap under 1 mm. A negative gap means overlap. The model stops beyond 0.20 mm of overlap. These checks cannot tell us a real car’s chance of success.'));
+  checks.append(table,textNode('p','* Playback step. We check five steps for contact or a gap under 2 mm. A negative gap means overlap. The model stops beyond 0.20 mm of overlap. These checks cannot tell us a real car’s chance of success.'));
   $('pitch-clearance').textContent = point ? 'At '+point.t.toFixed(4)+' s · '+C.evidence(x).where+' (horizontal position).' : 'Location not recorded.';
 }
 
@@ -239,7 +241,7 @@ function compute(setup) {
     }
     if(location.protocol==='file:' || !window.Worker) return local();
     try {
-      const worker=current.worker=new Worker('balance-worker.js?v=20261213b');
+      const worker=current.worker=new Worker('balance-worker.js?v=20261213c');
       worker.onmessage=event=>finish(event.data);
       worker.onerror=event=>{event.preventDefault();local();};
       worker.postMessage(setup);
@@ -251,6 +253,8 @@ async function runTest(prediction) {
   cancelAnimationFrame(designFrame);
   if (isCurrent(latest())) return latest();
   const setup=capture();
+  const keepA=tests.length===2&&window.DerbyChallenge?.keepA(tests[0].entry.setup);
+  if(keepA&&isCurrent(tests[0]))return tests[0];
   const work=compute(setup);
   buttons();
   message('Checking the car along the track…');
@@ -258,6 +262,7 @@ async function runTest(prediction) {
     const data=await work;
     if(!data || DerbyActivity.get()!=='balance' || C.changes(setup,capture()).length)return null;
     const entry=C.balanceEntry(setup,prediction,data.result,B.modelVersion);
+    if(keepA)tests.pop();
     if(latest())entry.changed=C.changeText(latest().entry.setup,setup);
     if(tests.length===2)tests.shift();
     tests.push({run:data.run,entry});

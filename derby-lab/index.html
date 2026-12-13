@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111719"><title>Derby Lab | Pinewood Track Simulator</title><meta name="description" content="Explore car weight, wheels, resistance, and landing settings on your actual Pinewood Derby track."><link rel="stylesheet" href="style.css?v=20261213b"><link rel="stylesheet" href="balance.css?v=20261213"><link rel="stylesheet" href="studio.css?v=20261213b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111719"><title>Derby Lab | Pinewood Track Simulator</title><meta name="description" content="Explore car weight, wheels, resistance, and landing settings on your actual Pinewood Derby track."><link rel="stylesheet" href="style.css?v=20261213c"><link rel="stylesheet" href="balance.css?v=20261213"><link rel="stylesheet" href="studio.css?v=20261213c"><link rel="stylesheet" href="fieldwork.css?v=20261213c"></head>
 <body>
-<header class="topbar"><a href="index.html" class="brand" data-lab-link aria-label="Derby Lab home"><span class="brand-icon">D<span>↗</span></span><span>DERBY<span class="brand-light"> / LAB</span></span></a><span class="top-caption">PINEWOOD PERFORMANCE SIMULATOR</span><span class="version"><i></i>Two track profiles</span>
+<header class="topbar"><a href="start.html" class="brand" data-lab-link aria-label="Derby Lab home"><span class="brand-icon">D<span>↗</span></span><span>DERBY<span class="brand-light"> / LAB</span></span></a><span class="top-caption">PINEWOOD PERFORMANCE SIMULATOR</span><span class="version"><i></i>Two track profiles</span>
  <button class="language-switch" id="language" type="button" lang="zh-Hant">繁中</button></header>
 <main>
  <section class="heading"><div><p class="eyebrow">BUILD. TUNE. RACE.</p><h1>Every gram makes a difference.</h1><p class="subtitle">Tune your car. Explore every acceleration, jump, and landing on this track.</p></div><a class="button secondary" href="student-guide.html" data-lab-link>How to use Derby Lab</a><button id="save" class="button secondary">+ Save as reference</button></section>
@@ -16,7 +16,7 @@
  </section>
  <section id="mission" aria-label="Guided investigation">
    <div id="mission-line"><label for="mission-select">Challenge</label>
-   <select id="mission-select"><option value="free">Free design</option><option value="speed">01 · Wheel resistance</option><option value="bend">02 · Clear the bend</option><option value="nose">03 · Shorter nose</option></select>
+   <select id="mission-select"><option value="free">Free design</option><option value="speed">01 · Wheel resistance</option><option value="bend">02 · Clear the bend</option><option value="nose">03 · Shorter nose</option><option value="margin">04 · The 1 mm challenge</option></select>
    <button type="button" id="mission-start">Load challenge</button></div>
    <div id="mission-progress" hidden>
     <div><span id="mission-step"></span><strong id="mission-task"></strong></div>
@@ -174,7 +174,7 @@
  <footer><span>DERBY / LAB</span><span>Actual geometry × Adjustable physics · Calibrate with real runs</span><a href="https://github.com/raymond2z/Ryan.github.io/blob/main/derby-lab/CHANGELOG.md">Update log</a></footer>
 </main>
 <dialog id="duel" aria-labelledby="duel-title">
- <header><div><p class="eyebrow">A + B</p><h2 id="duel-title">Two cars, one clock</h2></div><div id="duel-tools"><button type="button" class="studio-btn" aria-pressed="false" id="duel-zoom">Close-up</button><button type="button" id="duel-close" class="studio-btn" autofocus>Close ×</button></div></header>
+ <header><div><p class="eyebrow">A + B</p><h2 id="duel-title">Two cars, one clock</h2></div><div id="duel-tools"><button class="language-switch" type="button" data-language-switch>繁中</button><button type="button" class="studio-btn" aria-pressed="false" id="duel-zoom">Close-up</button><button type="button" id="duel-close" class="studio-btn" autofocus>Close ×</button></div></header>
  <p id="duel-note"></p>
  <canvas id="duel-map" aria-label="Two track positions at the same time"></canvas>
  <div class="duel-cars">
@@ -193,13 +193,16 @@
  <p id="duel-result"></p>
  <button type="button" class="studio-btn" id="demo-try" hidden>Try the 14 mm challenge</button>
 </dialog>
-<script src="locale.js?v=20261213b"></script>
-<script src="zh-Hant.js?v=20261213b"></script>
-<script src="replay.js?v=20261213b"></script>
-<script src="car-view.js?v=20261213b"></script>
-<script src="track-data.js?v=20261030-track1"></script><script src="physics.js?v=20261213b"></script><script src="renderer.js?v=20261213b"></script><script src="fit-data.js?v=20261030-track1"></script><script src="track-profiles.js?v=1"></script><script src="model-math.js?v=20261213b"></script><script src="fit.js?v=20261213b"></script><script src="fit-ui.js?v=20261213b"></script><script src="lab-tools.js?v=20261127-profiles"></script><script src="dynamics.js?v=20261213b"></script><script src="../experiment-review/record-core.js?v=20261213"></script>
-<script src="balance.js?v=20261213b"></script>
-<script src="dynamics-ui.js?v=20261213b"></script><script src="app.js?v=20261213b"></script>
-<script src="learning-ui.js?v=20261213b"></script>
-<script src="balance-ui.js?v=20261213b"></script><script src="journal.js?v=20261213b"></script><script src="../experiment-review/sync-core.js?v=1"></script><script src="sync-ui.js?v=20261213b"></script><script src="demo-data.js?v=20261213b"></script><script src="studio.js?v=20261213b"></script></body></html>
+<script src="locale.js?v=20261213c"></script>
+<script src="zh-Hant.js?v=20261213c"></script>
+<script src="replay.js?v=20261213c"></script>
+<script src="car-view.js?v=20261213c"></script>
+<script src="track-data.js?v=20261030-track1"></script><script src="physics.js?v=20261213c"></script><script src="renderer.js?v=20261213c"></script><script src="fit-data.js?v=20261030-track1"></script><script src="track-profiles.js?v=1"></script><script src="model-math.js?v=20261213c"></script><script src="fit.js?v=20261213c"></script><script src="fit-ui.js?v=20261213c"></script><script src="lab-tools.js?v=20261127-profiles"></script><script src="dynamics.js?v=20261213c"></script><script src="../experiment-review/record-core.js?v=20261213c"></script>
+<script src="balance.js?v=20261213c"></script>
+<script src="dynamics-ui.js?v=20261213c"></script><script src="app.js?v=20261213c"></script>
+<script src="learning-ui.js?v=20261213c"></script>
+<script src="balance-ui.js?v=20261213c"></script><script src="../experiment-review/evidence.js?v=20261213c"></script>
+<script src="../experiment-review/report.js?v=20261213c"></script>
+<script src="fieldwork.js?v=20261213c"></script>
+<script src="journal.js?v=20261213c"></script><script src="../experiment-review/sync-core.js?v=20261213c"></script><script src="sync-ui.js?v=20261213c"></script><script src="demo-data.js?v=20261213c"></script><script src="studio.js?v=20261213c"></script></body></html>
 

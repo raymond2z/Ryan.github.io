@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153c43">
+<title>Derby Lab · Teaching kit</title>
+<link rel="stylesheet" href="lesson.css?v=20261213c">
+</head>
+<body>
+<header>
+ <a class="logo" href="start.html" data-lab-link><b>D</b> DERBY / LAB</a>
+ <nav>
+  <a href="student-guide.html" data-lab-link data-zh="學生指南">Guide</a>
+  <a href="../experiment-review/index.html" data-lab-link data-zh="全班儀表板">Dashboard</a>
+  <button type="button" id="language" lang="zh-Hant">繁中</button>
+ </nav>
+</header>
+<main>
+ <div class="heading">
+  <div><small data-zh="小四工程探究　／　80 分鐘">GRADE 4 ENGINEERING　/　80 MIN</small>
+  <h1 data-zh="小車過彎挑戰">Clear the bend</h1></div>
+  <button type="button" id="print" data-zh="列印本頁／PDF">Print this page / PDF</button>
+ </div>
+ <nav class="sections">
+  <a href="#plan" data-zh="教學流程">Lesson plan</a>
+  <a href="#sheet" data-zh="學生工作紙">Worksheet</a>
+  <a href="#rubric" data-zh="評量規準">Rubric</a>
+  <a href="#practice" data-zh="校準練習">Calibration practice</a>
+ </nav>
+ <div class="handouts" data-verbatim>
+  <span> A4　/　PDF </span>
+  <a href="output/pdf/worksheet.pdf" data-copy="en" target="_blank" rel="noopener">Student worksheet · 1 page</a>
+  <a href="output/pdf/lesson-pack.pdf" data-copy="en" target="_blank" rel="noopener">Teacher plan &amp; rubric · 2 pages</a>
+  <a href="output/pdf/worksheet-zh-Hant.pdf" data-copy="zh-Hant" target="_blank" rel="noopener">學生工作紙 · 1 頁</a>
+  <a href="output/pdf/lesson-pack-zh-Hant.pdf" data-copy="zh-Hant" target="_blank" rel="noopener">教師教案與評量 · 2 頁</a>
+ </div>
+ <article id="plan">
+  <h2 data-zh="車底升高 4 mm，過彎會有何不同？">What can a 4 mm lift change?</h2>
+  <p class="lead" data-zh="學生先預測車頭運動，再只改一個變量，比較模擬和觀察，最後以數字或附註圖支持設計選擇。">Students predict how the nose will move, change one variable, compare the model with observations and defend a design with a number or a labelled sketch.</p>
+  <div class="two">
+   <div><h3 data-zh="課前準備">Before class</h3>
+   <p data-zh="每組 2 至 3 人，共用一部裝置、一把尺和一張工作紙。預先開啟雙車示範。分配設計員、放車員和記錄員，第二次測試時輪換。用組別代號。">Give each team of two or three a device, ruler and worksheet. Open the two-car demo. Assign a designer, starter and recorder. Rotate roles for test B. Use group codes.</p></div>
+   <div><h3 data-zh="選擇驗證方式">Choose the check</h3>
+   <p data-zh="如有相符的小車及賽道，準備兩個車身設定，標記同一放車線。沒有器材時用紙畫側視圖，清楚標記推斷，實測欄留空。">With a matching track and car, prepare two body settings and mark a release line. Without equipment, draw a side view on paper. Label inferences and leave real measurements blank.</p></div>
+  </div>
+  <div class="timeline">
+   <section><b>00–10</b><div><h3 data-zh="先預測，再播放">Predict before playing</h3>
+    <p data-zh="比較兩幅平地側視圖。請學生指向可能先碰軌的位置，畫箭頭表示前輪離開路面時車頭可能怎樣轉動。收集預測再播放。">Compare the two side views on flat ground. Point to the part that might touch first. Draw an arrow showing how the nose might turn if the front wheels lift. Collect predictions before playing.</p>
+    <a href="start.html" data-lab-link data-zh="開啟預測題 →">Open the prediction →</a></div></section>
+   <section><b>10–30</b><div><h3 data-zh="只改離地高度">Change clearance only</h3>
+    <p data-zh="用原裝賽道、40 mm 輪徑、100 mm 軸距、140 mm 車長，靜止放車。先試 14 mm，再試 18 mm。暫停在最小間隙，指出部件、表面和位置。儲存兩次測試。">Use the original track, 40 mm wheels, 100 mm wheelbase and 140 mm body. Start from rest. Test 14 mm, then 18 mm. Pause at the smallest gap. Name the part, surface and position. Save both tests.</p>
+    <a href="index.html?lesson=bend#pitch-heading" data-lab-link data-zh="02　過彎挑戰 →">02　Clear the bend →</a></div></section>
+   <section><b>30–50</b><div><h3 data-zh="再設計一次">Try another design</h3>
+    <p data-zh="固定離地 18 mm 和軸距 100 mm，把車長由 155 mm 縮至 140 mm。車頭伸出前軸的部分有何改變？進階組可改做 1 mm 挑戰，由 14 mm 起步，只改離地高度，上限 19 mm。">Keep clearance at 18 mm and wheelbase at 100 mm. Shorten the body from 155 mm to 140 mm. What changes in front of the axle? For an extra challenge, start at 14 mm and change only clearance. Stay within 19 mm and leave a 1 mm gap.</p>
+    <a href="index.html?lesson=nose#pitch-heading" data-lab-link data-zh="03　縮短車頭 →">03　Shorter nose →</a>
+    <a href="index.html?lesson=margin#pitch-heading" data-lab-link data-zh="04　1 mm 挑戰 →">04　1 mm challenge →</a></div></section>
+   <section><b>50–70</b><div><h3 data-zh="用實車或紙模型檢查">Check the model</h3>
+    <p data-zh="每款車在同一車道、同一起點不用手推放車三次。逐次記錄有否碰軌和位置，結果不同也要記錄。如用紙模型，畫 20 mm 半徑的輪和離地 18 mm 的車底。軸心到車底還有多少空間？">Release each design three times in the same lane from the same mark without a push. Keep every result, including disagreements. Record whether and where the body touches. On paper, draw a 20 mm wheel radius and an underside 18 mm above the road. How far is the axle centre above it?</p></div></section>
+   <section><b>70–80</b><div><h3 data-zh="選擇設計並收集證據">Decide and collect</h3>
+    <p data-zh="請每位學生用一句話或附註圖，指出支持選擇的證據和下次應檢查的項目。儲存觀察和最終選擇，下載報告及 JSON。教師匯入 JSON，篩選缺少解釋或實測與模型不符的組別。">Ask each child for a claim, one piece of evidence and a next check in words or a labelled drawing. Save observations and a final choice. Download the report and JSON. Import the JSON files and review teams with missing explanations or unexpected results.</p>
+    <a href="../experiment-review/index.html" data-lab-link data-zh="全班儀表板 →">Class dashboard →</a></div></section>
+  </div>
+  <aside>
+   <h3 data-zh="教師參考　／　先聽學生的預測">Teacher key　/　Ask for predictions first</h3>
+   <p data-zh="預設模型中，14 mm 車頭約於 1.611 m 碰到中央導軌。18 mm 能通過，在約 1.615 m 最小間隙為 0.926 mm。離地 18.5 mm 時為 1.426 mm，符合 1 mm 挑戰。結果會隨模擬時間步長改變，接近零時要重查。">In the default model, the 14 mm nose touches the centre guide near 1.611 m. At 18 mm it clears by 0.926 mm near 1.615 m. At 18.5 mm the gap is 1.426 mm, meeting the 1 mm goal. Small gaps can change with the simulation time step. Recheck close calls.</p>
+   <p data-zh="紙模型答案為 20 − 18 = 2 mm。軸孔半徑和外壁也要有位置。指出平地的離地高度與過彎時最小間隙的分別。需要支援時提供句式「我選 ___，因為在 ___ 看見 ___。」">The paper check gives 20 − 18 = 2 mm. Allow for the hole radius and surrounding wall. Contrast clearance on flat ground with the gap at the bend. Offer the sentence frame “I chose ___ because I saw ___ at ___.”</p>
+  </aside>
+ </article>
+ <article id="sheet" hidden>
+  <h2 data-zh="我的工程工作紙">My engineering worksheet</h2>
+  <p class="line" data-zh="班別 __________　組別 __________　日期 __________">Class __________　Team __________　Date __________</p>
+  <h3 data-zh="1　預測位置">1　Predict the contact point</h3>
+  <p data-zh="原裝賽道，輪徑 40 mm、軸距 100 mm、車長 140 mm。只改離地高度。哪輛車會碰軌？在何處？為甚麼？">Original track, 40 mm wheels, 100 mm wheelbase, 140 mm body. Only clearance changes. Which body will touch the guide? Where? Why?</p>
+  <div class="write"></div>
+  <h3 data-zh="2　記下模擬結果">2　Record the simulation</h3>
+  <table><thead><tr><th data-zh="設計">Design</th><th data-zh="碰軌、通過或太接近？">Contact, clear or too close?</th><th data-zh="最小間隙（mm）">Min. gap (mm)</th><th data-zh="哪個部位？位置（m）">Part and position (m)</th></tr></thead>
+   <tbody><tr><th>A · 14 mm</th><td></td><td></td><td></td></tr><tr><th>B · 18 mm</th><td></td><td></td><td></td></tr></tbody>
+  </table>
+  <h3 data-zh="3　實車驗證或紙上檢查">3　Check the car or draw a paper model</h3>
+  <p data-zh="每次寫下有否碰軌和位置。沒有實車請留空，改畫車輪和車底，標示軸心距車底的高度。">Write “clear” or “contact” and where. Without a car, leave the table blank. Sketch the wheel and body below and label the distance from axle centre to underside.</p>
+  <table><thead><tr><th data-zh="實車">Real car</th><th data-zh="第 1 次">Release 1</th><th data-zh="第 2 次">Release 2</th><th data-zh="第 3 次">Release 3</th></tr></thead>
+   <tbody><tr><th>A · 14 mm</th><td></td><td></td><td></td></tr><tr><th>B · 18 mm</th><td></td><td></td><td></td></tr></tbody>
+  </table>
+  <div class="sketch"></div>
+  <h3 data-zh="4　根據證據選擇設計">4　Use evidence to choose a design</h3>
+  <p data-zh="我選 ______，因為 ______。實測或紙上檢查與模擬是否相符？有甚麼還未能確定？">I chose ______ because ______. Did the check agree with the simulation? What is still uncertain?</p>
+  <div class="write"></div>
+  <h3 data-zh="5　下一次會怎樣改？">5　What would you change next?</h3>
+  <p data-zh="只改一項。寫出預期會發生的事、如何驗證，以及會保持不變的兩項設定。">Change one thing. Predict the result, explain how you would check it and name two things to keep the same.</p>
+  <div class="write"></div>
+ </article>
+ <article id="rubric" hidden>
+  <h2 data-zh="工程探究評量">Engineering rubric</h2>
+  <p class="lead" data-zh="教師綜合學生的口述、附註圖、工作紙和已儲存記錄，每項給 0、1 或 2 分，共 8 分。徽章只記錄進度。">Use the child’s spoken explanation, sketch, worksheet and saved tests. Award 0, 1 or 2 points per row, up to 8. Badges show progress only.</p>
+  <p class="line" data-zh="班別 __________　組別 __________　日期 __________">Class __________　Team __________　Date __________</p>
+  <div class="rubric">
+   <div class="key"><b data-zh="評量項目">Criterion</b><b data-zh="2　有力證據">2　Strong evidence</b><b data-zh="1　部分證據">1　Partial evidence</b><b data-zh="0　尚待展示">0　Not yet shown</b></div>
+   <section>
+    <h3 data-zh="預測與公平測試">Prediction &amp; fair test</h3>
+    <p data-zh="先預測結果，只改一項，說出兩項保持不變的設定。">Predicts before testing, changes one variable and names two controls.</p>
+    <p data-zh="有預測或指出改動，但沒有說清楚保持不變的設定。">Gives a prediction or change but leaves controls unclear.</p>
+    <p data-zh="未作可檢驗的預測，也未指出改動。">Offers no testable prediction or identifiable change.</p>
+   </section>
+   <section>
+    <h3 data-zh="量度與記錄">Measurement &amp; records</h3>
+    <p data-zh="記下兩個模擬結果和單位，另列三次實測或有尺寸的紙模型。">Records both results with units and separates three real trials or a measured sketch from the simulation.</p>
+    <p data-zh="有部分結果，但缺少單位、重複測試或紙模型尺寸。">Records some results with missing units, repeats or sketch dimensions.</p>
+    <p data-zh="沒有可核對的觀察或尺寸。">Provides no checkable observation or dimension.</p>
+   </section>
+   <section>
+    <h3 data-zh="推理與限制">Reasoning &amp; limits</h3>
+    <p data-zh="以數字或位置支持選擇，解釋一項模型限制或不一致之處。">Uses a number or location to justify a choice and explains a limitation or disagreement.</p>
+    <p data-zh="提出選擇和結果，但沒有解釋兩者的關係或不確定之處。">Names a choice and result without explaining the link or uncertainty.</p>
+    <p data-zh="沒有提出選擇，或沒有相關證據。">Gives no choice or relevant evidence.</p>
+   </section>
+   <section>
+    <h3 data-zh="改良與驗證">Iteration &amp; verification</h3>
+    <p data-zh="再試一次受控改動，對照目標並指出下一步要驗證甚麼。">Tests one revision, compares it with a goal and names the next check.</p>
+    <p data-zh="提出改動或重試，但未和明確目標比較。">Proposes or tries a change without comparing it with a clear goal.</p>
+    <p data-zh="未提出改動或驗證方法。">Offers no revision or way to check it.</p>
+   </section>
+  </div>
+  <h3 data-zh="總分 ______ / 8　　已有的證據與下一步">Score ______ / 8　　Evidence and next step</h3>
+  <div class="write"></div>
+  <aside>
+   <h3 data-zh="評閱提示">Review prompts</h3>
+   <p data-zh="實測與模型不同也可獲滿分。請學生指出何時、何處有差異，並建議重做方法。沒有實車時以有尺寸的紙模型評量，請學生說明紙模型不能證明的事。">A disagreement can earn full marks. Ask where it happened and how the team could repeat the check. Accept a dimensioned paper drawing when no car is available. Ask what the drawing cannot establish.</p>
+   <a href="../experiment-review/index.html?practice=1" data-lab-link data-zh="使用虛構的練習班試評 →">Try the rubric with a fictional class →</a>
+  </aside>
+ </article>
+ <article id="practice" hidden>
+  <h2 data-zh="第三次計時能驗證新預測嗎？">Does the third run support the new prediction?</h2>
+  <p class="lead" data-zh="這是獨立練習。以下實測時間均為虛構，改動不會寫入筆記或全班數據。">Practice only. These times are fictional. Changes stay out of student notebooks and class results.</p>
+  <div class="two">
+   <div><h3 data-zh="01　固定設定">01　Keep the setup fixed</h3>
+    <p data-zh="使用競速實驗室預設車，83 g、輪徑 30 mm、滾動阻力係數 0.012。直線斜坡水平距離 1.8 m，下降約 0.700 m。從靜止出發。">Use the standard Race Lab car with mass 83 g, wheel diameter 30 mm and rolling resistance coefficient 0.012. Start from rest on a straight slope with 1.8 m horizontal span and about 0.700 m drop.</p></div>
+   <div><h3 data-zh="02　保留一次驗證">02　Set one run aside</h3>
+    <p data-zh="用第 1、2 次平均值估算滾動阻力係數，其他數值保持不變。只用第 3 次比較新舊預測的絕對誤差。數值越小越接近。">Fit rolling resistance to the mean of releases 1 and 2. Hold everything else fixed. Use release 3 only to check the absolute error of each prediction. Smaller errors are closer.</p></div>
+  </div>
+  <form id="calibration" novalidate>
+   <div class="inputs">
+    <label><span data-zh="第 1 次（秒）">Release 1 (s)</span><input type="number" required min="0.001" max="3600" step="any" inputmode="decimal" id="time-1" value="1.142"></label>
+    <label><span data-zh="第 2 次（秒）">Release 2 (s)</span><input type="number" required min="0.001" max="3600" step="any" inputmode="decimal" id="time-2" value="1.152"></label>
+    <label><span data-zh="第 3 次驗證（秒）">Release 3 check (s)</span><input type="number" required min="0.001" max="3600" step="any" inputmode="decimal" id="time-3" value="1.150"></label>
+   </div>
+   <button id="check" type="submit" data-zh="檢查預測">Check predictions</button>
+   <button id="reset" type="button" data-zh="還原例子">Reset example</button>
+  </form>
+  <div id="answer" role="status" data-verbatim></div>
+  <aside>
+   <h3 data-zh="試試只改第 3 次">Try changing only release 3</h3>
+   <p data-zh="輸入 1.103 秒再檢查。哪個預測較接近？為甚麼估算的阻力不變？阻力數值也可能包含放車、對位或計時造成的差異。需要更多次實驗才能判斷。">Enter 1.103 s and check again. Which prediction is closer? Why did the resistance estimate stay the same? The estimate can also reflect differences in release, alignment or timing. Repeat with more runs before drawing conclusions.</p>
+   <p data-zh="進行實測時，從相同起點放車，用同一參考點通過終點。確認賽道、車輛、放車及計時區間相符後，才在原有競速測試的「筆記／選擇」加入實測數字。">For a real trial, release from the same start and use the same car reference point at the finish. Confirm that the car, track, release and timing interval match. Add measured times to the saved Race Lab test under “Notes / select”.</p>
+   <a href="index.html?lesson=race#race-activity" data-lab-link data-zh="前往競速實驗室 →">Open Race Lab →</a>
+  </aside>
+ </article>
+</main>
+<script src="locale.js?v=20261213c"></script>
+<script src="track-data.js?v=20261030-track1"></script>
+<script src="fit-data.js?v=20261030-track1"></script>
+<script src="track-profiles.js?v=1"></script>
+<script src="physics.js?v=20261213c"></script>
+<script src="../experiment-review/record-core.js?v=20261213c"></script>
+<script src="../experiment-review/evidence.js?v=20261213c"></script>
+<script src="lesson.js?v=20261213c"></script>
+</body></html>

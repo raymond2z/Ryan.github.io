@@ -1,1 +1,53 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment Review · Teacher</title><link rel="stylesheet" href="style.css?v=20261213b"><main><header><button type="button" id="language">繁中</button><span class="eyebrow">CLASSROOM / EXPERIMENTS</span><h1>See the thinking<br>behind each design.</h1><p>Teacher review · Import student records, compare progress, and inspect final decisions.</p></header><section><h2>Collect your class</h2><p>Select the JSON files students handed in. Files are processed on this device and are not uploaded. Keep the original files; this view clears when you close it.</p><label class="button">Import student records<input id="files" type="file" accept=".json,application/json" multiple></label><button id="csv">Export class summary CSV</button><a href="setup.html">Set up Google Sheets collection ↗</a><p id="status" role="status" data-verbatim aria-live="polite">No records imported.</p></section><div class="filters"><label>Filter class or student<input id="filter" placeholder="e.g. P4A or 07"></label><label><input type="checkbox" id="needs-note"> Show pairs missing an explanation</label><p id="count"></p></div><section class="scroll"><table><thead><tr><th>Class / student</th><th>Tests</th><th>Designs</th><th>Best grounded race</th><th>Balance pairs</th><th>Final selection</th><th>Review</th></tr></thead><tbody id="rows" data-verbatim></tbody></table></section><section id="detail" data-verbatim hidden><h2 id="title"></h2><p id="reason"></p><p id="read-tip">Race and Balance timings use different models. Compare within one model and matching track / launch conditions. Counts describe activity, not attainment.</p><div id="pairs"></div><div id="history"></div></section><footer>Record → Compare → Explain · <a data-lab-link href="../derby-lab/index.html">Open Derby Lab</a></footer></main><script src="record-core.js?v=20261213"></script><script src="../derby-lab/locale.js?v=20261213b"></script><script src="../derby-lab/zh-Hant.js?v=20261213b"></script><script src="review.js?v=20261213b"></script></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class dashboard · Derby Lab</title>
+<link rel="stylesheet" href="style.css?v=20261213c">
+</head><body><main>
+<nav class="teacher-nav">
+ <a data-lab-link href="../derby-lab/start.html" class="home"><i>D</i> DERBY / LAB</a>
+ <a data-lab-link href="../derby-lab/lesson.html">Lesson &amp; rubric</a>
+ <button type="button" id="language" lang="zh-Hant">繁中</button>
+</nav>
+<header class="dash-header">
+ <div><span class="eyebrow">TEACHER / REVIEW</span><h1>Class dashboard</h1>
+ <p>Compare designs, check real trials and find groups that need a follow-up.</p></div>
+ <button type="button" class="outline" id="demo-class" data-verbatim>Explore sample class</button>
+</header>
+<section class="import-bar">
+ <div><label class="button import-button" for="files">Import student records<input id="files" type="file" accept=".json,application/json" multiple></label>
+ <button id="csv" class="outline" disabled>Export class summary CSV</button>
+ <button id="measurements" class="outline" disabled>Export measurements CSV</button></div>
+ <div><p id="status" role="status" data-verbatim aria-live="polite">No records imported.</p>
+ <small>Open JSON files locally. Keep the originals. This page clears when closed.</small></div>
+</section>
+<p class="practice-banner" id="practice-note" hidden>Practice only. All groups, release times and real-car observations here are fictional. Your imported class stays separate.</p>
+<div class="filters">
+ <label><span>Filter class or student</span><input id="filter" type="search" placeholder="e.g. P4A or 07"></label>
+ <label><span>Focus</span><select id="focus"><option value="">All sessions</option><option value="physical">Real-car data</option><option value="review">Check model vs. trials</option><option value="final">Missing final design</option><option value="fit">Calibration recorded</option></select></label>
+ <label class="check-filter"><input type="checkbox" id="needs-note"> Show pairs missing an explanation</label>
+ <button type="button" id="reset-filter" class="outline">Reset filters</button>
+</div>
+<section id="dashboard" data-verbatim aria-label="Class overview"></section>
+<div class="list-heading"><h2>Experiment records</h2><p id="count" data-verbatim></p></div>
+<section class="scroll">
+ <table><thead><tr><th>Class / student</th><th>Tests</th><th>Designs</th><th>Best grounded race</th><th>Balance pairs</th><th>Real car</th><th>Final selection</th><th>Review</th></tr></thead><tbody id="rows" data-verbatim></tbody></table>
+ <p id="empty-table" data-verbatim></p>
+</section>
+<section id="detail" data-verbatim hidden>
+ <div class="list-heading"><h2 id="title"></h2><button type="button" id="student-report">View report</button></div>
+ <p id="reason"></p><p id="read-tip"></p><div id="pairs"></div><div id="history"></div>
+</section>
+<footer>
+ <a data-lab-link href="../derby-lab/index.html">Open Derby Lab</a> ·
+ <a data-lab-link href="setup.html">Set up Google Sheets collection ↗</a>
+</footer>
+</main>
+<script src="record-core.js?v=20261213c"></script>
+<script src="../derby-lab/locale.js?v=20261213c"></script>
+<script src="../derby-lab/zh-Hant.js?v=20261213c"></script>
+<script src="evidence.js?v=20261213c"></script>
+<script src="report.js?v=20261213c"></script>
+<script src="practice.js?v=20261213c"></script>
+<script src="review.js?v=20261213c"></script>
+</body></html>

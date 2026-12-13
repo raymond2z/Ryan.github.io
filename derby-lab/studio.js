@@ -57,10 +57,15 @@ function openPair(data,demo=false){
   if(data.length!==2)return;
   pair=data;
   $('demo-try').hidden=!demo;
-  $('duel-title').textContent=demo?pick('Demo · Same bend, two heights','示範 · 同一個彎，兩種高度'):pick('Two cars, one clock','兩輛車，同時出發');
   DerbyDynamicsUI.stop();
   runs=pair.map(t=>t.run);
   duration=Math.max(...runs.map(r=>r.time));
+  labelPair();
+  zoom(false);if(!dialog.open)dialog.showModal();seek(0);
+  if(duration&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('duel-play').click();
+}
+function labelPair(){
+  $('duel-title').textContent=!$('demo-try').hidden?pick('Demo · Same bend, two heights','示範 · 同一個彎，兩種高度'):pick('Two cars, one clock','兩輛車，同時出發');
   const changes=C.changes(pair[0].entry.setup,pair[1].entry.setup);
   $('duel-note').textContent=changes.map(d=>word(d.label)+' '+word(d.from)+' → '+word(d.to)).join(' · ');
   $('duel-result').textContent=(changes.some(d=>['profile','params.tilt'].includes(d.key))?
@@ -77,9 +82,14 @@ function openPair(data,demo=false){
     if(event&&!r.collision)mark.append(' '+(r.minGap*1000).toFixed(2)+'\u00a0mm');
     mark.onclick=()=>{if(event){zoom(true);seek(event.t);}};
   });
-  zoom(false);if(!dialog.open)dialog.showModal();seek(0);
-  if(duration&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('duel-play').click();
 }
+window.addEventListener('derby-language',()=>{
+  if(!dialog.open||pair.length!==2)return;
+  labelPair();
+  if(frame===null)pause();
+  else $('duel-play').textContent=pick('Ⅱ Pause','Ⅱ 暫停');
+  draw();
+});
 let demoPair;
 $('demo-watch').onclick=()=>{
   try{
@@ -98,7 +108,7 @@ new ResizeObserver(draw).observe($('duel-map'));
 // snapshots. No scores are granted for just pressing the action button.
 const selection=$('mission-select'),action=$('mission-action');
 const {lesson}=DerbyLocale;
-let mission=lesson==='race'?'speed':['bend','nose'].includes(lesson)?lesson:'free';
+let mission=lesson==='race'?'speed':['bend','nose','margin'].includes(lesson)?lesson:'free';
 let completedRace=false,savedKey='',loading=false;
 const modeOf=id=>id==='speed'?'race':'balance';
 const scroll=id=>$(id).scrollIntoView({block:'center'});
@@ -126,6 +136,34 @@ function raceGuide(){
   if(!completedRace)return step(3,pick('Run both cars and compare the finish times.','讓兩車同時出發，比較完賽時間。'),pick('Go to race','前往競速'),()=>go('play'));
   step(4,pick('Which car arrived first? Record the difference.','哪輛車先到？記下時間差。'),pick('Notebook','實驗筆記'),()=>go('j-prediction'));
 }
+// Keep the original 14 mm baseline across successive engineering attempts.
+window.DerbyChallenge={keepA:a=>mission==='margin'&&selection.value===mission&&
+  !C.changes(a,DerbyBalance.lesson()).length};
+function marginGuide(entries,now,start){
+  const E=DerbyEvidence;
+  const changes=C.changes(start,now);
+  const adjust=()=>go('drag-clearance');
+  if(entries.length===2&&E.marginPair(entries[0],entries[1])){
+    if(savedKey===entries[1].id&&DerbyJournal.explained(entries[1].id))return step(4,pick('All five checks met the 1 mm goal. Review the evidence in your report.','五次複核都達成 1 mm 目標，到報告查看證據。'),pick('View report','查看報告'),()=>$('j-report').click());
+    if($('pair-observation').value.trim())return step(3,pick('Save both tests to earn the design badge.','儲存兩次測試，取得設計徽章。'),pick('Go to save','前往儲存'),()=>scroll('save-pair'));
+    return step(3,pick('All five checks passed. Explain how much space B had at the tightest point.','五次複核都達標。寫下 B 車在最窄處還有多少空隙。'),pick('Explain','寫下解釋'),()=>go('pair-observation'));
+  }
+  if(changes.some(c=>c.key!=='geometry.clearance')){
+    return step(2,pick('Only change ground clearance. Restore the other settings.','只改離地高度，請還原其他設定。'),pick('Restore','還原'),()=>{
+      start.geometry.clearance=now.geometry.clearance;
+      DerbyExperiment.restore({...start,options:now.options});
+    });
+  }
+  const last=entries[1];
+  if(last&&!C.changes(last.setup,now).length){
+    const gap=Math.min(...last.result.checks.map(c=>c.minimumClearanceMm));
+    const outcome=last.result.verdict==='clear'?pick('Smallest checked gap ','複核最小間隙 ')+gap.toFixed(3)+' mm. ':pick('No clear pass. ','未能順利通過。');
+    return step(2,outcome+pick('Try B again. Leave ≥ 1 mm with clearance ≤ 19 mm. A stays fixed.','再試 B 車，間隙至少 1 mm，離地最多 19 mm。A 車保留。'),pick('Adjust B','調整 B 車'),adjust);
+  }
+  if(now.geometry.clearance<=14||now.geometry.clearance>19)
+    return step(2,pick('Raise only the body. Stay at or below 19 mm and leave a 1 mm gap.','只提高車底。離地最多 19 mm，間隙至少 1 mm。'),pick('Adjust B','調整 B 車'),adjust);
+  return step(2,pick('Will B finish with at least 1 mm to spare? Predict, then test.','B 車完賽時能全程留有 1 mm 間隙嗎？先預測，再測試。'),pick('Predict','寫下預測'),()=>go('test-idea'));
+}
 function balanceGuide(){
   const entries=DerbyTests.pair().map(t=>t.entry),nose=mission==='nose';
   const start=DerbyBalance.lesson(),target=DerbyBalance.lesson();
@@ -135,9 +173,11 @@ function balanceGuide(){
   const now=DerbyExperiment.capture();
   if(!entries.length){
     if(C.changes(start,now).length)return step(1,pick('Return to the starting car to make a fair test.','先回到起始設定，再進行公平測試。'),pick('Reset A','還原 A 車'),load);
+    if(mission==='margin')return step(1,pick('Test A at 14 mm. Can B leave a 1 mm gap with clearance ≤ 19 mm?','先試 14 mm 的 A 車。B 車離地最多 19 mm，能留出 1 mm 間隙嗎？'),pick('Predict','寫下預測'),()=>go('test-idea'));
     return step(1,nose?pick('Predict what a 155 mm body will do. Test A.','車長 155 mm，車頭會碰軌嗎？先預測，再測試 A。'):
       pick('Predict what happens at 14 mm. Run test A.','離地 14 mm 會碰軌嗎？先預測，再測試 A。'),pick('Predict','寫下預測'),()=>go('test-idea'));
   }
+  if(mission==='margin'&&match(entries[0],start))return marginGuide(entries,now,start);
   if(!match(entries[0],start)||entries.length===2&&!match(entries[1],target)){
     return step(2,pick('These cars use other settings. Save your work before restarting.','這組車輛使用了其他設定，重新開始前可先儲存。'),pick('Start over','重新開始'),load);
   }
@@ -198,7 +238,11 @@ window.addEventListener('derby-test-view',guide);
 window.addEventListener('derby-pair-saved',()=>{savedKey=DerbyTests.pair()[1]?.entry.id;guide();});
 window.addEventListener('derby-notebook-cleared',()=>{savedKey='';mission=selection.value='free';guide();});
 $('pair-observation').addEventListener('input',()=>{savedKey='';guide();});
-window.addEventListener('derby-language',guide);
+window.addEventListener('derby-notebook-saved',guide);
+window.addEventListener('derby-language',()=>{
+  document.title=pick('Derby Lab | Pinewood Track Simulator','Derby Lab | 小車賽道模擬器');
+  guide();
+});
 const guideLink=document.querySelector('a[href="student-guide.html"]');
 const notebookLink=document.querySelector('a[href="#experiment-notebook"]');
 guideLink.textContent='Guide';notebookLink.textContent='Notebook';

@@ -1,0 +1,88 @@
+/* Measurements, achievement feedback and language controls. */
+#language,.language-switch {font-size:13px;color:#b4cfda;letter-spacing:0;font-weight:550;background:transparent;border-color:#425766}
+#duel-tools .language-switch {padding-inline:9px}
+.test-feedback {min-width:0}
+#j-detail {border-top:1px solid var(--edge);margin-top:18px;padding-top:12px}
+#j-detail h3,.field-progress h3 {font-size:19px;font-weight:650;margin:4px 0}
+.field-card,.field-progress {padding:16px 18px;border:1px solid #365562;border-radius:12px;background:#10232d;margin:16px auto}
+.field-progress>div:first-child {display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#experiment-notebook #j-report,#experiment-notebook #j-note {background:#cafa79;color:#122214;border-color:transparent;margin:0}
+#experiment-notebook #j-report:disabled {color:#9ab5bf;background:#2a404b;opacity:1}
+#experiment-notebook #j-note {margin:0 0 18px}
+#badges {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+#badges>div {display:grid;grid-template-columns:auto 1fr;gap:8px;align-content:start;align-items:center;border:1px solid #35505c;padding:12px 13px;border-radius:10px;color:#c0d3da;background:#172f3a}
+#badges>div.earned {color:var(--lime);background:#243e30;border-color:#5c814a}
+#badges b {font-size:14px}
+#badges span {font-size:16px;line-height:1.1}
+#experiment-notebook #badges small {grid-column:1/-1;color:#bfd0d8;font-size:13px;line-height:1.5}
+#experiment-notebook :is(#report-help,#timed-help,#field-feedback p) {font-size:14px;color:#bed3dd;margin:8px 0}
+#timed-check .field-times,.field-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#experiment-notebook .field-times label {color:#c4d9df;font-weight:550}
+#experiment-notebook .field-times input {font-size:16px;color:#f4fcff;background:#0d1921;border-color:#476572}
+#experiment-notebook .timing-confirm {display:flex;align-items:center;gap:10px;line-height:1.5;cursor:pointer}
+#experiment-notebook #j-matched {width:18px;flex:none;height:18px;accent-color:var(--lime)}
+.field-totals>div {padding:12px;background:#1b3542;color:#acd0dc;border-radius:9px}
+.field-totals>div:last-child {color:#cfef9d;background:#233c32}
+.field-totals span,.field-totals strong {display:block}
+.field-totals span {font-size:13px}
+.field-totals strong {font-size:clamp(17px,2vw,25px);margin-top:6px;letter-spacing:-.02em}
+#experiment-notebook #field-feedback .field-warn {color:#ffd084}
+#field-feedback h4 {font-size:16px;color:var(--lime);margin:12px 0 2px}
+#experiment-notebook #try-fit {margin:6px 0 0;color:#a9ebff;background:#204659}
+#real-check {padding:14px 18px;border:1px solid #426475;border-radius:10px}
+#real-check summary {color:#abe2fe;cursor:pointer;font-weight:630}
+#experiment-notebook :is(#j-pair-list,#field-feedback,.field-progress,#j-summary,#j-setup) {overflow-wrap:anywhere}
+#experiment-notebook #j-pair-list p span {display:block}
+#experiment-notebook #j-pair-list details {margin:8px 0}
+@media (max-width:940px){#badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){
+ #experiment-notebook.journal{padding:14px 12px}
+ .field-card,.field-progress,#real-check{padding:12px}
+ #timed-check .field-times,.field-totals{gap:6px}
+ .field-totals>div{padding:9px 6px}
+ .field-totals span,#experiment-notebook .field-times label{font-size:12px}
+ .field-totals strong {font-size:15px}
+ #experiment-notebook .field-times input {padding:9px 4px}
+ #badges{gap:7px}
+ #badges>div{padding:10px 8px;gap:6px}
+ #badges b {font-size:13px}
+ #experiment-notebook #badges small{font-size:12px}
+ #duel header {flex-wrap:wrap;gap:6px}
+ #duel-tools {margin-left:auto}
+ #duel-tools button,#duel-tools .language-switch {font-size:12px;padding:6px 8px;min-height:34px}
+ #duel header .eyebrow {display:none}
+ #duel h2 {font-size:17px}
+ .field-progress h3{font-size:16px}
+}
+@media(max-width:400px){
+ #badges{grid-template-columns:1fr}
+ #badges>div{grid-template-columns:auto 1fr}
+ #experiment-notebook #badges small{grid-column:2}
+ #timed-check .field-totals {grid-template-columns:1fr}
+ .field-totals>div{display:flex;justify-content:space-between;align-items:center}
+ .field-totals strong{margin:0}
+ #duel header{display:grid;grid-template-columns:1fr}
+ #duel-tools{margin-left:0;width:100%}
+ #duel-tools .language-switch {margin-right:auto}
+ #balance-activity .section-head {gap:6px}
+ #pitch-heading{font-size:17px}
+}
+@media(max-width:365px){#mission-line label{display:none}#mission-line select{min-width:0}#mission-select{font-size:13px}#mission-task{overflow-wrap:anywhere}}
+#experiment-notebook #j-note-status {color:var(--lime);font-size:14px;margin:0 0 18px}
+#experiment-notebook #j-note-status:empty {display:none}
+#j-detail {scroll-margin-top:66px}
+#j-title:focus {outline:none}
+@media(max-width:695px){
+ #experiment-notebook .journal-scroll {overflow:visible}
+ #experiment-notebook .journal-scroll table,#j-rows {display:block;min-width:0;width:100%}
+ #experiment-notebook .journal-scroll thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #j-rows tr {display:grid;grid-template-columns:.72fr 1.25fr 1.32fr 1fr;gap:10px 5px;padding:13px 11px;background:#10232d;border:1px solid #375769;border-radius:12px;margin-top:12px}
+ #experiment-notebook #j-rows tr td {padding:0;border:0;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+ #j-rows td[data-heading]:before {content:attr(data-heading);display:block;font-size:12px;color:#aac8d7;margin-bottom:4px}
+ #j-rows tr td:last-child {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #experiment-notebook #j-rows button {width:100%;min-width:0;padding:8px 3px;margin:0;font-size:13px;overflow-wrap:anywhere}
+ #experiment-notebook #j-rows button:first-child{background:#235763;color:white}
+}
+@media(max-width:360px){
+ #j-rows tr{grid-template-columns:1fr 1fr}
+}

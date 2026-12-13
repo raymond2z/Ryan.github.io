@@ -1,11 +1,9 @@
 (()=>{
 'use strict';
 const params=new URLSearchParams(location.search);
-let language=params.get('lang');
-if(!['zh-Hant','en'].includes(language)){
-  try{language=localStorage.getItem('derby-language');}catch{}
-}
-let zh=language==='zh-Hant';
+// Classroom devices are shared. A fresh entry starts in English. Only
+// an explicit switch or a language-bearing lesson link opts into Chinese.
+let zh=params.get('lang')==='zh-Hant';
 const pick=(english,chinese)=>zh?chinese:english;
 const messages=new Map(),rules=[];
 function add(text){
@@ -23,7 +21,7 @@ function word(text){return zh?translate(text):text;}
 // Original authored strings stay attached to their nodes. Language changes
 // preserve focus, input values, playback and immutable notebook snapshots.
 const originals=new WeakMap(),dynamic=new WeakMap();
-const skip='script,style,textarea,pre,[data-verbatim],#language';
+const skip='script,style,textarea,pre,[data-verbatim],#language,[data-language-switch]';
 function textNode(node){
   if(!node.parentElement||dynamic.has(node.parentElement))return;
   if(!originals.has(node)&&!/[a-zA-Z]{2}/.test(node.data))return;
@@ -73,11 +71,11 @@ const observer=new MutationObserver(changes=>{
 });
 function refresh(){
   document.documentElement.lang=pick('en','zh-Hant');
-  const button=document.getElementById('language');
-  if(button){
+  for(const button of document.querySelectorAll('#language,[data-language-switch]')){
     button.lang=pick('zh-Hant','en');
     button.textContent=pick('繁中','English');
     button.setAttribute('aria-label',pick('切換至繁體中文','Switch to English'));
+    button.onclick=switchLanguage;
   }
   scan(document.body);
   for(const link of document.querySelectorAll('a[data-lab-link]')){
@@ -89,20 +87,18 @@ function refresh(){
   }
   window.dispatchEvent(new Event('derby-language'));
 }
-function init(){
-  const button=document.getElementById('language');
-  if(button)button.onclick=()=>{
+function switchLanguage(){
     zh=!zh;
     const selected=pick('en','zh-Hant');
-    try{localStorage.setItem('derby-language',selected);}catch{}
     try{
       const url=new URL(location.href);url.searchParams.set('lang',selected);
       history.replaceState(null,'',url);
     }catch{}
     refresh();
-  };
+}
+function init(){
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});
   refresh();
 }
-window.DerbyLocale={pick,word,add,bind,init,rules,demo:params.get("demo")==="1",lesson:location.hash.startsWith('#setup=')?null:params.get('lesson')};
+window.DerbyLocale={pick,word,add,bind,init,rules,switchLanguage,demo:params.get("demo")==="1",lesson:location.hash.startsWith('#setup=')?null:params.get('lesson')};
 })();

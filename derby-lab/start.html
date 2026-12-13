@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d171f">
+<title>Derby Lab · Design a faster, smoother ride</title>
+<link rel="stylesheet" href="start.css?v=20261213c">
+</head>
+<body>
+<main>
+<nav>
+ <span class="brand">D</span><strong>DERBY<span> / LAB</span></strong>
+ <div class="links">
+  <a href="student-guide.html" data-lab-link data-zh="指南">Guide</a>
+  <a href="index.html#experiment-notebook" data-lab-link data-zh="筆記">Notebook</a>
+  <a href="../experiment-review/index.html" data-lab-link data-zh="教師">Teacher</a>
+  <button id="language" type="button" lang="zh-Hant">繁中</button>
+ </div>
+</nav>
+<header>
+ <div class="intro">
+  <small data-zh="小四工程探究　／　雙車實驗">GRADE 4 ENGINEERING &nbsp; / &nbsp; TWO-CAR LAB</small>
+  <h1><span data-zh="車底升高">Can </span><em>4 mm</em><span data-zh="會有何不同？"> change the result?</span></h1>
+  <p data-zh="A 和 B 車的輪子和車長相同，只有綠色 B 車的車底高了 4 mm。猜猜看，哪輛車的車頭會在彎道上碰到中央導軌？">Both cars have the same wheels and body length. The green car sits 4 mm higher. Which nose will touch the centre guide at the bend?</p>
+  <div class="actions">
+   <a class="main" data-lab-link href="index.html?demo=1#pitch-heading"><span aria-hidden="true">▶</span> <span data-zh="觀看雙車示範">Watch both cars</span></a>
+   <a data-lab-link href="index.html?lesson=bend#pitch-heading" data-zh="自己試試 →">Try it yourself →</a>
+  </div>
+ </div>
+ <figure>
+ <svg viewBox="0 0 540 340" role="img" aria-label="On flat ground, car A has 14 mm of clearance and car B has 18 mm.">
+ <defs>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" fill="none" stroke="#aee8ff" stroke-opacity=".09"/></pattern>
+  <g id="wheel">
+   <circle r="38" fill="#0d171f" stroke="#90a8b4" stroke-width="2"/>
+   <circle r="29" fill="#1a2b35" stroke="#708592" stroke-width="2"/>
+   <path d="M-26 0H26M-13 -22L13 22M13 -22L-13 22" stroke="#8ba0ae" stroke-width="6"/>
+   <path d="M10 0H29" stroke="currentColor" stroke-width="6"/>
+   <circle r="9" fill="#d0e4e8"/><circle r="4" fill="#46606c"/>
+  </g>
+  <g id="body">
+   <path d="M0 0V-22Q0 -27 6 -27H245L266 -14V0Z" fill="currentColor"/>
+   <path d="M0 -5H266V-1H0ZM112 0L128 -27H143L127 0ZM136 0L152 -27H160L144 0Z" fill="#173646"/>
+   <path d="M8 -25H245" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+   <path d="M255 -10H266" stroke="#fff" stroke-width="5"/>
+  </g>
+ </defs>
+ <rect width="540" height="340" fill="url(#grid)"/>
+ <g font-family="system-ui,sans-serif" font-weight="650">
+ <text x="28" y="33" fill="#bdced6" font-size="16">Ground clearance on a flat surface</text>
+ <g transform="translate(0 146)" color="#90e2ff">
+  <path d="M30 0H510" stroke="#d6b989" stroke-width="3"/>
+  <use href="#body" x="101" y="-26.6"/><use href="#wheel" x="139" y="-38"/><use href="#wheel" x="329" y="-38"/>
+  <path d="M370 -26.6H410M392 -25V-2M386 -20L392 -26L398 -20M386 -8L392 -2L398 -8" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="45" y="-31" fill="currentColor" font-size="26">A</text><text x="415" y="-12" fill="currentColor" font-size="24">14 mm</text>
+ </g>
+ <g transform="translate(0 290)" color="#cef779">
+  <path d="M30 0H510" stroke="#d6b989" stroke-width="3"/>
+  <use href="#body" x="101" y="-34.2"/><use href="#wheel" x="139" y="-38"/><use href="#wheel" x="329" y="-38"/>
+  <path d="M370 -34.2H410M392 -33V-2M386 -27L392 -33L398 -27M386 -8L392 -2L398 -8" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="45" y="-31" fill="currentColor" font-size="26">B</text><text x="415" y="-12" fill="currentColor" font-size="24">18 mm</text>
+ </g>
+ <text x="270" y="320" text-anchor="middle" fill="#bdced6" font-size="16">40 mm wheels   /   100 mm wheelbase   /   140 mm body</text>
+ </g>
+ </svg>
+ <figcaption><span data-zh="試試預測">Your prediction</span>
+  <div id="choices" role="group" aria-label="Which car will touch the guide?">
+   <button type="button" aria-pressed="false" data-zh="只有 A 車">A only</button>
+   <button type="button" aria-pressed="false" data-zh="只有 B 車">B only</button>
+   <button type="button" aria-pressed="false" data-zh="兩輛都會">Both</button>
+   <button type="button" aria-pressed="false" data-zh="兩輛都不會">Neither</button>
+  </div>
+ </figcaption>
+ <p id="guess-note" role="status" data-verbatim hidden></p>
+ </figure>
+</header>
+<div class="section-title">
+ <h2 data-zh="選一項工程任務">Choose a challenge</h2>
+ <a data-lab-link href="index.html" data-zh="自由設計 ↗">Free design ↗</a>
+</div>
+<div class="tasks">
+ <a data-lab-link href="index.html?lesson=race#race-activity">
+  <small data-zh="01　競速實驗室">01　RACE LAB</small>
+  <b data-zh="滾動阻力">Wheel resistance</b>
+  <span data-zh="在直線斜坡上只改 B 車的滾動阻力，比較兩車的完賽時間。">Race on a straight slope. Change only B’s rolling resistance and compare finish times.</span>
+ </a>
+ <a data-lab-link href="index.html?lesson=bend#pitch-heading">
+  <small data-zh="02　平衡實驗室">02　BALANCE LAB</small>
+  <b data-zh="過彎挑戰">Clear the bend</b>
+  <span data-zh="比較 14 mm 和 18 mm，逐格看車底最接近導軌的一刻。">Compare 14 mm and 18 mm. Step through the closest point in slow motion.</span>
+ </a>
+ <a data-lab-link href="index.html?lesson=nose#pitch-heading">
+  <small data-zh="03　平衡實驗室">03　BALANCE LAB</small>
+  <b data-zh="縮短車頭">Shorter nose</b>
+  <span data-zh="保持 18 mm 離地高度，把車長由 155 mm 縮至 140 mm。">Keep the same 18 mm clearance. Shorten the body from 155 mm to 140 mm.</span>
+ </a>
+ <a data-lab-link href="index.html?lesson=margin#pitch-heading">
+  <small data-zh="04　工程挑戰">04　DESIGN BRIEF</small>
+  <b data-zh="1 mm 挑戰">The 1 mm challenge</b>
+  <span data-zh="離地高度最多 19 mm，怎樣讓車底全程保持至少 1 mm 間隙？">Keep at least 1 mm of space along the track. Your clearance limit is 19 mm.</span>
+ </a>
+</div>
+<section class="resources">
+ <div><h2 data-zh="教師專區">For teachers</h2>
+  <p data-zh="從課堂預測到實車驗證，查看學生如何以證據支持設計。">Plan the investigation, then review how students used evidence.</p>
+ </div>
+ <div class="tools">
+  <a data-lab-link href="lesson.html" data-zh="80 分鐘教案與評量">80-minute lesson &amp; rubric</a>
+  <a data-lab-link href="../experiment-review/index.html" data-zh="全班儀表板">Class dashboard</a>
+  <a data-lab-link href="../experiment-review/index.html?practice=1" data-zh="探索練習班 ↗">Explore sample class ↗</a>
+ </div>
+</section>
+<details>
+ <summary data-zh="如何儲存、列印及提交實驗？">How do I save, print and hand in an experiment?</summary>
+ <p data-zh="平衡實驗完成 A、B 測試後，寫下觀察，填好班別和組別，按「儲存兩次測試」。競速實驗請在筆記逐次記錄設計。">In Balance Lab, write an observation after tests A and B, enter your class and group codes and choose “Save both tests”. In Race Lab, record each design separately in your notebook.</p>
+ <p data-zh="在筆記按「筆記／選擇」加入實測，儲存後按「查看報告」列印或下載。離開前按「下載記錄交給老師」，交回 JSON 檔案。">Use “Notes / select” to add real trials. Save the observation, then choose “View report” to print or download. Before leaving, choose “Download record for teacher” and hand in the JSON file.</p>
+ <p data-zh="教師可在全班儀表板匯入多份學生記錄。練習班的實測數字為虛構例子，會和匯入的數據分開。">Teachers can import multiple records in the dashboard. The sample class uses fictional physical measurements and stays separate from imported work.</p>
+ <!-- offline-example -->
+</details>
+<footer>
+ <span data-zh="模擬結果需要實車驗證。離線使用請先解壓整個資料夾。">Check simulation results with a real car. For offline use, extract the whole folder first.</span>
+ <a data-lab-link href="student-guide.html" data-zh="學生指南 ↗">Student guide ↗</a>
+</footer>
+</main>
+<script src="locale.js?v=20261213c"></script>
+<script src="start.js?v=20261213c"></script>
+</body></html>

@@ -27,6 +27,9 @@ Free design|自由設計
 01 · Wheel resistance|01 · 滾動阻力
 02 · Clear the bend|02 · 過彎挑戰
 03 · Shorter nose|03 · 縮短車頭
+04 · The 1 mm challenge|04 · 1 mm 挑戰
+This is A. Raise the clearance to try a different B.|這是 A 車。提高離地高度再試另一部 B 車。
+A stays at 14 mm. A new test replaces B.|A 車保持 14 mm。新測試會取代 B 車。
 Load challenge|載入任務
 Open my experiment notebook ↓|開啟實驗筆記 ↓
 Balance Lab|平衡實驗室
@@ -105,7 +108,7 @@ Export pitch report|匯出俯仰報告
 Step|計算步長
 Model stop|模型停止原因
 Min. gap|最小間隙
-* Playback step. We check five steps for contact or a gap under 1 mm. A negative gap means overlap. The model stops beyond 0.20 mm of overlap. These checks cannot tell us a real car’s chance of success.|* 重播使用的步長。碰軌或間隙小於 1 mm 時，模型會用五種步長複核。負值表示重疊，超過 0.20 mm 便停止。複核結果不能代表實車成功率。
+* Playback step. We check five steps for contact or a gap under 2 mm. A negative gap means overlap. The model stops beyond 0.20 mm of overlap. These checks cannot tell us a real car’s chance of success.|* 重播使用的步長。碰軌或間隙小於 2 mm 時，模型會用五種步長複核。負值表示重疊，超過 0.20 mm 便停止。複核結果不能代表實車成功率。
 What did you notice?|你觀察到甚麼？
 I changed … and saw …|我改了……，發現……
 Class code|班別代碼
@@ -427,6 +430,8 @@ Connect & send saved record|連接並傳送已儲存的記錄
 Disconnect|中斷連接
 Retry delivery|重新傳送
 Open collection page for file submission ↗|開啟收集頁提交檔案 ↗
+Teacher connected. Future saved tests will be sent to this teacher.|已連接老師。之後儲存的測試會交給這位老師。
+Download a copy before leaving this page.|離開此頁前請下載備份。
 Saved on this browser only. Teacher connection is not configured.|只儲存在此瀏覽器，尚未連接老師的收集服務。
 Saved on this browser. Waiting to send…|已儲存在此瀏覽器，等候傳送……
 Sending to your teacher…|正在傳送給老師……
@@ -516,7 +521,6 @@ rules.push(
  [/^Stopped at (.*) m$/,'停在 $1 m'],
  [/^(.+) updated · Estimated time (decreased|increased) by (.*) s$/,(_,k,d,t)=>word(k)+'已調整 · 預計時間'+(d==='decreased'?'減少':'增加')+' '+t+' s'],
  [/^(.+) updated · (.*)$/,(_,k,s)=>word(k)+'已調整 · '+word(s)],
- [/^(\d+) recorded experiments · (\d+) different setups$/,'已記錄 $1 次實驗 · $2 個不同設計'],
  [/^Experiment (\d+)$/,'實驗 $1'],
  [/^Release (\d+)$/,'第 $1 次放車'],
  [/^Design restored in (Race|Balance) Lab\. Run a new test when ready\.$/,(_,m)=>'設計已在'+word(m+' Lab')+'還原，準備好便可再測試。'],

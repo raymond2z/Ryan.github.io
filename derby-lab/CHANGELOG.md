@@ -2,6 +2,16 @@
 
 Add a dated entry for each update. Record what changed, why, and how it was checked.
 
+## 2026-12-13 · Field tests, teaching materials and reports
+
+- Added an English classroom entry page with a prediction, an offline replay and four design tasks. The upper-right language button switches to Traditional Chinese. An explicit language link carries the choice between pages. Shared devices start in English when opened without a language parameter.
+- Added a constrained 1 mm design challenge. A stays at 14 mm as students revise B. The lab rechecks gaps below 2 mm, and the badge requires at least 1 mm at all five calculation steps. Saved comparisons, field trials, explanations and final decisions feed four progress badges. Teachers assess the reasoning.
+- Added up to three timed releases and a matching-conditions check to each saved run. The straight-slope calibration fits only rolling resistance using two timings and checks the estimate against a third. Students can compare working copies without rewriting the test.
+- Added bilingual student reports with standalone HTML download and print support. Student-authored text remains verbatim. Mobile notebook cards expose both actions at small widths.
+- Added a class dashboard with filtered counts, group histories, two CSV exports and a separate fictional sample class. The teacher kit includes an 80-minute plan, rubric, a printable worksheet and an editable calibration example. Each language has its own A4 downloads.
+- Corrected browser timer binding and retry handling. Starting a new student session now clears the previous notebook, pending delivery and local teacher connection. Reconnect deliberately for the next student.
+- Checked the numerical model, legacy files, classroom controls, two-language navigation, downloads and delivery logic locally. Verified the desktop and narrow-screen layouts in a browser. Physical release observations and timing examples are fictional. No live collection or hardware validation was performed.
+
 ## 2026-12-13 · Guided challenges and two-car playback
 
 - Added three classroom challenges for rolling resistance, ground clearance and body length. The prompts compare the actual designs. Reloading a challenge through a shortcut protects the current predictions and comparison.

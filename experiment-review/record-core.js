@@ -27,7 +27,7 @@ function create(classCode,student){return {format:'classroom-experiments',versio
 function add(doc,run){if(doc.runs.length>=2000)throw Error('Record full. Export and start a new session.');const d=copy(doc);d.runs.push({...copy(run),id:id(),createdAt:new Date().toISOString()});return validate(d);}
 function finalize(doc,runId,reason){const d=copy(doc);d.final={runId,reason:reason.trim(),createdAt:new Date().toISOString()};return validate(d);}
 function summary(d){const best=mode=>{const r=d.runs.filter(r=>r.mode===mode&&r.result.status==='finished'&&(!r.result.verdict||r.result.verdict==='clear'));return r.length?Math.min(...r.map(r=>r.result.time)):null;};return {count:d.runs.length,designs:new Set(d.runs.map(r=>signature(r))).size,raceBest:best('race'),balanceBest:best('balance')};}
-function csvCell(x){let s=String(x??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+function csvCell(x){let s=String(x??'');if(!Number.isFinite(x)&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
 
 // The same list drives the preview, one-change check and teacher view.
 // Search preferences do not describe the car. Race-only inputs are labelled.
@@ -76,7 +76,23 @@ function undoChange(before,current,key) {
 }
 
 const verdictLabels={clear:'Clear','too-close':'Too close',contact:'Contact',inconclusive:'Check model'};
+function validateTimings(r) {
+ const {times,matched,fit}=r;
+ if(times===undefined&&matched===undefined&&fit===undefined)return; // Original single time.
+ if(!Array.isArray(times)||times.length>3||times.some(v=>!Number.isFinite(v)||v<=0||v>3600)||
+    typeof matched!=='boolean'||(matched&&!times.length))throw Error('Invalid release times.');
+ const mean=times.length?times.reduce((a,b)=>a+b,0)/times.length:null;
+ if(mean===null?r.measured!==null:r.measured===null||Math.abs(mean-r.measured)>1e-9)
+  throw Error('Mean time differs from recorded releases.');
+ if(fit!==undefined&&(!matched||r.mode!=='race'||r.setup.profile!=='straight'||r.result.status!=='finished'||
+    r.result.time<=0||r.setup.params?.v0!==0||times.length!==3||
+    !Number.isFinite(r.setup.params.crr)||r.setup.params.crr<0||r.setup.params.crr>.08||
+    !fit||fit.method!=='straight-crr-v1'||!Number.isFinite(fit.crr)||fit.crr<0||fit.crr>.08||
+    Math.abs(Math.round(fit.crr*1000)-fit.crr*1000)>1e-8||
+    !Number.isFinite(fit.time)||fit.time<=0||fit.time>20))throw Error('Invalid calibration record.');
+}
 function validateEvidence(r) {
+ validateTimings(r);
  const x=r.result;
  if(x.minimumClearanceMm!==undefined&&!Number.isFinite(x.minimumClearanceMm))throw Error('Invalid clearance.');
  if(r.trials!==undefined && (!Array.isArray(r.trials)||r.trials.length>3||r.trials.some(t=>
@@ -153,7 +169,7 @@ function trialsText(r) {
  return hits+(hits===1?' contact':' contacts')+' in '+trials.length+(trials.length===1?' release':' releases')+' · '+
   trials.map((t,i)=>(i+1)+'. '+t.outcome+(t.location?' at '+t.location:'')).join(' · ');
 }
-const api={copy,parse,validate,create,add,finalize,summary,csvCell,changes,undoChange,
+const api={id,copy,parse,validate,create,add,finalize,summary,csvCell,changes,undoChange,
  balanceEntry,recordBalance,comparisons,evidence,trialsText,changeText};
 root.ExperimentRecords=api;
 if(typeof module!=='undefined')module.exports=api;
