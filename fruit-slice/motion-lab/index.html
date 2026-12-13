@@ -1,9 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>micro:bit | 3D Motion Lab</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#101820;--panel:#17232e;--edge:#304252;--muted:#a5b6c4;--accent:#b6f36d}body{margin:0;background:var(--bg);color:#edf5fc;font:15px/1.5 system-ui,sans-serif}main{max-width:1230px;margin:auto;padding:26px 20px 50px}header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-1.6px;margin:0}h2{font-size:17px;margin:0 0 10px}p{margin:5px 0;color:var(--muted)}small,.muted{color:var(--muted)}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2px}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:16px}.panel{border:1px solid var(--edge);border-radius:15px;background:var(--panel);padding:17px;min-width:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}button,select{font:inherit;font-weight:650;border:1px solid #4a6070;color:#eff5fa;background:#253746;border-radius:8px;padding:9px 13px;cursor:pointer}button.primary{background:var(--accent);color:#142017;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b6f36d;outline-offset:3px}.status{padding:8px 12px;border:1px solid var(--edge);border-radius:8px;margin-bottom:12px;overflow-wrap:anywhere;color:#d4e5f3}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat{padding:8px;background:#101c25;border-radius:8px}.stat b{display:block;font-size:clamp(17px,2.5vw,25px);font-variant-numeric:tabular-nums}.stat small{font-size:11px}.stat:nth-child(1) b{color:#ff8885}.stat:nth-child(2) b{color:#80e7ac}.stat:nth-child(3) b{color:#83b8ff}canvas{display:block;width:100%;border-radius:10px;background:#101b25}#model{height:360px}#scope{height:155px}#aim{height:230px}label{display:block;margin-top:10px}input[type=range]{width:100%;accent-color:var(--accent)}.line{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub{border-top:1px solid var(--edge);padding-top:12px;margin-top:15px}.pill{color:var(--accent);font-weight:650;font-size:13px}.raw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;font-variant-numeric:tabular-nums}.raw span{padding:7px;background:#101c25;border-radius:6px;text-align:center}.hint{font-size:13px}.demo{display:none}.demo.active{display:block}.test{font-size:13px}.test b{color:var(--accent)}@media(max-width:790px){.grid{grid-template-columns:1fr}#model{height:310px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-.controller-links{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.controller-links a{color:#c8f69a;text-decoration:underline}</style></head><body><main><header><div><div class="eyebrow">PHYSICAL COMPUTING / EXPERIMENT 01</div><h1>3D Motion Lab<span style="color:var(--accent)">.</span></h1><p>Accelerometer + magnetometer · orientation and pointing, not position tracking</p></div><small>BBC micro:bit · BLE · v1.2</small></header>
-<nav class="controller-links"><a href="../">← Back to Fruit Slice</a><a href="../motion-lab-usb.mkcd" download>USB firmware</a><a href="motion-lab-makecode.mkcd" download>Diagnostics Bluetooth firmware</a></nav><p class="hint">Disconnect the controller before switching pages. USB uses the same firmware in both pages. Bluetooth diagnostics require the accelerometer and magnetometer services.</p><div class="toolbar"><button id="usb" class="primary">Connect USB</button><button id="connect">Connect Bluetooth</button><button id="disconnect" disabled>Disconnect</button><button id="demoBtn">Demo mode</button><button id="center" disabled>Re-center</button><button id="field" disabled>Set field reference</button></div><div class="status" id="status" role="status">Ready. Calibrate the compass on the board with A before connecting, or try Demo mode.</div>
-<div class="grid"><section class="panel"><div class="line"><h2>01 / Live orientation</h2><span class="pill" id="quality">WAITING</span></div><canvas id="model" aria-label="3D model of micro:bit"></canvas><div class="stats"><div class="stat"><small>Pitch (X)</small><b id="pitch">—</b></div><div class="stat"><small>Yaw (Y)</small><b id="yaw">—</b></div><div class="stat"><small>Roll (Z)</small><b id="roll">—</b></div></div><p class="hint">Angles are relative to the re-centered pose (Y-X-Z convention). Model rotation uses a full 3D basis; Euler readouts may wrap near extreme angles.</p><div class="sub"><h2>02 / Pointing test</h2><canvas id="aim" aria-label="Pointer and target test"></canvas><div class="line"><small id="targetScore">Targets: 0 / 0</small><button id="targetReset">Reset targets</button></div><p class="hint">Hold the board comfortably, then Re-center. Rotate it left/right or up/down; hold the cursor over the target for 350 ms. No fruit slicing yet.</p></div></section>
-<aside class="panel"><h2>03 / Sensor telemetry</h2><div class="line"><small>Accelerometer (mg)</small><small id="arate">— Hz</small></div><div class="raw" id="aval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="line" style="margin-top:12px"><small>Magnetometer (<span id="magUnit">BLE raw units</span>)</small><small id="mrate">— Hz</small></div><div class="raw" id="mval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="stats"><div class="stat"><small>|a| / g</small><b id="amag">—</b></div><div class="stat"><small>|m| raw</small><b id="mmag">—</b></div><div class="stat"><small>Field change</small><b id="mchange">—</b></div></div><canvas id="scope" aria-label="Accelerometer X Y Z history"></canvas><p class="hint">Red X · green Y · blue Z · last 5 seconds. Field strength is compared with the first stable pose; set a new reference in a clean magnetic environment.</p><div class="sub"><h2>04 / Experiment controls</h2><label>Requested sensor interval <select id="period"><option value="20">20 ms</option><option value="80" selected>80 ms</option><option value="160">160 ms</option></select></label><p class="hint" id="periodResult">Actual notification rates appear above. Hardware may limit sampling.</p><label for="smooth">Smoothing <span id="smoothVal">55%</span></label><input id="smooth" type="range" min="0" max="95" value="55"><label>Pointer control <select id="aimMode"><option value="horizontal">Horizontal tilt (X only)</option><option value="orientation">3D pointing</option></select></label><label for="sens">Pointer sensitivity <span id="sensVal">1.0×</span></label><input id="sens" type="range" min="5" max="25" value="10"><label><input type="checkbox" id="guard" checked> Freeze on unreliable readings</label><p class="hint">Reject strong acceleration, field changes, or near-parallel field/gravity vectors. This may freeze during a fast swing: that is part of the experiment.</p><div id="demoControls" class="demo"><div class="sub"><h2>Simulated sensor inputs</h2><label>Pitch <span id="dpv">0°</span><input id="dp" type="range" min="-80" max="80" value="0"></label><label>Yaw <span id="dyv">0°</span><input id="dy" type="range" min="-180" max="180" value="0"></label><label>Roll <span id="drv">0°</span><input id="dr" type="range" min="-90" max="90" value="0"></label><label><input type="checkbox" id="disturb"> Simulate acceleration / magnetic disturbance</label></div></div></div><div class="sub test"><h2>05 / Test protocol</h2><p><b>A</b> Flat on a non-metal table: rotate horizontally. Accelerometer should remain near constant; heading/model should change.</p><p><b>B</b> Tilt 30–45° slowly. Observe both sensors and pointer.</p><p><b>C</b> Move sideways without rotating. The model should return to its previous orientation; translation is not tracked.</p><p><b>D</b> Flick and stop. Compare stability with freeze on and off. Keep clear of people and objects.</p></div></aside></div><p class="hint" style="margin-top:15px">Browser: Chrome/Edge with Web Bluetooth, on HTTPS or localhost. No external libraries or webcam. Sensor processing stays in this page. Re-centering is not compass calibration.</p></main>
+.axes-options{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px}.pill{text-align:right}#check{margin-top:8px}#checkResult{font-variant-numeric:tabular-nums}select{max-width:100%}.controller-links{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.controller-links a{color:#c8f69a;text-decoration:underline}</style></head><body><main><header><div><div class="eyebrow">PHYSICAL COMPUTING / EXPERIMENT 01</div><h1>3D Motion Lab<span style="color:var(--accent)">.</span></h1><p>Test your Fruit Slice controls and check sensor stability.</p></div><small>BBC micro:bit · USB &amp; Bluetooth</small></header>
+<nav class="controller-links"><a id="tuneLink" href="../">← Back to Fruit Slice</a><a href="../motion-lab-usb.mkcd" download>USB firmware</a><a href="motion-lab-makecode.mkcd" download>Bluetooth firmware with compass</a></nav><p class="hint">Disconnect before switching pages. Back to Fruit Slice carries your tilt settings. Both pages accept the same USB or Bluetooth controller. The compass is optional for tilt.</p>
+<div class="toolbar"><button id="usb" class="primary">Connect USB</button><button id="connect">Connect Bluetooth</button><button id="disconnect" disabled>Disconnect</button><button id="demoBtn">Demo mode</button><button id="center" disabled>Re-center</button><button id="field" disabled>Set field reference</button></div><div class="status" id="status" role="status">Connect your controller and hold still for one second, or try Demo mode.</div>
+<div class="grid"><section class="panel"><div class="line"><h2>01 / Live orientation</h2><span class="pill" id="quality">WAITING</span></div><canvas id="model" aria-label="3D model of micro:bit"></canvas><div class="stats"><div class="stat"><small>Pitch (X)</small><b id="pitch">—</b></div><div class="stat"><small>Yaw (Y)</small><b id="yaw">—</b></div><div class="stat"><small>Roll (Z)</small><b id="roll">—</b></div></div><p class="hint">Tilt uses the accelerometer. With a reliable compass, the model can also follow changes in heading.</p><div class="sub"><h2>02 / Pointing test</h2><canvas id="aim" aria-label="Pointer and target test"></canvas><div class="line"><small id="targetScore">Targets: 0 / 0</small><button id="targetReset">Reset targets</button></div><p class="hint">Hold the pointer on a target for 350 ms. In tilt modes, a bright green ring shows when Slice on move would cut fruit.</p>
+<div class="sub"><h2>Steadiness check</h2><p class="hint">Hold any tilt for 3 seconds. A smaller pointer span means steadier aim. If the pointer still moves too much, increase smoothing or lower sensitivity. Long gaps indicate late sensor data.</p><button id="check" disabled>Check steadiness</button><p id="checkResult" class="hint" role="status"></p></div></div></section>
+<aside class="panel"><h2>03 / Sensor telemetry</h2><div class="line"><small>Accelerometer (mg)</small><small id="arate">— Hz</small></div><div class="raw" id="aval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="line" style="margin-top:12px"><small>Magnetometer (<span id="magUnit">BLE raw units</span>)</small><small id="mrate">— Hz</small></div><div class="raw" id="mval"><span>X —</span><span>Y —</span><span>Z —</span></div><div class="stats"><div class="stat"><small>|a| / g</small><b id="amag">—</b></div><div class="stat"><small>|m| raw</small><b id="mmag">—</b></div><div class="stat"><small>Field change</small><b id="mchange">—</b></div></div><canvas id="scope" aria-label="Accelerometer X Y Z history"></canvas><p class="hint">Red X · green Y · blue Z · last 5 seconds. Field strength is compared with the first stable pose; set a new reference in a clean magnetic environment.</p><div class="sub"><h2>04 / Experiment controls</h2><label>Requested sensor interval <select id="period"><option value="20" selected>20 ms</option><option value="80">80 ms</option><option value="160">160 ms</option></select></label><p class="hint" id="periodResult">Actual notification rates appear above. Hardware may limit sampling.</p><label for="smooth">Smoothing <span id="smoothVal">55%</span></label><input id="smooth" type="range" min="0" max="95" value="55"><label>Pointer control <select id="aimMode"><option value="xy">Fruit Slice tilt (XY)</option><option value="horizontal">Horizontal tilt (X only)</option><option value="orientation">3D pointing</option></select></label><label for="sens">Pointer sensitivity <span id="sensVal">1.5×</span></label><input id="sens" type="range" min="0.6" max="3" step="0.1" value="1.5"><div class="axes-options"><label><input type="checkbox" id="flipX"> Reverse X</label><label><input type="checkbox" id="flipY"> Reverse Y</label><label><input type="checkbox" id="swap"> Swap X / Y</label></div><label><input type="checkbox" id="guard" checked> Guard 3D orientation</label><p class="hint">The 3D model holds during strong acceleration. If heading becomes unreliable, tilt controls still work.</p><div id="demoControls" class="demo"><div class="sub"><h2>Simulated sensor inputs</h2><label>Pitch <span id="dpv">0°</span><input id="dp" type="range" min="-80" max="80" value="0"></label><label>Yaw <span id="dyv">0°</span><input id="dy" type="range" min="-180" max="180" value="0"></label><label>Roll <span id="drv">0°</span><input id="dr" type="range" min="-90" max="90" value="0"></label><label><input type="checkbox" id="tremor"> Simulate hand tremor</label><label><input type="checkbox" id="disturb"> Simulate acceleration / magnetic disturbance</label></div></div></div><div class="sub test"><h2>05 / Test protocol</h2><p><b>A</b> Hold still and run the steadiness check. Repeat while holding a slight tilt.</p><p><b>B</b> Tilt slowly to the left, right, front and back. Check that the pointer returns to the center.</p><p><b>C</b> Move sideways without rotating. The model should return to its previous orientation. It tracks rotation only.</p><p><b>D</b> Try a quick tilt and stop. Check for overshoot and long gaps in the data.</p></div></aside></div><p class="hint" style="margin-top:15px">Use desktop Chrome or Edge. For a full heading test, use Motion Lab firmware and press A on the board to calibrate the compass.</p></main>
+<script src="../motion-control.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), V={dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mul:(a,s)=>a.map(x=>x*s),sub:(a,b)=>a.map((x,i)=>x-b[i]),norm:a=>Math.hypot(...a)};V.unit=a=>V.mul(a,1/Math.max(V.norm(a),1e-12));
@@ -17,134 +20,483 @@ function blend(a,b,k){if(V.dot(a,b)<0)b=V.mul(b,-1);return V.unit(a.map((x,i)=>x
 function rot(x,y,z){let [a,b,c]=[x,y,z].map(n=>n*D),cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b),cz=Math.cos(c),sz=Math.sin(c);return M(M([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[1,0,0],[0,cx,-sx],[0,sx,cx]]),[[cz,-sz,0],[sz,cz,0],[0,0,1]])}
 const C=[[1,0,0],[0,-1,0],[0,0,-1]]; // body to view-local axes
 const uuid=x=>`e95d${x}-251d-470a-a062-fa1922dfa9a8`, ids={a:[uuid('0753'),uuid('ca4b'),uuid('fb24')],m:[uuid('f2d8'),uuid('fb11'),uuid('386c')]};
-let mode='idle',device=null,chars=[],periods=[],a=null,m=null,at=0,mt=0,ar=[],mr=[],history=[],q=null,reference=null,fieldRef=null,latestR=null,good=false,why='WAITING',lastUpdate=0,demoTime=0,token=0,started=0;
-function status(s){$('status').textContent=s}let filteredPose=null, freshA=false, freshM=false;
-let tiltCenter=null,tiltX=0,tiltTime=null;
-function resetData(){tiltCenter=tiltTime=null;tiltX=0;filteredPose=null;freshA=freshM=false;a=m=q=reference=latestR=fieldRef=null;at=mt=lastUpdate=0;ar=[];mr=[];history=[];good=false;why='WAITING';started=performance.now();dwell=0;lastTargetTime=0;}
-function buttons(){$('magUnit').textContent=mode==='usb'?'µT':'BLE raw units';let busy=mode==='connecting';$('usb').disabled=busy||mode==='usb'||mode==='ble';$('period').disabled=mode==='usb';$('connect').disabled=busy||mode==='ble'||mode==='usb';$('disconnect').disabled=!busy&&mode!=='ble'&&mode!=='usb';$('demoBtn').disabled=busy;$('demoBtn').textContent=mode==='demo'?'Exit demo':'Demo mode';$('demoControls').classList.toggle('active',mode==='demo');$('center').disabled=!(good&&latestR)&&!($('aimMode').value==='horizontal'&&horizontalReady(performance.now()));$('field').disabled=!(m&&a&&V.norm(m)>1&&V.norm(a)>=800&&V.norm(a)<=1200&&performance.now()-mt<600&&performance.now()-at<600);}
-let usbReader=null;
-function cleanup(){if(usbReader)usbReader.cancel().catch(()=>{});for(const [ch,fn] of chars){ch.removeEventListener('characteristicvaluechanged',fn)}chars=[];periods=[];if(device){device.removeEventListener('gattserverdisconnected',lost);if(device.gatt?.connected)device.gatt.disconnect()}device=null;}
-function stop(msg){token++;cleanup();mode='idle';resetData();status(msg);buttons()}
-function lost(){stop('Bluetooth disconnected. Reconnect when ready.')}
-function readVec(d){if(!d||d.byteLength<6)throw Error('Sensor packet shorter than 6 bytes');return [0,2,4].map(i=>d.getInt16(i,true))}
-function horizontalReady(t){
-  return tiltTime!==null && t-tiltTime<600;
+const tilt = new MotionControl.TiltController();
+const updateTuningLink = MotionControl.linkTuning('sens', 'aimMode', 'horizontal');
+let mode = 'idle', device = null, chars = [], periods = [], usbReader = null;
+let a = null, m = null, at = 0, mt = 0, ar = [], mr = [], history = [];
+let filteredPose = null, poseFrom = null, poseTarget = null, reference = null, fieldRef = null;
+let good = false, why = 'WAITING', lastUpdate = null, demoTime = 0, token = 0;
+let lastPose = null, lastGravity = null, compassAvailable = false;
+let check = null;
+
+function status(message) {
+  $('status').textContent = message;
 }
-function updateHorizontal(v,t){
-  const strength=V.norm(v);
-  if(strength<800||strength>1200)return;
-  const angle=Math.asin(clamp(v[0]/strength,-1,1));
-  if(tiltCenter===null)tiltCenter=angle;
-  const delta=angle-tiltCenter;
-  const aim=Math.sign(delta)*Math.max(0,Math.abs(delta)-2*D);
-  const tau=Number($('smooth').value)*.002;
-  const elapsed=tiltTime===null?.04:Math.max(0,(t-tiltTime)/1000);
-  tiltX+=(aim-tiltX)*(tau?1-Math.exp(-elapsed/tau):1);
-  tiltTime=t;
+
+function resetPose() {
+  filteredPose = poseFrom = poseTarget = reference = lastPose = lastGravity = null;
+  lastUpdate = null;
+  good = false;
+  why = 'WAITING';
+  dwell = lastTargetTime = 0;
 }
-function feed(kind,v,t,notification=true){if(kind==='a'){a=v;at=t;updateHorizontal(v,t);if(notification)ar.push(t);history.push([t,...v]);}else{m=v;mt=t;if(notification)mr.push(t)}
-// Fuse once both streams have delivered a new sample.
-if(kind==='a')freshA=true;else freshM=true;
-if(freshA&&freshM){freshA=freshM=false;updatePose(t)}
+
+function resetData() {
+  tilt.reset();
+  resetPose();
+  a = m = fieldRef = null;
+  at = mt = 0;
+  ar = [];
+  mr = [];
+  history = [];
+  compassAvailable = false;
+  check = null;
+  $('checkResult').textContent = '';
+  $('periodResult').textContent = 'Actual notification rates appear above.';
 }
-function updatePose(t){if(!a||!m)return;const an=V.norm(a),mn=V.norm(m);if(an<100||mn<1||t-at>500||t-mt>500||Math.abs(at-mt)>350){good=false;why='WAITING / STALE';return}let r=attitude(a,m);if(!r){good=false;why='3D HEADING UNAVAILABLE · FIELD / GRAVITY PARALLEL';return}const validA=an>=800&&an<=1200,validM=!fieldRef||Math.abs(mn/fieldRef-1)<.3;good=validA&&validM;why=!validA?'DYNAMIC ACCELERATION':!validM?'MAGNETIC DISTURBANCE':'STABLE';if(!good&&$('guard').checked)return;latestR=r;if(!fieldRef&&good)fieldRef=mn;if(!reference){if(!good)return;reference=r}const relative=M(M(C,M(T(reference),r)),C),next=quat(relative),dt=lastUpdate?Math.min(.25,(t-lastUpdate)/1000):.05,last=+$('smooth').value/100;const tau=last===0?0:.02+last*last*.45;filteredPose=filteredPose?blend(filteredPose,next,tau?1-Math.exp(-Math.max(.001,dt)/tau):1):next;
-q=holdPose(q,filteredPose,last*4*D);
-lastUpdate=t;}
-// Keep the displayed orientation inside a small angular margin of the estimate.
-function holdPose(display,estimate,margin){
-  if(!display||!margin)return estimate;
-  const angle=2*Math.acos(clamp(Math.abs(V.dot(display,estimate)),0,1));
-  if(angle<=margin)return display;
-  return blend(display,estimate,1-margin/angle);
+
+function buttons() {
+  const now = performance.now();
+  const busy = mode === 'connecting';
+  const connected = mode === 'ble' || mode === 'usb';
+  $('magUnit').textContent = mode === 'usb' || mode === 'demo' ? 'µT' : 'BLE raw units';
+  $('usb').disabled = $('connect').disabled = busy || connected;
+  $('period').disabled = mode === 'usb' || busy;
+  $('disconnect').disabled = !busy && !connected;
+  $('demoBtn').disabled = busy;
+  $('demoBtn').textContent = mode === 'demo' ? 'Exit demo' : 'Demo mode';
+  $('demoControls').classList.toggle('active', mode === 'demo');
+  $('center').disabled = !a || now - at > 600 || busy;
+  $('field').disabled = !(m && a && V.norm(m)>1 && tilt.ready(now) && now-mt<600);
+  $('check').disabled = !!check || !tilt.ready(now) || $('aimMode').value === 'orientation';
 }
-async function interval(){const selected=+$('period').value,results=[];for(const [kind,p] of periods){try{let b=new Uint8Array([selected&255,selected>>8]);if(p.writeValueWithResponse)await p.writeValueWithResponse(b);else await p.writeValue(b);let read=await p.readValue();results.push(`${kind}: ${read.getUint16(0,true)} ms`)}catch(e){results.push(`${kind}: default (${e.message})`)}}$('periodResult').textContent=results.length?results.join(' · '):'Actual notification rates appear above. Hardware may limit sampling.'}
-async function connect(){if(!navigator.bluetooth){status('Web Bluetooth is unavailable. Use Chrome or Edge on HTTPS/localhost and enable Bluetooth.');return}if(mode==='demo')resetData();mode='connecting';buttons();status('Choose your micro:bit in the browser device picker.');let my=++token;try{let d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{namePrefix:'micro:bit'}],optionalServices:[ids.a[0],ids.m[0]]});if(my!==token)return;device=d;device.addEventListener('gattserverdisconnected',lost);let server=await d.gatt.connect();if(my!==token){if(d.gatt.connected)d.gatt.disconnect();return}resetData();for(const kind of ['a','m']){let [s,c,p]=ids[kind],service=await server.getPrimaryService(s),ch=await service.getCharacteristic(c);if(my!==token)return;let fn=e=>{if(my===token){try{feed(kind,readVec(e.target.value),performance.now())}catch(err){status(err.message)}}};chars.push([ch,fn]);ch.addEventListener('characteristicvaluechanged',fn);await ch.startNotifications();if(my!==token)return;try{feed(kind,readVec(await ch.readValue()),performance.now(),false)}catch(e){}try{periods.push([kind,await service.getCharacteristic(p)])}catch(e){}}if(my!==token)return;mode='ble';await interval();if(my!==token)return;status(`Connected: ${d.name||'micro:bit'}. Hold still, then Re-center.`);buttons()}catch(e){if(my===token)stop('Connection failed: '+e.message+'. Check both MakeCode services, No Pairing Required, and compass calibration.')}}
-function usbSample(line,t){
-  if(!/^M1(,-?\d+){6}$/.test(line.trim()))return;
-  const values=line.trim().split(',').slice(1).map(Number);
-  feed('a',values.slice(0,3),t);
-  feed('m',values.slice(3),t);
+
+function cleanup() {
+  if (usbReader) usbReader.cancel().catch(() => {});
+  for (const [ch, fn] of chars) ch.removeEventListener('characteristicvaluechanged', fn);
+  chars = [];
+  periods = [];
+  if (device) {
+    device.removeEventListener('gattserverdisconnected', lost);
+    if (device.gatt?.connected) device.gatt.disconnect();
+  }
+  device = null;
 }
-function usbFrames(onSample){
-  let tail=new Uint8Array(0);
-  return chunk=>{
-    const data=new Uint8Array(tail.length+chunk.length);
-    data.set(tail);data.set(chunk,tail.length);
-    let i=0;
-    while(i<data.length){
-      if(data[i]!==165){i++;continue}
-      if(i+1===data.length)break;
-      if(data[i+1]!==90){i++;continue}
-      if(i+15>data.length)break;
-      let sum=0;
-      for(let j=0;j<14;j++)sum+=data[i+j];
-      if((sum&255)!==data[i+14]){i++;continue}
-      const view=new DataView(data.buffer,i+2,12);
-      onSample([0,2,4,6,8,10].map(offset=>view.getInt16(offset,true)));
-      i+=15;
-    }
-    tail=data.slice(i);
-  };
+function stop(msg) { token++; cleanup(); mode='idle'; resetData(); status(msg); buttons(); }
+function lost() { stop('Bluetooth disconnected. Reconnect when ready.'); }
+function readVec(data) {
+  if (!data || data.byteLength < 6) throw Error('Sensor packet shorter than 6 bytes');
+  return [0,2,4].map(i => data.getInt16(i, true));
 }
-async function connectUSB(){
-  if(!navigator.serial){status('Use Chrome or Edge with Web Serial.');return}
-  resetData();
-  const session=++token;
-  mode='connecting';buttons();
-  let port,reader,opened=false;
-  try{
-    port=await navigator.serial.requestPort();
-    if(session!==token)return;
-    await port.open({baudRate:115200});opened=true;
-    if(session!==token)return;
-    reader=port.readable.getReader();usbReader=reader;
-    mode='usb';buttons();
-    $('periodResult').textContent='USB firmware sets the sample interval. Actual rates appear above.';
-    status('USB open · 0 bytes received.');
-    let binary=false;
-    const parseFrames=usbFrames(values=>{
-      binary=true;
-      const t=performance.now();
-      feed('a',values.slice(0,3),t);feed('m',values.slice(3),t);
-    });
-    const decoder=new TextDecoder();
-    let pending='',first=true,bytes=0,lastReport=-Infinity;
-    while(session===token){
-      const {value,done}=await reader.read();
-      if(done||session!==token)break;
-      bytes+=value.byteLength;
-      parseFrames(value);
-      if(!binary)pending+=decoder.decode(value,{stream:true});
-      const lines=pending.split(/\r\n|[\r\n]/);pending=lines.pop();
-      const preview=(lines.map(line=>line.trim()).filter(Boolean).pop()||pending).slice(0,80);
-      if(pending.length>256)pending='';
-      for(const line of lines)usbSample(line,performance.now());
-      if(first&&a&&m){first=false;status('USB receiving. Hold still and press Re-center.')}
-      else if(first&&performance.now()-lastReport>3000){
-        lastReport=performance.now();
-        status('USB open · '+bytes+' bytes received. No complete sample. Latest text: '+JSON.stringify(preview));
-      }
-    }
-    if(session===token)stop('USB disconnected.');
-  }catch(e){if(session===token)stop('USB: '+e.message)}
-  finally{
-    if(usbReader===reader)usbReader=null;
-    if(reader)reader.releaseLock();
-    if(opened)await port.close().catch(()=>{});
+
+function configurePointer() {
+  updateTuningLink();
+  tilt.configure({
+    gain: Number($('sens').value),
+    horizontal: $('aimMode').value === 'horizontal',
+    smoothing: Number($('smooth').value) / 100,
+    swap: $('swap').checked, flipX: $('flipX').checked, flipY: $('flipY').checked
+  });
+  $('smoothVal').textContent = $('smooth').value + '%';
+  $('sensVal').textContent = tilt.settings.gain.toFixed(1) + '×';
+  $('checkResult').textContent = '';
+  check = null;
+  dwell = 0;
+}
+
+function feed(kind, vector, t, receivedAt = t) {
+  if (kind === 'm') {
+    m = vector;
+    mt = t;
+    mr.push(t);
+    return;
+  }
+  a = vector;
+  at = t;
+  ar.push(t);
+  history.push([t,...a]);
+  const centering = !tilt.neutral;
+  tilt.sample(a, t);
+  if (centering && tilt.neutral) {
+    resetPose();
+    status(mode === 'demo' ? 'DEMO · Centered. Use the sliders or simulate hand tremor.' :
+      'Centered. Tilt left or right and forward or back to test your aim.');
+  }
+  updatePose(t);
+  if (check && t >= check.start) {
+    check.received++;
+    check.maxGap = Math.max(check.maxGap, receivedAt - check.previous);
+    check.previous = receivedAt;
+    if (tilt.rawPoint) check.raw.push(tilt.rawPoint);
+    if (tilt.lastGood !== t) check.skipped++;
   }
 }
-$('usb').onclick=connectUSB;
-$('connect').onclick=connect;$('disconnect').onclick=()=>stop('Disconnected.');$('period').onchange=()=>{if(mode==='ble')interval()};$('demoBtn').onclick=()=>{if(mode==='demo'){stop('Demo ended.');return}token++;cleanup();resetData();mode='demo';for(let id of ['dp','dy','dr'])$(id).value=0;$('disturb').checked=false;demoTime=0;status('DEMO — generated sensor data, no hardware connected. Move the three sliders.');buttons()};$('center').onclick=()=>{if(a&&horizontalReady(performance.now())&&V.norm(a)>=800&&V.norm(a)<=1200){tiltCenter=Math.asin(clamp(a[0]/V.norm(a),-1,1));tiltX=0;dwell=0;status('Horizontal tilt centered.')}if(latestR&&good){reference=latestR;filteredPose=q=[0,0,0,1];dwell=0;status((mode==='demo'?'DEMO — ':'')+'Center set. Move the controller without changing its physical grip.')}};$('field').onclick=()=>{if(m&&a&&V.norm(a)>800&&V.norm(a)<1200){fieldRef=V.norm(m);status('Magnetic field reference set. This is not compass calibration.')}};
-for(const id of ['smooth','sens','dp','dy','dr'])$(id).oninput=()=>{$('smoothVal').textContent=$('smooth').value+'%';$('sensVal').textContent=(+$('sens').value/10).toFixed(1)+'×';for(const s of ['dp','dy','dr'])$(s+'v').textContent=$(s).value+'°'};
+
+// Without a reliable compass, rotate the last trusted pose by the change in
+// gravity only. The pointer never uses this estimated heading in tilt modes.
+function gravityPose() {
+  const start = V.unit(mv(C, a));
+  const end = V.unit(mv(C, lastGravity || tilt.neutral));
+  const cos = V.dot(start, end);
+  if (cos < -0.9999) return poseTarget || [0,0,0,1];
+  const correction = V.unit([...V.cross(start, end), 1 + cos]);
+  return quat(M(lastPose || I(), qmat(correction)));
+}
+
+function updatePose(t) {
+  good = false;
+  if (!tilt.neutral) { why = 'CENTERING'; return; }
+  if (tilt.lastGood !== t && $('guard').checked) {
+    why = tilt.pendingJump ? 'CHECKING TILT' : 'ACCELERATION · HOLD';
+    return;
+  }
+  if (V.norm(a) < 100) { why = 'WAITING'; return; }
+  const hasField = compassAvailable && m && V.norm(m) >= 1 && t - mt <= 350;
+  const matrix = hasField ? attitude(a, m) : null;
+  const disturbed = matrix && fieldRef && Math.abs(V.norm(m) / fieldRef - 1) >= 0.30;
+  let next;
+  if (matrix && (!disturbed || !$('guard').checked)) {
+    if (fieldRef === null) fieldRef = V.norm(m);
+    if (!reference) reference = matrix;
+    lastPose = M(M(C, M(T(reference), matrix)), C);
+    lastGravity = a;
+    next = quat(lastPose);
+    good = true;
+    why = disturbed ? 'FIELD CHANGED' : 'STABLE';
+  } else {
+    next = gravityPose();
+    why = !hasField ? 'TILT ONLY · NO COMPASS' :
+      disturbed ? 'TILT ONLY · FIELD CHANGED' : 'TILT ONLY · WEAK HEADING';
+  }
+  const smoothing = tilt.settings.smoothing;
+  const dt = lastUpdate === null ? 0 : Math.min(250, t - lastUpdate);
+  const tau = smoothing * 210;
+  filteredPose = filteredPose && tau ? blend(filteredPose, next, 1 - Math.exp(-dt/tau)) : next;
+  poseFrom = displayedPose(t) || filteredPose;
+  poseTarget = holdPose(poseTarget, filteredPose, smoothing * 1.5 * D);
+  lastUpdate = t;
+}
+
+function displayedPose(t) {
+  if (!poseTarget) return null;
+  return blend(poseFrom, poseTarget, clamp((t - lastUpdate) / tilt.transitionTime(), 0, 1));
+}
+
+function holdPose(display, estimate, margin) {
+  if (!display || !margin) return estimate;
+  const angle = 2 * Math.acos(clamp(Math.abs(V.dot(display, estimate)), 0, 1));
+  if (angle <= margin) return display;
+  return blend(display, estimate, 1 - margin / angle);
+}
+
+$('check').onclick = () => {
+  const now = performance.now();
+  check = {start: now, previous: now, maxGap: 0, received: 0, skipped: 0, interrupted: false, raw: [], filtered: []};
+  $('checkResult').textContent = 'Hold still for 3 seconds…';
+  buttons();
+};
+
+function updateCheck(t) {
+  if (!check) return;
+  if (tilt.ready(t)) check.filtered.push(tilt.position(t));
+  else check.interrupted = true;
+  if (t - check.start < 3000) return;
+  const {raw, filtered, previous, maxGap, received, skipped, interrupted} = check;
+  check = null;
+  const gap = Math.round(Math.max(maxGap, t - previous));
+  const span = points => {
+    const x = points.map(p => p.x), y = points.map(p => p.y);
+    return Math.hypot(Math.max(...x)-Math.min(...x), Math.max(...y)-Math.min(...y)).toFixed(1);
+  };
+  const prefix = mode === 'demo' ? 'Demo · ' : '';
+  let result;
+  if (gap > 350 || received < 6) {
+    result = 'Tracking interrupted. Sensor data arrived late or stopped. Check the connection and repeat.';
+  } else if (interrupted || !raw.length || !filtered.length) {
+    result = 'Tracking interrupted. Data arrived, but acceleration made tilt unreliable. Rest your hand and repeat.';
+  } else {
+    result = 'Raw span ' + span(raw) + ' px · pointer span ' + span(filtered) + ' px';
+  }
+  $('checkResult').textContent = prefix + result + ' · longest gap ' + gap + ' ms · ' +
+    received + ' samples · ' + skipped + ' held';
+}
+
+async function interval() {
+  const session = token;
+  const selected = Number($('period').value);
+  const results = [];
+  for (const [kind, period] of periods) {
+    if (session !== token) return;
+    try {
+      const bytes = new Uint8Array([selected & 255, selected >> 8]);
+      if (period.writeValueWithResponse) await period.writeValueWithResponse(bytes);
+      else await period.writeValue(bytes);
+      const read = await period.readValue();
+      results.push(kind + ' ' + read.getUint16(0, true) + ' ms');
+    } catch {
+      results.push(kind + ' default');
+    }
+  }
+  if (session === token) $('periodResult').textContent = results.join(' · ') || 'Actual notification rates appear above.';
+}
+
+async function subscribe(server, kind, session) {
+  const [serviceId, dataId, periodId] = ids[kind];
+  const service = await server.getPrimaryService(serviceId);
+  const data = await service.getCharacteristic(dataId);
+  if (session !== token) return;
+  const listener = event => {
+    if (session !== token) return;
+    try { feed(kind, readVec(event.target.value), performance.now()); }
+    catch (error) { status(error.message); }
+  };
+  chars.push([data, listener]);
+  data.addEventListener('characteristicvaluechanged', listener);
+  await data.startNotifications();
+  try {
+    const period = await service.getCharacteristic(periodId);
+    if (session === token) periods.push([kind, period]);
+  } catch {
+    // Fixed sample interval.
+  }
+}
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    status('Open in Chrome or Edge with Web Bluetooth.');
+    return;
+  }
+  resetData();
+  mode = 'connecting';
+  buttons();
+  status('Choose your micro:bit.');
+  const session = ++token;
+  try {
+    const board = await navigator.bluetooth.requestDevice({
+      filters: [{namePrefix:'BBC micro:bit'}, {namePrefix:'micro:bit'}, {services:[ids.a[0]]}],
+      optionalServices: [ids.a[0], ids.m[0]]
+    });
+    if (session !== token) return;
+    device = board;
+    device.addEventListener('gattserverdisconnected', lost);
+    const server = await board.gatt.connect();
+    if (session !== token) {
+      if (server.connected) server.disconnect();
+      return;
+    }
+    await subscribe(server, 'a', session);
+    if (session !== token) return;
+    try {
+      await subscribe(server, 'm', session);
+      if (session !== token) return;
+      compassAvailable = true;
+    } catch (error) {
+      // Fruit Slice firmware exposes the accelerometer service alone.
+      if (!server.connected) throw error;
+    }
+    if (session !== token) return;
+    mode = 'ble';
+    await interval();
+    if (session !== token) return;
+    status(tilt.neutral ? 'Connected and centered. Tilt to test your aim.' :
+      'Connected. Hold still for one second to center.');
+    buttons();
+  } catch (error) {
+    if (session === token) stop('Bluetooth connection failed. Check the accelerometer service. ' + error.message);
+  }
+}
+
+function feedPair(values, t, receivedAt = t) {
+  compassAvailable = true;
+  feed('m', values.slice(3), t);
+  feed('a', values.slice(0,3), t, receivedAt);
+}
+
+async function connectUSB() {
+  if (!navigator.serial) { status('Use Chrome or Edge with Web Serial.'); return; }
+  resetData();
+  const session = ++token;
+  mode = 'connecting';
+  buttons();
+  let port, reader, opened = false;
+  try {
+    port = await navigator.serial.requestPort();
+    if (session !== token) return;
+    await port.open({baudRate:115200});
+    opened = true;
+    if (session !== token) return;
+    reader = port.readable.getReader();
+    usbReader = reader;
+    mode = 'usb';
+    buttons();
+    $('periodResult').textContent = 'The USB firmware sets the interval. Actual rates appear above.';
+    status('USB open · 0 bytes received.');
+    const parse = MotionControl.usbFrames(feedPair);
+    let first = true, bytes = 0, lastReport = -Infinity;
+    while (session === token) {
+      const {value, done} = await reader.read();
+      if (done || session !== token) break;
+      bytes += value.byteLength;
+      const pending = parse(value);
+      if (first && a) {
+        first = false;
+        status('USB receiving. Hold still for one second to center.');
+      } else if (first && performance.now() - lastReport > 3000) {
+        lastReport = performance.now();
+        status('USB open · ' + bytes + ' bytes. Waiting for a valid sample. Latest text ' +
+          JSON.stringify(pending.slice(0,80)));
+      }
+    }
+    if (session === token) stop('USB disconnected.');
+  } catch (error) {
+    if (session === token) stop('USB error. ' + error.message);
+  } finally {
+    if (usbReader === reader) usbReader = null;
+    if (reader) reader.releaseLock();
+    if (opened) await port.close().catch(() => {});
+  }
+}
+
+$('usb').onclick = connectUSB;
+$('connect').onclick = connect;
+$('disconnect').onclick = () => stop('Disconnected.');
+$('period').onchange = () => { if (mode === 'ble') interval(); };
+$('demoBtn').onclick = () => {
+  if (mode === 'demo') return stop('Demo ended.');
+  token++;
+  cleanup();
+  resetData();
+  mode = 'demo';
+  for (const id of ['dp','dy','dr']) {
+    $(id).value = 0;
+    $(id+'v').textContent = '0°';
+  }
+  $('disturb').checked = $('tremor').checked = false;
+  demoTime = 0;
+  status('DEMO · Simulated readings. Hold still for one second, then try the sliders.');
+  buttons();
+};
+$('center').onclick = () => {
+  tilt.calibrate();
+  resetPose();
+  check = null;
+  $('checkResult').textContent = '';
+  status('Keep your grip steady for one second.');
+};
+$('field').onclick = () => {
+  if (m && V.norm(m) > 1) {
+    fieldRef = V.norm(m);
+    status('Magnetic field reference set.');
+  }
+};
+for (const id of ['smooth','sens','aimMode','swap','flipX','flipY']) $(id).oninput = configurePointer;
+for (const id of ['dp','dy','dr']) $(id).oninput = () => { $(id+'v').textContent = $(id).value + '°'; };
 function canvas(id){let c=$(id),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}let ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return [ctx,w,h]}
 function drawModel(r){let [ctx,w,h]=canvas('model'),sc=Math.min(w,h)*.27;const view=rot(-13,-18,0),tr=p=>mv(view,mv(r,p)),project=p=>{let f=5/(5-p[2]);return [w/2+p[0]*sc*f,h*.51-p[1]*sc*f,p[2]]},pt=p=>project(tr(p));const line=(a,b,col,width=1)=>{ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};for(let i=-4;i<=4;i++){line(project(mv(view,[i*.45,-1.2,-1.8])),project(mv(view,[i*.45,-1.2,1.8])),'#263a49');line(project(mv(view,[-1.8,-1.2,i*.45])),project(mv(view,[1.8,-1.2,i*.45])),'#263a49')}
 let corners=[[-1,-.73,-.085],[1,-.73,-.085],[1,.73,-.085],[-1,.73,-.085],[-1,-.73,.085],[1,-.73,.085],[1,.73,.085],[-1,.73,.085]],faces=[[[0,1,2,3],'#244539'],[[4,5,6,7],'#294f40'],[[0,1,5,4],'#b49a52'],[[1,2,6,5],'#31594a'],[[2,3,7,6],'#31594a'],[[3,0,4,7],'#31594a']];const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};const tile=(x,y,ww,hh,col,z=.09)=>poly([[x-ww/2,y-hh/2,z],[x+ww/2,y-hh/2,z],[x+ww/2,y+hh/2,z],[x-ww/2,y+hh/2,z]].map(pt),col);
 faces.map(([idx,col],i)=>({idx,col,i,depth:idx.reduce((s,k)=>s+tr(corners[k])[2],0)/4})).sort((a,b)=>a.depth-b.depth).forEach(f=>{poly(f.idx.map(i=>pt(corners[i])),f.col,'#648579');if(f.i===1&&tr([0,0,1])[2]>0){for(let y=0;y<5;y++)for(let x=0;x<5;x++)tile((x-2)*.15,(2-y)*.15,.095,.095,(x===0||x===4||y===0||y===4)?'#ed7d76':'#703f43');tile(-.76,.03,.24,.25,'#a5adb3');tile(.76,.03,.24,.25,'#a5adb3');tile(-.76,.03,.12,.13,'#34454e',.095);tile(.76,.03,.12,.13,'#34454e',.095);for(let i=0;i<17;i++)tile(-.92+i*.115,-.63,.075,.14,'#c8a75d');}if(f.i===0&&tr([0,0,-1])[2]>0){poly([[-.25,-.25,-.09],[.25,-.25,-.09],[.25,.25,-.09],[-.25,.25,-.09]].map(pt),'#141c22','#71848b')}});
 const o=pt([0,0,0]);for(const [p,col,lab] of [[[1.5,0,0],'#ff8885','X'],[[0,1.25,0],'#80e7ac','Y'],[[0,0,1.5],'#83b8ff','Z']]){let end=pt(p);line(o,end,col,2);ctx.fillStyle=col;ctx.font='bold 12px system-ui';ctx.fillText(lab,end[0]+5,end[1]-5)}ctx.fillStyle='#a5b6c4';ctx.font='12px system-ui';ctx.fillText('RELATIVE ORIENTATION / NO TRANSLATION',12,20)}
 let targets=[[.25,.30],[.74,.32],[.71,.72],[.25,.73],[.5,.25],[.5,.65]],targetIndex=0,hits=0,attempts=0,dwell=0,lastTargetTime=0,inside=false; $('targetReset').onclick=()=>{hits=attempts=targetIndex=dwell=lastTargetTime=0;};
-function drawAim(r,t,active){let [ctx,w,h]=canvas('aim');ctx.strokeStyle='#2b4050';for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(w*i/10,0);ctx.lineTo(w*i/10,h);ctx.stroke()}for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}let f=mv(r,[0,0,1]),gain=+$('sens').value/10;let x=w*(.5-clamp(Math.atan2(f[0],Math.max(.12,f[2]))*gain/1.8,-.48,.48)),y=h*(.5+clamp(Math.atan2(f[1],Math.max(.12,f[2]))*gain/1.8,-.48,.48));const horizontal=$('aimMode').value==='horizontal';if(horizontal){x=w*(.5+clamp(tiltX*gain/1.3,-.48,.48));y=h/2;active=horizontalReady(t)}let [u,v]=targets[targetIndex],tx=u*w,ty=horizontal?h/2:v*h,rad=22;let dt=lastTargetTime?Math.min(100,t-lastTargetTime):0;lastTargetTime=t;inside=active&&(horizontal||f[2]>.15)&&Math.hypot(x-tx,y-ty)<rad;if(inside)dwell+=dt;else dwell=0;ctx.strokeStyle='#b6f36d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,rad,0,Math.PI*2);ctx.stroke();if(dwell){ctx.lineWidth=5;ctx.beginPath();ctx.arc(tx,ty,rad+4,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,dwell/350));ctx.stroke()}if(dwell>=350){hits++;attempts++;targetIndex=(targetIndex+1)%targets.length;dwell=0}ctx.strokeStyle=active?'#f4f8fa':'#738392';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.moveTo(x-14,y);ctx.lineTo(x+14,y);ctx.moveTo(x,y-14);ctx.lineTo(x,y+14);ctx.stroke();$('targetScore').textContent=`Targets cleared: ${hits} · ${active?'tracking':'paused'}`;}
+function drawAim(r,t,active){let [ctx,w,h]=canvas('aim');ctx.strokeStyle='#2b4050';for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(w*i/10,0);ctx.lineTo(w*i/10,h);ctx.stroke()}for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}
+const horizontal = $('aimMode').value === 'horizontal';
+const orientation = $('aimMode').value === 'orientation';
+const f = mv(r, [0,0,1]);
+const gain = tilt.settings.gain / 1.5;
+const aim = tilt.position(t);
+let x = w * aim.x/960, y = h * aim.y/600;
+if (orientation) {
+  x = w * (.5 - clamp(Math.atan2(f[0],Math.max(.12,f[2]))*gain/1.8, -.48,.48));
+  y = h * (.5 + clamp(Math.atan2(f[1],Math.max(.12,f[2]))*gain/1.8, -.48,.48));
+  active = active && f[2] > .15;
+} else active = tilt.ready(t);
+let [u,v]=targets[targetIndex],tx=u*w,ty=horizontal?h/2:v*h,rad=22;let dt=lastTargetTime?Math.min(100,t-lastTargetTime):0;lastTargetTime=t;inside=active&&Math.hypot(x-tx,y-ty)<rad;if(inside)dwell+=dt;else dwell=0;ctx.strokeStyle='#b6f36d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,rad,0,Math.PI*2);ctx.stroke();if(dwell){ctx.lineWidth=5;ctx.beginPath();ctx.arc(tx,ty,rad+4,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,dwell/350));ctx.stroke()}if(dwell>=350){hits++;attempts++;targetIndex=(targetIndex+1)%targets.length;dwell=0}
+  const slicing = active && !orientation && t < tilt.moveUntil;
+  ctx.strokeStyle = active ? '#f4f8fa' : '#738392';
+  if (slicing) ctx.strokeStyle = '#c3ff53';
+  ctx.lineWidth = slicing ? 4 : 2;
+  ctx.beginPath();
+  ctx.arc(x, y, slicing ? 14 : 9, 0, Math.PI * 2);
+  ctx.moveTo(x - 14, y);
+  ctx.lineTo(x + 14, y);
+  ctx.moveTo(x, y - 14);
+  ctx.lineTo(x, y + 14);
+  ctx.stroke();
+  const state = slicing ? 'slicing' : active ? 'tracking' : 'paused';
+  $('targetScore').textContent = 'Targets cleared · ' + hits + ' · ' + state;
+}
 function drawScope(t){let [ctx,w,h]=canvas('scope');ctx.strokeStyle='#2b4050';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();for(let j=0;j<3;j++){ctx.strokeStyle=['#ff8885','#80e7ac','#83b8ff'][j];ctx.lineWidth=1.5;ctx.beginPath();history.forEach((d,i)=>{let x=w*(1-(t-d[0])/5000),y=h/2-clamp(d[j+1]/2000,-1,1)*h*.44;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
-function telemetry(t){ar=ar.filter(n=>n>t-2000);mr=mr.filter(n=>n>t-2000);history=history.filter(n=>n[0]>t-5000);const rate=arr=>arr.length>=2?((arr.length-1)*1000/(arr.at(-1)-arr[0])).toFixed(1):'—';$('arate').textContent=rate(ar)+' Hz';$('mrate').textContent=rate(mr)+' Hz';for(const [id,vec] of [['aval',a],['mval',m]])Array.from($(id).children).forEach((el,i)=>el.textContent=['X','Y','Z'][i]+' '+(vec?Math.round(vec[i]):'—'));$('amag').textContent=a?(V.norm(a)/1000).toFixed(2):'—';$('mmag').textContent=m?V.norm(m).toFixed(0):'—';$('mchange').textContent=m&&fieldRef?((V.norm(m)/fieldRef-1)*100).toFixed(0)+'%':'—';if(mode!=='idle'&&(!a||!m||t-at>600||t-mt>600)){good=false;why='WAITING / STALE'}$('quality').textContent=(mode==='demo'?'DEMO · ':'')+why;$('quality').style.color=good?'#b6f36d':'#f1bd80';buttons()}
-function frame(t){if(mode==='demo'&&t-demoTime>Math.max(20,+$('period').value)){demoTime=t;let r=M([[1,0,0],[0,0,-1],[0,1,0]],M(M(C,rot(+$('dp').value,+$('dy').value,+$('dr').value)),C));let av=mv(T(r),[0,-1000,0]),mag=mv(T(r),[0,-22,-44]);if($('disturb').checked){av[0]+=950;mag[1]+=60}feed('a',av,t);feed('m',mag,t)}telemetry(t);let r=q?qmat(q):I();drawModel(r);drawAim(r,t,!!q&&(good||!$('guard').checked)&&mode!=='idle'&&t-at<600&&t-mt<600);drawScope(t);if(q){let pitch=Math.asin(clamp(-r[1][2],-1,1)),yaw=Math.atan2(r[0][2],r[2][2]),roll=Math.atan2(r[1][0],r[1][1]);for(let [id,val] of [['pitch',pitch],['yaw',yaw],['roll',roll]])$(id).textContent=(val/D).toFixed(1)+'°'}else for(let id of ['pitch','yaw','roll'])$(id).textContent='—';requestAnimationFrame(frame)}
+function telemetry(t) {
+  ar = ar.filter(n => n > t - 2000);
+  mr = mr.filter(n => n > t - 2000);
+  history = history.filter(n => n[0] > t - 5000);
+  const rate = values => {
+    const duration = values.at(-1) - values[0];
+    return duration > 0 ? ((values.length - 1) * 1000 / duration).toFixed(1) + ' Hz' : '— Hz';
+  };
+  $('arate').textContent = rate(ar);
+  $('mrate').textContent = rate(mr);
+  for (const [id, vec] of [['aval',a],['mval',m]]) {
+    Array.from($(id).children).forEach((el,i) => {
+      el.textContent = 'XYZ'[i] + ' ' + (vec ? Math.round(vec[i]) : '—');
+    });
+  }
+  $('amag').textContent = a ? (V.norm(a)/1000).toFixed(2) : '—';
+  $('mmag').textContent = m ? V.norm(m).toFixed(0) : '—';
+  $('mchange').textContent = m && fieldRef ? ((V.norm(m)/fieldRef-1)*100).toFixed(0)+'%' : '—';
+  if (mode !== 'idle' && (!a || t-at > 600)) {
+    good = false;
+    why = 'WAITING FOR DATA';
+  }
+  $('quality').textContent = (mode === 'demo' ? 'DEMO · ' : '') + why;
+  $('quality').style.color = good ? '#b6f36d' : '#f1bd80';
+  buttons();
+}
+
+function demoSample(t) {
+  const pitch = Number($('dp').value);
+  const yaw = Number($('dy').value);
+  const roll = Number($('dr').value);
+  const tremor = $('tremor').checked ? 1.2*Math.sin(t*.018) + .5*Math.cos(t*.045) : 0;
+  // Match the device convention: the resting LED-up board reads negative Z.
+  const rotation = M([[1,0,0],[0,0,1],[0,-1,0]], M(M(C,rot(pitch, yaw + tremor, roll)), C));
+  const acceleration = mv(T(rotation), [0,-1000,0]);
+  const field = mv(T(rotation), [0,-22,-44]);
+  if ($('disturb').checked) {
+    acceleration[0] += 950;
+    field[1] += 60;
+  }
+  feedPair([...acceleration, ...field], t);
+}
+
+configurePointer();
+let lastTelemetry = -Infinity;
+function frame(t) {
+  if (mode === 'demo' && t-demoTime >= Number($('period').value)) {
+    demoTime = t;
+    demoSample(t);
+  }
+  updateCheck(t);
+  if (t-lastTelemetry >= 100) {
+    telemetry(t);
+    lastTelemetry = t;
+  }
+  const q = displayedPose(t);
+  const r = q ? qmat(q) : I();
+  drawModel(r);
+  drawAim(r, t, !!q && good && tilt.ready(t) && t-mt < 350);
+  drawScope(t);
+  if (q) {
+    const pitch = Math.asin(clamp(-r[1][2],-1,1));
+    const yaw = Math.atan2(r[0][2],r[2][2]);
+    const roll = Math.atan2(r[1][0],r[1][1]);
+    for (const [id,val] of [['pitch',pitch],['yaw',yaw],['roll',roll]]) {
+      $(id).textContent = (val/D).toFixed(1) + '°';
+    }
+  } else {
+    for (const id of ['pitch','yaw','roll']) $(id).textContent = '—';
+  }
+  requestAnimationFrame(frame);
+}
 requestAnimationFrame(frame);
+
 </script></body></html>
