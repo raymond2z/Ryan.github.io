@@ -1,0 +1,96 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>P5 • Smart Pet Feeder</title>
+<style>
+*{box-sizing:border-box}body{background:#faf8f1;color:#173f38;font:16px system-ui;margin:0 auto;padding:3vw;max-width:1220px}header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,small{font:bold 12px system-ui;letter-spacing:1.6px;text-transform:uppercase}header{border-bottom:1px solid #cedbd1;padding-bottom:18px}h1{font-size:clamp(38px,6vw,76px);letter-spacing:-.06em;margin:24px 0 0;line-height:1.1}p{line-height:1.55;margin:10px 0 22px}main{display:grid;grid-template-columns:2.35fr 1fr;gap:18px}article,aside{border-radius:24px;overflow:hidden;background:white;border:1px solid #dce2da}article{display:flex;flex-direction:column;background:#f7e8cd}svg{width:100%;display:block;margin:auto}footer{background:white;padding:16px 20px;font-weight:650;font-size:14px}aside{padding:22px}button,select{cursor:pointer;border:0;border-radius:13px;background:#edf3ee;color:inherit;padding:12px;font:bold 14px system-ui}button:hover,button.active{background:#ffce82}#feed{background:#185648;color:white;width:100%;font-size:17px;margin:12px 0}button:disabled{opacity:.6}nav button{flex:1}strong{font-size:42px;letter-spacing:-2px}hr{border:0;border-top:1px solid #dce2da;margin:20px 0}#parts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#parts button{text-align:left;padding:16px}#detail{max-width:800px}#focus{transition:all .3s}#camview{display:none;border-radius:14px;background:#f7e8cd;margin-top:12px} @media(max-width:820px){main{grid-template-columns:1fr}#parts{grid-template-columns:1fr 1fr}body{padding:16px}}
+</style>
+<header><span>✳ &nbsp; P5 STEM Studio</span><span>Smart Pet Care &nbsp; / &nbsp; 01</span></header>
+<h1>Smart Pet Feeder<span style="color:#ee844c">.</span></h1>
+<p>How can we feed Mango while we’re at school? Our feeder drops one portion at mealtime and checks when Mango comes close.</p>
+<main><article>
+<svg viewBox="0 0 800 460" aria-label="Mango the cat walking towards a smart feeder">
+<defs>
+<linearGradient id="shell"><stop stop-color="#fff"/><stop offset=".7" stop-color="#fffdf4"/><stop offset="1" stop-color="#c8d6cd"/></linearGradient>
+<pattern id="bits" width="21" height="17" patternUnits="userSpaceOnUse"><rect width="21" height="17" fill="#974d2c"/><circle cx="6" cy="6" r="5" fill="#d68a4c"/><circle cx="16" cy="14" r="5" fill="#b86936"/></pattern>
+</defs>
+<g id="room">
+<path fill="#e7bc8d" d="M0 322H800V460H0z"/><path stroke="#fffcf1" stroke-width="14" d="M0 321H800"/>
+<path stroke="#dca87a" stroke-width="2" d="M0 367H800M0 424H800M122 367L80 424M450 367L460 424M720 424L756 460"/>
+<rect x="72" y="44" width="272" height="184" rx="18" fill="#bce2e4" stroke="#fffdf6" stroke-width="13"/>
+<circle cx="269" cy="93" r="29" fill="#ffe195"/><path fill="#89bda4" d="M79 177Q131 107 207 183Q285 116 337 160V221H79Z"/>
+<path stroke="#fffdf6" stroke-width="10" d="M207 44V225M72 137H344"/><rect x="51" y="223" width="316" height="14" rx="7" fill="#fffdf6"/>
+<path fill="#568f71" d="M416 293Q338 265 353 217Q397 219 416 293Q375 194 421 169Q455 211 416 293Q438 211 474 220Q478 268 416 293"/>
+<path fill="#cc7754" d="M375 277H457L444 341H388Z"/>
+<ellipse cx="403" cy="390" rx="369" ry="58" fill="#89b7a6"/><ellipse cx="403" cy="390" rx="350" ry="48" fill="none" stroke="#bcdbbd" stroke-width="3" stroke-dasharray="8 6"/>
+<ellipse cx="605" cy="390" rx="140" ry="22" fill="#427969" opacity=".4"/>
+<rect x="522" y="58" width="187" height="312" rx="43" fill="url(#shell)"/>
+<rect x="544" y="79" width="141" height="83" rx="19" fill="#d3e7df"/>
+<path fill="url(#bits)" d="M545 107Q575 88 616 105T684 101V144Q684 161 667 161H562Q545 161 545 144Z"/>
+<rect x="522" y="43" width="187" height="32" rx="16" fill="#246555"/>
+<circle cx="548" cy="187" r="17" fill="#253e40"/><circle cx="548" cy="187" r="10" fill="#457589"/><circle cx="545" cy="184" r="4" fill="white"/>
+<rect x="576" y="174" width="94" height="72" rx="10" fill="#202e34"/>
+<path stroke="#efbe55" stroke-width="10" stroke-dasharray="12 6" d="M580 240H669"/>
+<path stroke="#afbac2" stroke-width="9" d="M585 206h10M651 206h10"/>
+<g id="matrix"></g>
+<rect x="506" y="257" width="80" height="39" rx="10" fill="#247366"/>
+<g stroke="#c4d7ce" stroke-width="6" fill="#22393e"><circle cx="528" cy="276" r="13"/><circle cx="564" cy="276" r="13"/></g>
+<path fill="#244d46" d="M525 357V321Q525 306 540 306H601V355Z"/>
+<rect x="616" y="284" width="53" height="43" rx="7" fill="#4e92ab"/><path id="arm" stroke="white" stroke-width="8" stroke-linecap="round" d="M641 305h-18"/>
+<rect x="466" y="357" width="242" height="32" rx="16" fill="#246555"/>
+<g id="drops" fill="#a95828"></g>
+<path fill="#ed8651" d="M455 355H594L577 397H472Z"/><ellipse cx="524" cy="355" rx="70" ry="12" fill="#8c4629" stroke="#ffb477" stroke-width="6"/>
+<ellipse id="meal" cx="524" cy="352" rx="60" ry="13" fill="url(#bits)"/>
+<g id="cat">
+<ellipse cy="389" rx="85" ry="10" fill="#366455" opacity=".32"/>
+<path id="tail" fill="none" stroke="#e98030" stroke-width="21" stroke-linecap="round"/>
+<g id="legs" stroke-linecap="round" stroke-width="19"></g>
+<g id="bodyCat"><rect x="-66" y="301" width="120" height="67" rx="33" fill="#ffa33e"/>
+<path stroke="#d97128" stroke-width="9" stroke-linecap="round" d="M-36 306l3 17M-13 306l3 13"/>
+<g id="head"><path fill="#ffa33e" d="M14 299L9 253L38 270Q53 265 66 271L93 254L90 299Q100 345 53 346Q5 346 14 299"/>
+<path fill="#fc9980" d="M18 267L30 276L19 282M85 267L74 277L85 283"/>
+<ellipse cx="62" cy="322" rx="29" ry="19" fill="#fff1d8"/>
+<path stroke="#d97128" stroke-width="6" stroke-linecap="round" d="M43 273l4 10M56 272l2 10"/>
+<path id="eyes" stroke="#362e29" stroke-width="6" stroke-linecap="round"/>
+<path fill="#793e36" d="M58 315h13l-6 7Z"/><path stroke="#673c30" fill="none" stroke-width="2" d="M65 322q-5 8-10 2M65 322q5 8 10 2M39 320l-25-3M39 325l-25 5M85 321l19-4M85 326l19 4"/>
+</g></g></g></g>
+<circle id="focus" cx="622" cy="210" r="63" fill="none" stroke="#ec5931" stroke-width="4" stroke-dasharray="8 4"/>
+</svg>
+<footer><span id="status"></span><span id="distance"></span></footer></article>
+<aside><small>Feeding timer · Demo</small><section><strong id="clock"></strong><select id="interval" aria-label="Meal interval"><option>15 s</option><option selected>30 s</option><option>60 s</option></select></section>
+<button id="feed">Feed now</button><nav><button id="pause">Pause</button><button id="camera">Pet cam</button></nav>
+<svg id="camview" viewBox="230 215 375 220"><use href="#room"/></svg><div id="caption" hidden>Simulated camera · Bowl area</div>
+<hr><section>Portions served <b id="count">0</b></section><p id="sense"></p><small>Try it</small><div>Press F to feed. Watch the sensor as Mango approaches the bowl.</div></aside></main>
+<h2>What’s inside?</h2><div id="parts"></div><p id="detail"></p>
+<script>
+const $=s=>document.getElementById(s),attr=(s,k,v)=>$(s).setAttribute(k,v),move=(s,v)=>attr(s,'transform',v)
+let parts=[['micro:bit',622,210,63,'On the front panel, the micro:bit checks the timer and reads the sensor. At mealtime it tells the servo to turn. Its LEDs show a heart when Mango is close.'],['Distance sensor',546,276,47,'The two round sensors face the bowl. When something comes within 20 cm, the display changes. Walking past cannot trigger another meal.'],['Camera',548,187,26,'Above the sensor, a camera looks down towards the bowl so the owner can check on Mango. Try Pet cam for a simulated close-up.'],['Servo motor',642,305,37,'Behind the lower cover, a servo rotates a small gate. Food falls through the chute and the gate closes after one portion.']]
+parts.forEach(([name,x,y,r,d],i)=>{let b=document.createElement('button');b.textContent='0'+(i+1)+'   '+name;$('parts').append(b);b.onclick=()=>{for(let e of $('parts').children)e.classList.toggle('active',e===b);for(let [k,v] of Object.entries({cx:x,cy:y,r}))attr('focus',k,v);$('detail').textContent=d};if(!i)b.click()})
+for(let i=0;i<25;i++)$('matrix').innerHTML+='<rect width="5" height="5" x="'+(603+i%5*9)+'" y="'+(181+Math.floor(i/5)*9)+'"/>'
+for(let i=0;i<4;i++)$('legs').innerHTML+='<path stroke="'+(i<2?'#db762f':'#ffa33e')+'"/>'
+for(let i=0;i<12;i++)$('drops').innerHTML+='<circle r="5"/>'
+let t=0,last=performance.now(),paused=false,x=180,dir=1,start=-100,origin=0,next=30,n=0
+function feed(){if(paused||t-start<7)return;start=t;origin=x;next=t+parseInt($('interval').value);$('count').textContent=++n}
+$('feed').onclick=feed;onkeydown=e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)feed()}
+$('interval').onchange=()=>next=t+parseInt($('interval').value)
+$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'Resume':'Pause'}
+$('camera').onclick=()=>{let open=$('caption').hidden;$('caption').hidden=!open;$('camview').style.display=open?'block':'none';$('camera').classList.toggle('active',open)}
+function draw(now){
+let dt=paused?0:Math.min(.08,(now-last)/1000);last=now;t+=dt;if(t>=next)feed()
+let a=t-start,eat=a>=2&&a<7,run=a<2
+if(a<7){dir=1;x=origin+(429-origin)*Math.min(1,a/2)}else{if(x>=345)dir=-1;if(x<=115)dir=1;x+=dir*dt*49}
+let phase=t*(run?16:8),s=eat?0:Math.sin(phase),cm=Math.round((528-x-81)*.42),near=cm<=20
+move('cat','translate('+x+' 0) scale('+dir+' 1)')
+move('bodyCat','translate(0 '+(-4*Math.abs(s))+')')
+move('head',eat?'translate(8 '+(29+4*Math.sin(t*9))+') rotate(22 50 310)':'')
+attr('eyes','d',eat||t%4<.13?'M38 305h8M75 305h8':'M42 300v7M79 300v7')
+attr('tail','d','M-48 337 Q-100 323 -86 280 T'+(-75+12*Math.sin(t*3))+' 246')
+Array.from($('legs').children).forEach((l,i)=>{let u=i%2?32:-39,v=(i===0||i===3?1:-1);l.setAttribute('d','M'+u+' 345l'+(s*v*15)+' '+(36-(eat?0:Math.max(0,Math.cos(phase)*v*10))))})
+Array.from($('matrix').children).forEach((l,i)=>l.setAttribute('fill',(near?'0101011111111110111000100':'0000001010000001000101110')[i]==1?'#ff5061':'#49323c'))
+move('arm','rotate('+(a<1.2?-70:0)+' 641 305)')
+Array.from($('drops').children).forEach((l,i)=>{let f=a-i*.08;l.setAttribute('cx',563-i%4*12);l.setAttribute('cy',312+180*f*f);l.style.display=f>=0&&f<.5?'':'none'})
+attr('meal','rx',60*Math.max(0,Math.min(1,a-.4,(7-a)/5)))
+$('clock').textContent='00:'+String(Math.ceil(next-t)).padStart(2,'0');if(Math.ceil(next-t)===60)$('clock').textContent='01:00'
+$('status').textContent=paused?'Paused':eat?'Mango is eating':run?'Mango runs to the bowl':'Mango is exploring'
+$('distance').textContent='Simulated distance · '+cm+' cm'
+$('sense').textContent=near?'Something is close! The LEDs show a heart.':'The bowl area is clear.'
+$('feed').disabled=paused||a<7;requestAnimationFrame(draw)}
+requestAnimationFrame(draw)
+</script></html>
