@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thinking Check · Math Thinking Lab</title>
+<style>
+*{box-sizing:border-box}body{max-width:940px;margin:auto;padding:22px 4% 60px;background:#f6f6ed;color:#15383d;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#07675f;font-weight:700}nav a{text-decoration:none}small,nav{font:bold 13px/1.6 monospace;letter-spacing:.6px}h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.05em;line-height:1.1;margin:28px 0 8px}h2{font-size:clamp(24px,4vw,32px);line-height:1.18;margin:10px 0}h3,p{margin:8px 0}button,input,textarea,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #8da7a4;border-radius:12px;background:white;max-width:100%;min-width:0}button{font-weight:700;cursor:pointer;min-height:46px}button:hover,button[aria-pressed=true]{background:#c5f980;color:#103740}button:disabled{opacity:.5;cursor:default}button.go{background:#123a42;color:white}button.go:hover{background:#06695e}label{display:block;font-weight:600;margin:12px 0}input,textarea{display:block;width:100%;margin-top:5px;font-weight:400}input[type=number]{max-width:145px}textarea{resize:vertical;min-height:78px}button:focus-visible,input:focus,textarea:focus,select:focus{outline:3px solid #d57b24}#rail{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:20px 0 12px}#rail button{padding:5px 0}#rail .done{box-shadow:inset 0 -4px #128073}section{border:1px solid #d1dcd5;background:white;border-radius:23px;padding:clamp(15px,3vw,30px)}.math{background:#123a42;color:#d9ffad;text-align:center;padding:22px 8px;border-radius:15px;margin:18px 0;font:bold clamp(20px,4vw,31px)/1.5 monospace}.soft,article{background:#ebf3ee;padding:14px;border-radius:14px;margin:12px 0}.hint{background:#fff0d3}.line{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.line label{flex:1;margin:4px 0;min-width:60px}.line input{padding:9px}#foot{margin:16px 0}.muted{color:#466361;font-size:15px}#notice{color:#8e3809;font-weight:600}svg{width:100%;display:block}article{break-inside:avoid;white-space:pre-wrap}#save{letter-spacing:0}#tools{margin-top:24px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}
+@media print{body{padding:0;font-size:12pt}button,nav,#rail,#foot,#tools,#intro,#notice,details{display:none!important}section{border:none;padding:0}article{border:1px solid #aaa}}
+</style>
+<nav><a href="./">← MATH THINKING LAB</a><span id="save"></span></nav>
+<h1>Thinking Check</h1><p id="intro">Try it your way first. You can draw on paper, ask for a clue or skip a task. No timer, no score.</p>
+<div id="rail" aria-label="Choose a task"></div>
+<section id="panel"></section>
+<p id="notice" role="status"></p><div id="foot" class="row"></div>
+<div class="row" id="tools"><button id="review">Review evidence</button><button id="clear">New learner</button></div>
+<p class="muted">One learner per browser profile. No names needed. New learner clears this check only. Save a printed copy first if needed.</p>
+<script>
+const $=id=>document.getElementById(id),key='ryan.thinking.v2',esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const tasks=[
+['What does equal mean?','What number belongs in the box?','8 + 4 = □ + 5','Look at both sides. What total must each side have?','Equality','7 makes both sides 12. Ask what the equals sign tells us.'],
+['Undo my move','Without adding everything up, where will you finish?','26 − 9 + 9 = □','Imagine walking back 9 steps, then forward 9.','Inverse operations','26. Ask whether this works from any starting number.'],
+['Inside the box','Which expression takes away 3 and then takes away 2?','A · 10 − (3 + 2)<br>B · 10 − 3 + 2','How much leaves altogether?','Grouping','A removes 5. B returns 2 after removing 3.'],
+['Rewrite it','Remove the brackets. Pick a sign for each box.','20 − (8 − 3)<br>20 □ 8 □ 3','If you take away 8 first, have you taken too much or too little?','Equivalence','− then +. Ask why 3 must be returned.'],
+['Show another way','Build two jumps that show the calculation without brackets. You may draw your own model on paper instead.','12 − (5 − 2)','Start at 12. What happens if your first jump takes away 5?','Representation','12 → 7 → 9 is one route. Accept other justified models. A matching endpoint alone is insufficient.'],
+['What will change?','Both numbers in the brackets grow by 4. Predict the change in the final answer without solving both.','50 − (23 − 9)<br>50 − (27 − 13)','Compare the distance between the two numbers in each box.','Structure','No change. Ask what happens if only 9 grows by 4.'],
+['Find the mistake','Sam says the two prices below are always equal. Try a discount that could prove Sam wrong.','Price: 20 − (8 − □)<br>Sam: 20 − 8 − □','A discount of 0 hides the mistake. Try another amount.','Counterexample','Any discount from 1 to 8 separates the totals. Ask why one case can refute “always”.'],
+['Discover your own rule','Make a guess about these numbers. Change them, predict a result, then test. Try to break your idea.','A − (B − C)','Try changing two numbers together. What stays the same?','Investigation','Check whether the learner chose a revealing test and revised or justified the claim. Examples alone do not prove a universal rule.']
+];
+let db={at:0,items:tasks.map((_,i)=>({attempts:[],draft:i===7?{A:'100',B:'37',C:'18'}:{},hint:false,tests:[]}))},canSave=true;
+try{let raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{canSave=false}
+let at=db.at;
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{canSave=false}$('save').textContent=canSave?'Saved on this browser':'Session only · print before leaving'}
+const item=()=>db.items[at],v=k=>item().draft[k]??'';
+function field(k,title,type='text',ph=''){return '<label>'+title+(type==='area'?'<textarea maxlength="500" data-k="'+k+'" placeholder="'+ph+'">'+esc(v(k))+'</textarea>':'<input data-k="'+k+'" type="'+type+'" maxlength="100" placeholder="'+ph+'" value="'+esc(v(k))+'">')+'</label>'}
+function select(k,title,list){return '<label>'+title+'<select data-k="'+k+'"><option value="">Choose…</option>'+list.map(x=>'<option '+(v(k)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function entry(){
+if(at<2)return field('answer','My answer','number');
+if(at===2)return select('answer','My choice',['A','B']);
+if(at===3)return '<div class="line">'+select('first','Before 8',['+','−'])+select('second','Before 3',['+','−'])+'</div>';
+if(at===4)return '<div class="line">'+field('jump1','Jump 1','number','e.g. −4')+field('jump2','Jump 2','number','e.g. 1')+'</div><div id="draw"></div>'+select('model','Other work',['On paper','Shown to my teacher']);
+if(at===5)return select('answer','My prediction',['Goes up','Stays the same','Goes down']);
+if(at===6)return field('discount','Discount (0–8)','number')+field('price','My price','number')+field('sam','Sam’s result','number');
+return field('rule','My guess for this test','area','I think …')+'<p class="soft">Starting case · 100 − (37 − 18) = 81</p><div class="line">'+['A','B','C'].map(k=>field(k,k,'number',({A:100,B:37,C:18})[k])).join('')+'</div><small>Use whole numbers from 0 to 200. Keep B ≥ C and A ≥ B − C.</small>'+field('prediction','My prediction','number')+'<button id="test">Test my guess</button><div id="history"></div>'+field('revision','My rule now','area','What changed your mind, or what supports your guess?')
+}
+function draw(){let a=Number(v('jump1')),b=Number(v('jump2'));if(!valid('jump1',-20,20)||!valid('jump2',-20,20)){$('draw').textContent='Use jumps from −20 to 20. A positive jump goes right.';return}
+let pts=[12,12+a,12+a+b],min=Math.min(...pts),max=Math.max(...pts),x=n=>32+296*(n-min)/Math.max(1,max-min);
+$('draw').innerHTML='<svg viewBox="0 0 360 128" role="img" aria-label="'+pts.join(' then ')+'"><path stroke="#819b98" d="M12 71H348"/>'+[...new Set(pts)].map(n=>'<path stroke="#15383d" d="M'+x(n)+' 66v10"/><text x="'+x(n)+'" y="58" font-size="12" text-anchor="middle" fill="#15383d" stroke="white" stroke-width="3" paint-order="stroke">'+n+'</text>').join('')+[0,1].map(j=>{let f=x(pts[j]),t=x(pts[j+1]),y=j?115:12,col=j?'#a64b13':'#006960',end=j?78:64;return '<path d="M'+f+' 71 Q'+(f+t)/2+' '+y+' '+t+' '+end+'" stroke="'+col+'" fill="none" stroke-width="3"/><circle cx="'+t+'" cy="'+end+'" r="4" fill="'+col+'"/><text x="'+(f+t)/2+'" y="'+(j?122:20)+'" text-anchor="middle">'+(j?b:a)+'</text>'}).join('')+'</svg><p>My route · '+pts.join(' → ')+'</p>'}
+function valid(k,min=-999,max=999){return String(v(k)).trim()!==''&&Number.isInteger(+v(k))&&+v(k)>=min&&+v(k)<=max}
+function log(){ $('history').innerHTML=item().tests.map((t,i)=>'<div class="soft">'+(i+1)+' · '+esc(t.rule)+'<br>'+t.a+' − ('+t.b+' − '+t.c+') = <b>'+t.result+'</b> · Predicted '+t.p+(t.help?' · after clue':'')+'</div>').join('')}
+function warn(t){$('notice').textContent=t}
+function test(){
+if(!v('rule').trim()||!['A','B','C','prediction'].every(k=>valid(k,0,200)))return warn('Write a guess and fill all four number boxes with whole numbers from 0 to 200.');
+let [a,b,c,p]=['A','B','C','prediction'].map(k=>+v(k));if(b<c||a<b-c)return warn('Keep B at least as large as C, and A at least as large as B − C.');
+item().tests.push({a,b,c,p,result:a-b+c,rule:v('rule'),help:item().hint});snapshot('Experiment');item().draft.prediction='';save();render();warn('Test saved. Change a number and predict again, or explain what you found.')
+}
+function snapshot(kind){let o=item();if(Object.values(o.draft).some(x=>x!==''))o.attempts.push({kind,help:o.hint,d:{...o.draft}});save()}
+function complete(){return [()=>valid('answer'),()=>valid('answer'),()=>v('answer'),()=>v('first')&&v('second'),()=>v('model')||valid('jump1',-20,20)&&valid('jump2',-20,20),()=>v('answer'),()=>valid('discount',0,8)&&valid('price')&&valid('sam'),()=>item().tests.length>0][at]()}
+function go(n){at=n;if(n<8)db.at=n;save();render();window.scrollTo(0,0)}
+function render(){
+warn('');$('rail').innerHTML=tasks.map((t,i)=>'<button aria-label="'+(i+1)+' '+t[0]+'" aria-pressed="'+(i===at)+'" class="'+(db.items[i].attempts.some(a=>a.kind==='Submitted')?'done':'')+'" data-n="'+i+'">'+(i+1)+'</button>').join('');
+document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>go(+e.dataset.n));
+if(at===8)return review();
+let [name,q,expr,clue]=tasks[at],o=item();
+$('panel').innerHTML='<small>TASK 0'+(at+1)+' / 08</small><h2>'+name+'</h2><p>'+q+'</p><div class="math">'+expr+'</div>'+entry()+field('why',at===7?'How could you challenge your rule?':'How do you know?','area','Words, symbols or a note about your drawing (optional)')+(o.hint?'<p class="soft hint">Clue · '+clue+'</p>':'<button id="hint">Show a clue</button>')+'<p class="muted">'+(o.attempts.some(a=>a.kind==='Submitted')?'Response recorded. You can try another way.':'Your draft is kept if you skip. No answers are shown during the check.')+'</p>';
+document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{o.draft[e.dataset.k]=e.value;save();if(at===4)draw();warn('')});
+if(!o.hint)$('hint').onclick=()=>{snapshot('Before clue');o.hint=true;save();render()};
+if(at===4)draw();if(at===7){log();$('test').onclick=test}
+$('foot').innerHTML='<button id="prev" '+(at===0?'disabled':'')+'>Back</button><button id="skip">Skip</button><button class="go" id="next">'+(at===7?'Save & review':'Save & next →')+'</button>';
+$('prev').onclick=()=>go(at-1);$('skip').onclick=()=>go(at+1);$('next').onclick=()=>{if(!complete())return warn(at===7?'Run a test first or choose Skip.':'Complete the response with whole numbers or choices, or choose Skip.');snapshot('Submitted');go(at+1)}
+}
+const labels={answer:'Answer',first:'Before 8',second:'Before 3',jump1:'Jump 1',jump2:'Jump 2',model:'Other work',why:'Reasoning',discount:'Discount',price:'Price',sam:'Sam',rule:'Guess',revision:'Revised rule',prediction:'Prediction'};
+function describe(d){return Object.entries(d).filter(([k,x])=>x!=='').map(([k,x])=>(labels[k]||k)+'  '+esc(x)).join(' · ')}
+function review(){
+let count=db.items.filter(o=>o.attempts.some(x=>x.kind==='Submitted')).length;
+$('panel').innerHTML='<small>TEACHER VIEW · '+count+' / 8 SUBMITTED</small><h2>Mathematical understanding</h2><p>Read the work before drawing conclusions. “No clue” tracks the on-screen clue only. Check paper and spoken work with the learner.</p>'+tasks.map((t,i)=>{
+let o=db.items[i],last=o.attempts[o.attempts.length-1],draft=describe(o.draft);if(i===7&&!last&&!o.draft.rule&&!o.draft.revision&&!o.draft.why&&!o.draft.prediction)draft="";
+return '<article><b>'+(i+1)+' · '+t[4]+'</b>\n'+t[0]+' · '+t[2].replace('<br>',' / ')+'\n'+(o.hint?'Clue opened\n':'')+o.attempts.map(a=>a.kind+' · '+(a.help?'after clue':'no clue')+'\n'+describe(a.d)).join('\n')+(draft&&(!last||describe(last.d)!==draft)?'\nDraft · '+draft:'')+(!draft&&!last?'No evidence yet':'')+'<details><summary>Teacher prompt & key</summary>'+t[5]+'</details></article>'}).join('')+'<h2>Mathematical inquiry</h2><p>Look for a prediction, a test that might disprove it, and a reason for keeping or changing the idea.</p><div id="history"></div><article>'+esc(db.items[7].draft.revision||'No revised rule recorded.')+'\n'+esc(db.items[7].draft.why||'No challenge recorded.')+'</article><p>Follow up without the game. A shop subtracts the cost of a $16 toy after a $5 discount from a $40 card. Show the balance in two ways. Explain which amounts changed.</p><button id="print">Print / Save PDF</button>';
+let ts=db.items[7].tests;$('history').innerHTML=ts.length?ts.map(t=>'<article>'+esc(t.rule)+'\n'+t.a+' − ('+t.b+' − '+t.c+') · predicted '+t.p+' · observed '+t.result+(t.help?' · after clue':' · no clue')+'</article>').join(''):'No experiments recorded.';
+$('print').onclick=()=>window.print();$('foot').innerHTML='<button id="resume">Return to task</button><a href="./">Explore the games →</a>';$('resume').onclick=()=>go(db.at)
+}
+$('review').onclick=()=>go(8);
+$('clear').onclick=()=>{if(confirm('Delete this learner’s Thinking Check on this browser? Game progress stays unchanged.')){try{localStorage.removeItem(key)}catch{}location.reload()}};
+go(at);
+</script></html>
