@@ -1,80 +1,54 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thinking Check · Math Thinking Lab</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bunny Garden · Math Thinking Lab</title>
 <style>
-*{box-sizing:border-box}body{max-width:940px;margin:auto;padding:22px 4% 60px;background:#f6f6ed;color:#15383d;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#07675f;font-weight:700}nav a{text-decoration:none}small,nav{font:bold 13px/1.6 monospace;letter-spacing:.6px}h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.05em;line-height:1.1;margin:28px 0 8px}h2{font-size:clamp(24px,4vw,32px);line-height:1.18;margin:10px 0}h3,p{margin:8px 0}button,input,textarea,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #8da7a4;border-radius:12px;background:white;max-width:100%;min-width:0}button{font-weight:700;cursor:pointer;min-height:46px}button:hover,button[aria-pressed=true]{background:#c5f980;color:#103740}button:disabled{opacity:.5;cursor:default}button.go{background:#123a42;color:white}button.go:hover{background:#06695e}label{display:block;font-weight:600;margin:12px 0}input,textarea{display:block;width:100%;margin-top:5px;font-weight:400}input[type=number]{max-width:145px}textarea{resize:vertical;min-height:78px}button:focus-visible,input:focus,textarea:focus,select:focus{outline:3px solid #d57b24}#rail{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:20px 0 12px}#rail button{padding:5px 0}#rail .done{box-shadow:inset 0 -4px #128073}section{border:1px solid #d1dcd5;background:white;border-radius:23px;padding:clamp(15px,3vw,30px)}.math{background:#123a42;color:#d9ffad;text-align:center;padding:22px 8px;border-radius:15px;margin:18px 0;font:bold clamp(20px,4vw,31px)/1.5 monospace}.soft,article{background:#ebf3ee;padding:14px;border-radius:14px;margin:12px 0}.hint{background:#fff0d3}.line{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.line label{flex:1;margin:4px 0;min-width:60px}.line input{padding:9px}#foot{margin:16px 0}.muted{color:#466361;font-size:15px}#notice{color:#8e3809;font-weight:600}svg{width:100%;display:block}article{break-inside:avoid;white-space:pre-wrap}#save{letter-spacing:0}#tools{margin-top:24px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}
-@media print{body{padding:0;font-size:12pt}button,nav,#rail,#foot,#tools,#intro,#notice,details{display:none!important}section{border:none;padding:0}article{border:1px solid #aaa}}
+*{box-sizing:border-box}body{margin:auto;max-width:780px;padding:15px;background:#fff9e9;color:#163f3d;font:600 17px/1.4 system-ui,sans-serif}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#17665c;text-decoration:none}nav,footer{font-size:14px}main{margin:16px 0;background:white;box-shadow:0 6px 0 #e8dfc7;border-radius:26px;overflow:hidden;text-align:center;padding-bottom:18px}h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.04em;margin:12px 4px}button{background:white;border:2px solid #bdd5cf;color:inherit;font:inherit;font-weight:750;border-radius:17px;padding:10px 15px;cursor:pointer;min-height:48px;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #de6832}button:active{transform:translateY(3px)}#go{background:#145e50;border:0;color:white;min-width:132px}button:disabled{opacity:.5}#scene{background:#ddf6f7;padding:8px 0 0}svg{display:block;width:100%;margin:auto}#cue{min-height:32px;font-size:clamp(17px,3vw,22px);margin:14px 6px 8px}#pad{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px 8px 18px}#pad button{font-size:clamp(23px,5vw,31px);min-width:72px;background:#fff1cd;box-shadow:0 4px #d3974b;border-color:#ffc66d}#pad button[aria-pressed=true]{background:#bbecba;box-shadow:0 4px #398469;border-color:#398469}.row{justify-content:center}#dots{letter-spacing:5px;color:#087864}#read{font-size:15px}#note{margin:6px 12px;color:#526960}dialog{border:none;border-radius:20px;max-width:min(94vw,540px);color:inherit}dialog::backdrop{background:#123a4299}article{padding:10px 0;border-top:1px solid #b5caba;overflow-wrap:anywhere}#pad:empty{display:none}footer button{border:0;background:transparent;padding:5px}small{font-weight:500} @media(prefers-reduced-motion:no-preference){.pop{animation:rise .3s ease-out}@keyframes rise{from{transform:translateY(-13px);opacity:.2}}}
 </style>
-<nav><a href="./">← MATH THINKING LAB</a><span id="save"></span></nav>
-<h1>Thinking Check</h1><p id="intro">Try it your way first. You can draw on paper, ask for a clue or skip a task. No timer, no score.</p>
-<div id="rail" aria-label="Choose a task"></div>
-<section id="panel"></section>
-<p id="notice" role="status"></p><div id="foot" class="row"></div>
-<div class="row" id="tools"><button id="review">Review evidence</button><button id="clear">New learner</button></div>
-<p class="muted">One learner per browser profile. No names needed. New learner clears this check only. Save a printed copy first if needed.</p>
+<nav><a href="./">← Math Lab</a><span id="dots"></span><button id="read">▶ Listen</button></nav>
+<main><div id="scene"><h1 id="title"></h1><div id="picture"></div></div><div id="cue" role="status"></div><div id="pad"></div><div class="row"><button id="help">Hint</button><button id="go">Check ✓</button></div><div id="note"></div></main>
+<footer><button id="skip">Skip →</button><button id="teacher">For grown-ups</button></footer>
+<dialog id="report"><form method="dialog"><button style="float:right">Close</button></form><h2>Garden notes</h2><p id="store"></p><div id="records"></div><p>Ask the child to show what changed with fingers, counters or a drawing. A tap alone cannot show why they chose it.</p><a href="extended.html">Open the original 8 tasks →</a><p><button id="reset">New learner</button></p></dialog>
 <script>
-const $=id=>document.getElementById(id),key='ryan.thinking.v2',esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const tasks=[
-['What does equal mean?','What number belongs in the box?','8 + 4 = □ + 5','Look at both sides. What total must each side have?','Equality','7 makes both sides 12. Ask what the equals sign tells us.'],
-['Undo my move','Without adding everything up, where will you finish?','26 − 9 + 9 = □','Imagine walking back 9 steps, then forward 9.','Inverse operations','26. Ask whether this works from any starting number.'],
-['Inside the box','Which expression takes away 3 and then takes away 2?','A · 10 − (3 + 2)<br>B · 10 − 3 + 2','How much leaves altogether?','Grouping','A removes 5. B returns 2 after removing 3.'],
-['Rewrite it','Remove the brackets. Pick a sign for each box.','20 − (8 − 3)<br>20 □ 8 □ 3','If you take away 8 first, have you taken too much or too little?','Equivalence','− then +. Ask why 3 must be returned.'],
-['Show another way','Build two jumps that show the calculation without brackets. You may draw your own model on paper instead.','12 − (5 − 2)','Start at 12. What happens if your first jump takes away 5?','Representation','12 → 7 → 9 is one route. Accept other justified models. A matching endpoint alone is insufficient.'],
-['What will change?','Both numbers in the brackets grow by 4. Predict the change in the final answer without solving both.','50 − (23 − 9)<br>50 − (27 − 13)','Compare the distance between the two numbers in each box.','Structure','No change. Ask what happens if only 9 grows by 4.'],
-['Find the mistake','Sam says the two prices below are always equal. Try a discount that could prove Sam wrong.','Price: 20 − (8 − □)<br>Sam: 20 − 8 − □','A discount of 0 hides the mistake. Try another amount.','Counterexample','Any discount from 1 to 8 separates the totals. Ask why one case can refute “always”.'],
-['Discover your own rule','Make a guess about these numbers. Change them, predict a result, then test. Try to break your idea.','A − (B − C)','Try changing two numbers together. What stays the same?','Investigation','Check whether the learner chose a revealing test and revised or justified the claim. Examples alone do not prove a universal rule.']
+const $=id=>document.getElementById(id),key='bunny.math.1';
+const rounds=[
+['Make them equal','Tap + to add carrots.','Count each row. Give the bottom bunny as many as the top one.','Equality'],
+['Bring them back','How many came back?','Three carrots went away. Bring back the same number.','Undoing a move'],
+['Feed Bunny','How many are left?','Move four out of eight. Put one back. Count the ones at home.','Compensation']
 ];
-let db={at:0,items:tasks.map((_,i)=>({attempts:[],draft:i===7?{A:'100',B:'37',C:'18'}:{},hint:false,tests:[]}))},canSave=true;
-try{let raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{canSave=false}
-let at=db.at;
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{canSave=false}$('save').textContent=canSave?'Saved on this browser':'Session only · print before leaving'}
-const item=()=>db.items[at],v=k=>item().draft[k]??'';
-function field(k,title,type='text',ph=''){return '<label>'+title+(type==='area'?'<textarea maxlength="500" data-k="'+k+'" placeholder="'+ph+'">'+esc(v(k))+'</textarea>':'<input data-k="'+k+'" type="'+type+'" maxlength="100" placeholder="'+ph+'" value="'+esc(v(k))+'">')+'</label>'}
-function select(k,title,list){return '<label>'+title+'<select data-k="'+k+'"><option value="">Choose…</option>'+list.map(x=>'<option '+(v(k)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
-function entry(){
-if(at<2)return field('answer','My answer','number');
-if(at===2)return select('answer','My choice',['A','B']);
-if(at===3)return '<div class="line">'+select('first','Before 8',['+','−'])+select('second','Before 3',['+','−'])+'</div>';
-if(at===4)return '<div class="line">'+field('jump1','Jump 1','number','e.g. −4')+field('jump2','Jump 2','number','e.g. 1')+'</div><div id="draw"></div>'+select('model','Other work',['On paper','Shown to my teacher']);
-if(at===5)return select('answer','My prediction',['Goes up','Stays the same','Goes down']);
-if(at===6)return field('discount','Discount (0–8)','number')+field('price','My price','number')+field('sam','Sam’s result','number');
-return field('rule','My guess for this test','area','I think …')+'<p class="soft">Starting case · 100 − (37 − 18) = 81</p><div class="line">'+['A','B','C'].map(k=>field(k,k,'number',({A:100,B:37,C:18})[k])).join('')+'</div><small>Use whole numbers from 0 to 200. Keep B ≥ C and A ≥ B − C.</small>'+field('prediction','My prediction','number')+'<button id="test">Test my guess</button><div id="history"></div>'+field('revision','My rule now','area','What changed your mind, or what supports your guess?')
-}
-function draw(){let a=Number(v('jump1')),b=Number(v('jump2'));if(!valid('jump1',-20,20)||!valid('jump2',-20,20)){$('draw').textContent='Use jumps from −20 to 20. A positive jump goes right.';return}
-let pts=[12,12+a,12+a+b],min=Math.min(...pts),max=Math.max(...pts),x=n=>32+296*(n-min)/Math.max(1,max-min);
-$('draw').innerHTML='<svg viewBox="0 0 360 128" role="img" aria-label="'+pts.join(' then ')+'"><path stroke="#819b98" d="M12 71H348"/>'+[...new Set(pts)].map(n=>'<path stroke="#15383d" d="M'+x(n)+' 66v10"/><text x="'+x(n)+'" y="58" font-size="12" text-anchor="middle" fill="#15383d" stroke="white" stroke-width="3" paint-order="stroke">'+n+'</text>').join('')+[0,1].map(j=>{let f=x(pts[j]),t=x(pts[j+1]),y=j?115:12,col=j?'#a64b13':'#006960',end=j?78:64;return '<path d="M'+f+' 71 Q'+(f+t)/2+' '+y+' '+t+' '+end+'" stroke="'+col+'" fill="none" stroke-width="3"/><circle cx="'+t+'" cy="'+end+'" r="4" fill="'+col+'"/><text x="'+(f+t)/2+'" y="'+(j?122:20)+'" text-anchor="middle">'+(j?b:a)+'</text>'}).join('')+'</svg><p>My route · '+pts.join(' → ')+'</p>'}
-function valid(k,min=-999,max=999){return String(v(k)).trim()!==''&&Number.isInteger(+v(k))&&+v(k)>=min&&+v(k)<=max}
-function log(){ $('history').innerHTML=item().tests.map((t,i)=>'<div class="soft">'+(i+1)+' · '+esc(t.rule)+'<br>'+t.a+' − ('+t.b+' − '+t.c+') = <b>'+t.result+'</b> · Predicted '+t.p+(t.help?' · after clue':'')+'</div>').join('')}
-function warn(t){$('notice').textContent=t}
-function test(){
-if(!v('rule').trim()||!['A','B','C','prediction'].every(k=>valid(k,0,200)))return warn('Write a guess and fill all four number boxes with whole numbers from 0 to 200.');
-let [a,b,c,p]=['A','B','C','prediction'].map(k=>+v(k));if(b<c||a<b-c)return warn('Keep B at least as large as C, and A at least as large as B − C.');
-item().tests.push({a,b,c,p,result:a-b+c,rule:v('rule'),help:item().hint});snapshot('Experiment');item().draft.prediction='';save();render();warn('Test saved. Change a number and predict again, or explain what you found.')
-}
-function snapshot(kind){let o=item();if(Object.values(o.draft).some(x=>x!==''))o.attempts.push({kind,help:o.hint,d:{...o.draft}});save()}
-function complete(){return [()=>valid('answer'),()=>valid('answer'),()=>v('answer'),()=>v('first')&&v('second'),()=>v('model')||valid('jump1',-20,20)&&valid('jump2',-20,20),()=>v('answer'),()=>valid('discount',0,8)&&valid('price')&&valid('sam'),()=>item().tests.length>0][at]()}
-function go(n){at=n;if(n<8)db.at=n;save();render();window.scrollTo(0,0)}
+function fresh(){return {r:0,n:2,hint:false,solved:false,msg:'',log:[[],[],[]]}}
+let s=fresh(),local=true;
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{local=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}}
+const carrot=(x,y,k=1)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0 -10l-6 -9m6 9v-12m0 12 7-10" stroke="#288555" stroke-width="5" stroke-linecap="round"/><path d="M-12 -7Q-12 -14 0 -13T12 -7Q11 3 2 19Q0 22 -2 19Q-11 5 -12 -7" fill="#ff852c" stroke="#b94e15" stroke-width="1.5"/><path d="M-10 -3h7M8 5H2" stroke="#ba5018" stroke-width="2"/></g>';
+function bunny(x,y,c){return '<g transform="translate('+x+' '+y+')"><g fill="'+c+'" stroke="#745041" stroke-width="2"><ellipse cx="-11" cy="-24" rx="8" ry="20"/><ellipse cx="11" cy="-24" rx="8" ry="20"/><ellipse rx="27" ry="22"/></g><path d="M-11 -23v-13M11 -23v-13" stroke="#ef9b8c" stroke-width="5" stroke-linecap="round"/><g fill="#4a372e"><circle cx="-10" cy="-2" r="3"/><circle cx="10" cy="-2" r="3"/></g><path d="M-4 4h8L0 9Z" fill="#dd7870"/><path d="M-7 9Q-3 13 0 9Q3 13 7 9" stroke="#745041" stroke-width="1.6" fill="none"/></g>'}
+function row(y,n,ghost=0,back=0){let a=bunny(40,y,y===57?'#fff':'#ffe6c1')+'<rect x="76" y="'+(y-28)+'" width="310" height="56" rx="17" fill="#fffcf1" stroke="#c3d6b1"/>';
+for(let j=0;j<n+ghost;j++){let x=101+j*37;a+='<g opacity="'+(j>=n?'.17':'1')+'">'+carrot(x,y,.94)+'</g>';if(j>=n-back&&j<n)a+='<rect x="'+(x-16)+'" y="'+(y-24)+'" width="32" height="48" rx="9" stroke="#14745c" stroke-width="2" fill="none"/>'}return a}
+function picture(){let r=s.r,n=s.n,reveal=s.hint||s.solved,art='',alt='';
+if(r===0){art=row(57,5)+row(165,n);alt='Top row 5. Bottom row '+n}
+else if(r<3){let total=r===1?6:8,out=r===1?3:4,back=r===1?3:1;
+art=row(57,total)+'<text x="116" y="115" font-size="21">− '+out+'</text><text x="199" y="115" font-size="21">→</text><text x="260" y="115" font-size="21">+ '+(r===1&&!reveal?'?':back)+'</text>';
+art+=r===1&&!reveal?row(165,3,3):r===2&&!reveal?row(165,4,4)+'<g transform="translate(0 -10)">'+carrot(249,157,.78)+'<path d="M266 134l-9 10m0-7v7h7" fill="none" stroke="#12614d" stroke-width="3"/></g>':row(165,total-out+back,0,back);
+alt=total+' carrots. '+out+' go away. '+(r===1?'Bring them all back.':'One returns.')
+}else{art=bunny(200,111,'white')+carrot(137,110,1.3)+carrot(263,110,1.3);alt='Bunny in the garden'}
+$('picture').innerHTML='<svg viewBox="0 0 400 205" role="img" aria-label="'+alt+'"><circle cx="355" cy="27" r="22" fill="#ffda77"/><path fill="#b7e5a5" d="M0 92Q92 45 226 110T400 76V205H0Z"/><path fill="#86cc98" d="M0 175Q160 117 400 174V205H0Z"/><g fill="#163f3d">'+art+'</g></svg>'}
+function log(t){s.log[s.r].push(t)}
+function btn(t,fn,on){let b=document.createElement('button');b.textContent=t;b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',String(on));$('pad').append(b)}
+function next(){s.r++;s.n=null;s.solved=false;s.hint=false;s.msg='';render()}
 function render(){
-warn('');$('rail').innerHTML=tasks.map((t,i)=>'<button aria-label="'+(i+1)+' '+t[0]+'" aria-pressed="'+(i===at)+'" class="'+(db.items[i].attempts.some(a=>a.kind==='Submitted')?'done':'')+'" data-n="'+i+'">'+(i+1)+'</button>').join('');
-document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>go(+e.dataset.n));
-if(at===8)return review();
-let [name,q,expr,clue]=tasks[at],o=item();
-$('panel').innerHTML='<small>TASK 0'+(at+1)+' / 08</small><h2>'+name+'</h2><p>'+q+'</p><div class="math">'+expr+'</div>'+entry()+field('why',at===7?'How could you challenge your rule?':'How do you know?','area','Words, symbols or a note about your drawing (optional)')+(o.hint?'<p class="soft hint">Clue · '+clue+'</p>':'<button id="hint">Show a clue</button>')+'<p class="muted">'+(o.attempts.some(a=>a.kind==='Submitted')?'Response recorded. You can try another way.':'Your draft is kept if you skip. No answers are shown during the check.')+'</p>';
-document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{o.draft[e.dataset.k]=e.value;save();if(at===4)draw();warn('')});
-if(!o.hint)$('hint').onclick=()=>{snapshot('Before clue');o.hint=true;save();render()};
-if(at===4)draw();if(at===7){log();$('test').onclick=test}
-$('foot').innerHTML='<button id="prev" '+(at===0?'disabled':'')+'>Back</button><button id="skip">Skip</button><button class="go" id="next">'+(at===7?'Save & review':'Save & next →')+'</button>';
-$('prev').onclick=()=>go(at-1);$('skip').onclick=()=>go(at+1);$('next').onclick=()=>{if(!complete())return warn(at===7?'Run a test first or choose Skip.':'Complete the response with whole numbers or choices, or choose Skip.');snapshot('Submitted');go(at+1)}
+save();let r=s.r,end=r===3;$('dots').textContent='●'.repeat(Math.min(3,r+1))+'○'.repeat(Math.max(0,2-r));
+$('title').textContent=end?'Garden walk done!':rounds[r][0];picture();$('pad').replaceChildren();$('help').hidden=$('skip').hidden=end||s.solved;$('go').hidden=end;$('help').disabled=s.hint;$('note').textContent='';
+if(end){$('cue').textContent='Show someone how you solved one.';btn('Play again',()=>{s.r=0;s.n=2;s.msg='';s.log.forEach(l=>l.push('New round'));render()});return}
+$('go').textContent=s.solved?'Next →':'Check ✓';$('go').disabled=s.n===null;
+$('cue').textContent=s.msg||(r===1?'3 are home. Bring all 6 back.':r===2?'4 go out. 1 comes back.':rounds[r][1]);
+if(s.solved){$('note').textContent=['5 = 5','6 − 3 + 3 = 6','8 − (4 − 1) = 8 − 4 + 1 = 5'][r];return}
+if(s.hint)$('note').textContent=rounds[r][2];
+if(r===0){for(let d of [-1,1])btn(d<0?'− 1':'+ 1',()=>{let m=s.n+d;if(m<0||m>8)return;log(d>0?'+1':'−1');s.n=m;s.msg='Same amount?';render()})}
+else{for(let n of (r===1?[2,3,6]:[3,4,5]))btn(String(n),()=>{s.n=n;s.msg=rounds[r][1]+' '+n+'?';render()},s.n===n);if(!s.msg&&!s.hint)$('note').textContent=rounds[r][1]}
 }
-const labels={answer:'Answer',first:'Before 8',second:'Before 3',jump1:'Jump 1',jump2:'Jump 2',model:'Other work',why:'Reasoning',discount:'Discount',price:'Price',sam:'Sam',rule:'Guess',revision:'Revised rule',prediction:'Prediction'};
-function describe(d){return Object.entries(d).filter(([k,x])=>x!=='').map(([k,x])=>(labels[k]||k)+'  '+esc(x)).join(' · ')}
-function review(){
-let count=db.items.filter(o=>o.attempts.some(x=>x.kind==='Submitted')).length;
-$('panel').innerHTML='<small>TEACHER VIEW · '+count+' / 8 SUBMITTED</small><h2>Mathematical understanding</h2><p>Read the work before drawing conclusions. “No clue” tracks the on-screen clue only. Check paper and spoken work with the learner.</p>'+tasks.map((t,i)=>{
-let o=db.items[i],last=o.attempts[o.attempts.length-1],draft=describe(o.draft);if(i===7&&!last&&!o.draft.rule&&!o.draft.revision&&!o.draft.why&&!o.draft.prediction)draft="";
-return '<article><b>'+(i+1)+' · '+t[4]+'</b>\n'+t[0]+' · '+t[2].replace('<br>',' / ')+'\n'+(o.hint?'Clue opened\n':'')+o.attempts.map(a=>a.kind+' · '+(a.help?'after clue':'no clue')+'\n'+describe(a.d)).join('\n')+(draft&&(!last||describe(last.d)!==draft)?'\nDraft · '+draft:'')+(!draft&&!last?'No evidence yet':'')+'<details><summary>Teacher prompt & key</summary>'+t[5]+'</details></article>'}).join('')+'<h2>Mathematical inquiry</h2><p>Look for a prediction, a test that might disprove it, and a reason for keeping or changing the idea.</p><div id="history"></div><article>'+esc(db.items[7].draft.revision||'No revised rule recorded.')+'\n'+esc(db.items[7].draft.why||'No challenge recorded.')+'</article><p>Follow up without the game. A shop subtracts the cost of a $16 toy after a $5 discount from a $40 card. Show the balance in two ways. Explain which amounts changed.</p><button id="print">Print / Save PDF</button>';
-let ts=db.items[7].tests;$('history').innerHTML=ts.length?ts.map(t=>'<article>'+esc(t.rule)+'\n'+t.a+' − ('+t.b+' − '+t.c+') · predicted '+t.p+' · observed '+t.result+(t.help?' · after clue':' · no clue')+'</article>').join(''):'No experiments recorded.';
-$('print').onclick=()=>window.print();$('foot').innerHTML='<button id="resume">Return to task</button><a href="./">Explore the games →</a>';$('resume').onclick=()=>go(db.at)
-}
-$('review').onclick=()=>go(8);
-$('clear').onclick=()=>{if(confirm('Delete this learner’s Thinking Check on this browser? Game progress stays unchanged.')){try{localStorage.removeItem(key)}catch{}location.reload()}};
-go(at);
+$('go').onclick=()=>{if(s.solved)return next();if(s.n===null)return;log('Check '+s.n+(s.hint?' with hint':''));s.solved=s.n===[5,3,5][s.r];s.msg=s.solved?['Same amount!','All six are home!','Five at home!'][s.r]:s.r===0?(s.n<5?'Add more.':'Take some away.'):s.r===1?'Try again. How many are missing?':'Look again. One comes back.';render()};
+$('help').onclick=()=>{log('Hint'+(s.n===null?'':' at '+s.n));s.hint=true;s.msg=rounds[s.r][1];render()};
+$('skip').onclick=()=>{log('Skipped');next()};
+$('teacher').onclick=()=>{$('store').textContent=local?'Saved on this browser. Clear between learners.':'Session only.';$('records').innerHTML=s.log.map((a,i)=>'<article><b>'+rounds[i][3]+'</b><br>'+(a.join(' · ')||'Not observed')+'</article>').join('');$('report').showModal()};
+$('reset').onclick=()=>{if(confirm('Clear the garden notes for this learner?')){s=fresh();$('report').close();render()}};
+if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)$('read').hidden=true;
+else $('read').onclick=()=>{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance([$ ('title').textContent,$('cue').textContent,$('note').textContent].join('. ').replace('Tap +','Tap plus'));u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
+render();
 </script></html>
