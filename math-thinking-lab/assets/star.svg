@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 112" fill="none">
+  <defs>
+    <linearGradient id="gold" x2=".16" y2="1"><stop stop-color="#fff68c"/><stop offset=".4" stop-color="#ffe461"/><stop offset=".73" stop-color="#ffcd32"/><stop offset="1" stop-color="#ffad19"/></linearGradient>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#fffbc9"/><stop offset=".55" stop-color="#ffe865"/><stop offset="1" stop-color="#fbb029"/></linearGradient>
+    <path id="shape" d="M49 11Q58-5 67 11L79 33 103 37Q119 40 108 54L90 72 94 96Q96 112 80 105L58 94 36 105Q20 112 22 96L26 72 8 54Q-3 40 13 37L37 33Z"/>
+  </defs>
+  <use href="#shape" transform="translate(0,2)" fill="#f39229" stroke="#f28a21" stroke-width="3"/>
+  <use href="#shape" fill="url(#gold)" stroke="url(#edge)" stroke-width="3.4" transform="translate(0,-2)"/>
+  <path d="m47 28 7-13q3-6 7-4M15 43l13-2" stroke="#fffdda" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#543328"><rect x="38" y="49" width="8" height="14" rx="4"/><rect x="70" y="49" width="8" height="14" rx="4"/></g>
+  <path d="M52 64q6 8 12 0" fill="none" stroke="#643b26" stroke-width="3.6" stroke-linecap="round"/>
+  <g fill="#ff8d5a"><ellipse cx="33" cy="65" rx="6" ry="3"/><ellipse cx="83" cy="65" rx="6" ry="3"/></g>
+</svg>

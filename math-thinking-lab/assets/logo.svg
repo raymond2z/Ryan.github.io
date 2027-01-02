@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 54" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="0" x2=".55" y2="1"><stop stop-color="#9379ff"/><stop offset="1" stop-color="#5b39e0"/></linearGradient>
+    <linearGradient id="liquid" x2="0" y2="1"><stop stop-color="#8dfff5"/><stop offset="1" stop-color="#21dacc"/></linearGradient>
+  </defs>
+  <g transform="rotate(-11 27 28)">
+    <path d="M17 8h17v13l12 19q6 11-7 11H11Q-1 51 5 40l12-19Z" fill="url(#ink)"/>
+    <path d="M22 12h7v11l7 11H15l7-11Z" fill="#ded7ff"/>
+    <path d="M17 29c6-3 10 6 16 0l9 14q1 3-3 3H12q-4 0-3-3Z" fill="url(#liquid)"/>
+    <rect x="13.5" y="5" width="24" height="7" rx="3.5" fill="#7451f8"/>
+    <circle cx="21" cy="37" r="3" fill="#fff"/>
+    <circle cx="29" cy="41" r="1.7" fill="#fff"/>
+    <circle cx="25" cy="25" r="2.4" fill="#987afa"/>
+  </g>
+  <path d="M43 2Q44 10 53 12 44 13 43 22 41 13 33 12 41 10 43 2Z" fill="#ffb719"/>
+  <circle cx="6" cy="19" r="3.5" fill="#28d1c1"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134 148" fill="none">
+  <defs>
+    <linearGradient id="shell" x2=".34" y2="1"><stop stop-color="#fff"/><stop offset=".57" stop-color="#f1f7ff"/><stop offset=".85" stop-color="#cbd5ff"/><stop offset="1" stop-color="#949cd9"/></linearGradient>
+    <linearGradient id="mint" x2=".2" y2="1"><stop stop-color="#caffed"/><stop offset=".5" stop-color="#60f5df"/><stop offset="1" stop-color="#13abbb"/></linearGradient>
+    <linearGradient id="glass" x2=".45" y2="1"><stop stop-color="#37458c"/><stop offset=".45" stop-color="#151c4e"/><stop offset="1" stop-color="#17235b"/></linearGradient>
+    <linearGradient id="boot" x2=".2" y2="1"><stop stop-color="#6d7ac2"/><stop offset="1" stop-color="#292963"/></linearGradient>
+    <radialGradient id="tip" fx=".28" fy=".25"><stop stop-color="#fffef6"/><stop offset=".27" stop-color="#ffec80"/><stop offset=".7" stop-color="#ffbf36"/><stop offset="1" stop-color="#fd8150"/></radialGradient>
+  </defs>
+  <g stroke="#171a50" stroke-width="3" stroke-linejoin="round">
+    <!-- Antenna, neck and legs -->
+    <path d="M62 37 54 13" stroke-width="8" stroke-linecap="round"/>
+    <path d="M62 35 54 13" stroke="#cfddff" stroke-width="4"/>
+    <circle cx="53" cy="12" r="9" fill="url(#tip)"/>
+    <path d="M45 115v17h15v-17m17 0v17h15v-17" fill="url(#boot)"/>
+    <path d="M34 140q0-13 13-13h8q11 0 10 13 0 4-5 4H40q-6 0-6-4Z" fill="url(#shell)"/>
+    <path d="M74 140q0-13 11-13h7q13 0 13 13 0 4-5 4H79q-5 0-5-4Z" fill="url(#shell)"/>
+    <path d="M39 140h21m19 0h21" stroke="#686cc2" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M38 93q-12 4-16 17l9 7 15-13m48-10q12 2 17 10l-7 12-15-10" fill="url(#boot)"/>
+    <rect x="40" y="84" width="57" height="42" rx="18" fill="url(#shell)"/>
+    <path d="M41 99Q65 113 96 99V87H41Z" fill="#929fdf" stroke="none"/>
+    <rect x="60" y="105" width="23" height="14" rx="6" fill="#283369" stroke="none"/>
+    <path d="M66 112h11" stroke="#62ffe4" stroke-width="5" stroke-linecap="round"/>
+    <rect x="10" y="101" width="22" height="27" rx="11" transform="rotate(22 21 114)" fill="url(#mint)"/>
+    <rect x="102" y="99" width="22" height="26" rx="11" transform="rotate(-31 113 112)" fill="url(#mint)"/>
+    <path d="M19 109q1-3 5-3m86-1q3-1 5 2" stroke="#ebffff" stroke-linecap="round"/>
+    <!-- Head -->
+    <rect x="103" y="45" width="25" height="34" rx="10" fill="url(#mint)"/>
+    <path d="M18 66Q16 27 49 25L83 24Q119 24 119 57L118 73Q117 99 83 100H53Q18 99 18 66Z" fill="url(#shell)"/>
+    <path d="M30 46Q35 31 55 31h24" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    <path d="M35 63Q35 42 55 41l37-1q20 0 21 21v5q0 21-21 23H58Q35 89 35 68Z" fill="url(#glass)" stroke="#798bd6" stroke-width="3.4"/>
+    <path d="M42 62q0-14 17-15l31-1q9 0 13 5-36-1-61 18Z" fill="#6575bb" opacity=".32" stroke="none"/>
+    <path d="M45 55q2-5 8-6" stroke="#9bb4ff" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="6" y="47" width="23" height="35" rx="10" fill="url(#mint)"/>
+    <path d="M12 62v-4q0-4 4-5" stroke="#f1ffff" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g stroke="#67ffeb" stroke-width="9" stroke-linecap="round">
+    <path d="M62 59v9m32-10v9"/>
+    <path d="M72 73q6 7 12 0" stroke-width="3.5"/>
+  </g>
+  <g fill="#ff91bd"><ellipse cx="53" cy="74" rx="5" ry="2.8"/><ellipse cx="102" cy="73" rx="5" ry="2.8"/></g>
+</svg>
